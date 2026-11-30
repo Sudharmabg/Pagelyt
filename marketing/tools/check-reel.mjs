@@ -1,5 +1,5 @@
 /* Automatic half of the reel critic (the other half is marketing/critic.md, done by eye).
-   node marketing/tools/check-reel.mjs <video.mp4> [more.mp4 …] [--sheet out.png] [--frames 12] [--platform instagram|linkedin]
+   node marketing/tools/check-reel.mjs <video.mp4> [more.mp4 …] [--sheet out.png] [--frames 12] [--platform instagram|linkedin|peerlist]
    Checks size, frame rate, codecs, length, file size and loudness against platform targets, and writes a contact sheet
    (frames evenly spaced, timestamps printed below) to look at. Exit code 1 if any check fails. Needs ffmpeg + ffprobe. */
 import { spawnSync } from "node:child_process";
@@ -10,14 +10,14 @@ import { join, basename } from "node:path";
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf("--" + k); return i >= 0 ? args[i + 1] : d; };
 const files = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
-if (!files.length) { console.error("usage: node check-reel.mjs <video.mp4> [--sheet out.png] [--frames 12] [--platform instagram|linkedin]"); process.exit(2); }
+if (!files.length) { console.error("usage: node check-reel.mjs <video.mp4> [--sheet out.png] [--frames 12] [--platform instagram|linkedin|peerlist]"); process.exit(2); }
 const N = +opt("frames", 12);
 
 const run = (cmd, a) => spawnSync(cmd, a, { encoding: "utf8", maxBuffer: 64 << 20 });
 let failed = false;
 
 for (const f of files) {
-  const platform = opt("platform", /linkedin/i.test(f) ? "linkedin" : "instagram");
+  const platform = opt("platform", /linkedin/i.test(f) ? "linkedin" : /peerlist/i.test(f) ? "peerlist" : "instagram");
   const probe = JSON.parse(run("ffprobe", ["-v", "error", "-show_streams", "-show_format", "-of", "json", f]).stdout);
   const v = probe.streams.find((s) => s.codec_type === "video"), a = probe.streams.find((s) => s.codec_type === "audio");
   const dur = +probe.format.duration, mb = statSync(f).size / 1e6;
@@ -26,13 +26,14 @@ for (const f of files) {
   const check = (name, ok, value, want, warnOnly = false) => { rows.push([ok ? "✓" : warnOnly ? "!" : "✗", name, value, want]); if (!ok && !warnOnly) failed = true; };
 
   const size = `${v.width}×${v.height}`;
-  check("frame size", ["1080×1920", "1080×1350", "1080×1080"].includes(size), size, "1080×1920 (or 1080×1350 / 1080×1080)");
+  const sizes = platform === "peerlist" ? ["1920×1080", "1600×900", "1080×1350", "1080×1080", "1080×1920"] : ["1080×1920", "1080×1350", "1080×1080"];
+  check("frame size", sizes.includes(size), size, sizes.join(" / "));
   check("frame rate", fps >= 24 && fps <= 60, fps.toFixed(2), "24–60 fps");
   check("video codec", v.codec_name === "h264" && v.pix_fmt === "yuv420p", `${v.codec_name} ${v.pix_fmt}`, "h264 yuv420p");
-  const [lo, hi, soft] = platform === "linkedin" ? [3, 600, 60] : [3, 90, 35];
+  const [lo, hi, soft] = platform === "instagram" ? [3, 90, 35] : [3, 600, 60];
   check("length", dur >= lo && dur <= hi, `${dur.toFixed(1)} s`, `${lo}–${hi} s`);
   check("length (attention)", dur <= soft, `${dur.toFixed(1)} s`, `≤ ${soft} s keeps people watching`, true);
-  check("file size", mb <= (platform === "linkedin" ? 200 : 100), `${mb.toFixed(1)} MB`, platform === "linkedin" ? "≤ 200 MB" : "≤ 100 MB");
+  check("file size", mb <= (platform === "instagram" ? 100 : 200), `${mb.toFixed(1)} MB`, platform === "instagram" ? "≤ 100 MB" : "≤ 200 MB");
 
   if (a) {
     check("audio codec", a.codec_name === "aac", a.codec_name, "aac");

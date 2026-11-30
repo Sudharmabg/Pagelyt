@@ -1,0 +1,29 @@
+{
+  "slug": "2026-11-30-cyber-monday",
+  "instagram": {
+    "type": "reel",
+    "media": [
+      "reel-voice.mp4"
+    ],
+    "cover": "cover.png",
+    "caption": "Cyber Monday is today (Mon 30 Nov). Will your website survive the rush? 🛒⚡\n\nIn one survey, 61% of online store owners said their site crashed during a sale or traffic spike in the past year (Network Solutions, via TechRadar).\n\nThe usual culprits:\n1️⃣ Heavy images: photos over 300 KB slow every page\n2️⃣ Render-blocking scripts: code that makes the page wait to appear\n3️⃣ Too many apps: review, chat and upsell widgets loading from other servers\n\nPaste your URL into Pagelyt and in under a minute you'll see what's slowing your store down, with every fix ranked by impact. The Christmas rush is next 🎄\n\n💬 Comment SALE and we'll DM you our free guide: Why is my website slow? 10 causes and fixes.\n\n🔗 Free audit at the link in bio\n\n#cybermonday #blackfriday #ecommerce #websitespeed #pagespeed #onlinestore #shopify #smallbusinesstips #websiteaudit #websitetips #digitalmarketing",
+    "firstComment": "Comment SALE below 👇 and we'll DM you our free guide: Why is my website slow? 10 causes and fixes."
+  },
+  "linkedin": {
+    "type": "video",
+    "media": [
+      "reel-linkedin.mp4"
+    ],
+    "title": "Will your website survive Cyber Monday?",
+    "caption": "Cyber Monday is today. After Black Friday, a lot of store owners now know exactly how their site copes with a rush, and some found out the hard way.\n\nIn a Network Solutions survey of 507 online store owners, 61% said their site crashed during a sale or traffic spike in the past year, and half said it loaded too slowly.\n\nThe slowdowns usually come from three places:\n\n→ Heavy images. Product photos over 300 KB, sometimes several MB, on every page.\n→ Render-blocking scripts. Code in the page head that makes the browser wait before showing anything.\n→ Too many third-party apps. Review, chat and upsell widgets that load from someone else's server. If theirs is slow, so is yours.\n\nIf your site struggled on Friday, today is a good day to find out why. The Christmas rush is a good deadline to fix it.\n\nFree audit and our speed guide are in the first comment 👇\n\nDid your store's site hold up over Black Friday weekend?\n\n#Ecommerce #CyberMonday #PageSpeed #SmallBusiness #WebDevelopment",
+    "firstComment": "Check your store's speed for free: https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=cyber-monday\n\nWhy is my website slow? 10 common causes and how to fix them: https://pagelyt.dev/blog/why-is-my-website-slow?utm_source=linkedin&utm_medium=social&utm_campaign=cyber-monday\n\nSurvey source (TechRadar): https://www.techradar.com/pro/your-small-business-could-lose-out-on-black-friday-business-if-your-website-isnt-resilient-enough-heres-what-you-need-to-know"
+  },
+  "peerlist": {
+    "type": "video",
+    "media": [
+      "peerlist-16x9.mp4"
+    ],
+    "caption": "Cyber Monday is today, so here's a quick one for anyone running or building an online store 🛒\n\nThe same three problems come up again and again on slow store sites:\n→ Heavy images (product photos over 300 KB, sometimes several MB)\n→ Render-blocking scripts in the <head>\n→ Third-party widgets (reviews, chat, upsell) loading from someone else's server\n\nIn one survey of 507 store owners, 61% said their site crashed during a sale or traffic spike last year (Network Solutions, via TechRadar).\n\nI built Pagelyt to make these quick to find: paste a URL and in under a minute you get one score across 8 areas, with every issue ranked by impact and explained in plain English.\n\nFree to run 👉 https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=cyber-monday\n\nWould love your feedback, especially if you build for e-commerce clients 🙏\n\n#buildinpublic #webdev #ecommerce #webperformance #cybermonday",
+    "note": "No Peerlist API: post by hand."
+  }
+}
