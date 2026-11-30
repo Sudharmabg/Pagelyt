@@ -1,8 +1,8 @@
-# Cyber Monday reel: "Is your store in the AI answer?" (30 Nov 2026)
+# Cyber Monday reel: "Is your website in the AI answer?" (30 Nov 2026)
 
 A new topic (not a recut of Black Friday): why AI assistants skip a store, and the free Pagelyt tools that check each reason.
 
-**Story:** hook (an AI assistant answers "Best Cyber Monday deal on running shoes?" and lists 3 stores; *yourstore.com* is not mentioned) → Reason 1, AI bots blocked (real AI bot checker card, PerplexityBot "Blocked in robots.txt" ringed in red) → Reason 2, no product schema (Product JSON-LD types itself out, price and availability highlighted) → Reason 3, deal hidden in JavaScript (raw HTML shows no price, the browser shows ₹999) → "Check all 3, free on Pagelyt" (bot checker, bulk schema checker, raw vs rendered HTML, each ticking to ✓) → "Be in the answer." pagelyt.dev, comment AI.
+**Story:** hook (an AI assistant answers "Best Cyber Monday deal on running shoes?" and lists 3 stores; *yoursite.com* is not mentioned) → Reason 1, AI bots blocked (real AI bot checker card, PerplexityBot "Blocked in robots.txt" ringed in red) → Reason 2, no product schema (Product JSON-LD types itself out, price and availability highlighted) → Reason 3, deal hidden in JavaScript (raw HTML shows no price, the browser shows ₹999) → "Check all 3, free on Pagelyt" (bot checker, bulk schema checker, raw vs rendered HTML, each ticking to ✓) → "Be in the answer." pagelyt.dev, comment AI.
 
 **Files:**
 - `reel-silent.mp4` (20 s): Instagram with a trending song
@@ -18,7 +18,7 @@ A new topic (not a recut of Black Friday): why AI assistants skip a store, and t
 1. Reply publicly: "Sent! Check your DMs 📩"
 2. DM:
    "Hey! Here's our guide to how AI assistants choose which sites to recommend 👉 https://pagelyt.dev/blog/what-is-geo-generative-engine-optimisation?utm_source=instagram&utm_medium=dm&utm_campaign=ai-deals
-   Check if AI bots can read your store right now (free) 👉 https://pagelyt.dev/tools/ai-bot-checker?utm_source=instagram&utm_medium=dm&utm_campaign=ai-deals 🙌"
+   Check if AI bots can read your website right now (free) 👉 https://pagelyt.dev/tools/ai-bot-checker?utm_source=instagram&utm_medium=dm&utm_campaign=ai-deals 🙌"
 3. DMs closed: "Your DMs look closed, here's the guide: pagelyt.dev/blog/what-is-geo-generative-engine-optimisation"
 
 ## Reply templates
@@ -27,6 +27,10 @@ A new topic (not a recut of Black Friday): why AI assistants skip a store, and t
 - "My robots.txt allows everything but the checker says blocked?": "That's usually a CDN or firewall rule (some have a one-click 'block AI bots' setting). The checker requests your page as each bot, so it catches what robots.txt doesn't show."
 - "Which schema do I need?": "For products: Product with an Offer (price, priceCurrency, availability). The bulk schema checker shows which pages are missing required fields."
 - "Does this guarantee AI will recommend me?": "No, nobody can promise that. These checks make sure AI tools *can* read your store, which comes first."
+
+## Revision (30 Nov)
+
+Retitled "Is your store in the AI answer?" → **"Is your website in the AI answer?"** (hook headline, voice line 1, the missing domain is now yoursite.com, Peerlist frame, all captions and the LinkedIn title).
 
 ## Critic pass (30 Nov)
 

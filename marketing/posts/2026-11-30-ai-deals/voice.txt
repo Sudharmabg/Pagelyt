@@ -1,5 +1,5 @@
-# Cyber Monday: "Is your store in the AI answer?" One line per scene, Neerja Expressive.
-Ask an AI assistant for today's best deal on what you sell. Is your store in the answer?
+# Cyber Monday: "Is your website in the AI answer?" One line per scene, Neerja Expressive.
+Ask an AI assistant for today's best deal on what you sell. Is your website in the AI answer?
 One: AI bots are blocked, by robots dot text or a firewall setting.
 Two: no product schema, so AI can't see your price or stock.
 Three: your price only loads with JavaScript, which some crawlers never run.
