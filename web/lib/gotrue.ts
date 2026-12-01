@@ -210,6 +210,21 @@ export const deleteUser = (userId: string) => admin("DELETE", userId);
 /** Merges keys into the account's user_metadata (which the person can also change) and app_metadata (only we can). */
 export const updateUserMeta = (userId: string, patch: { user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> }) => admin("PUT", userId, patch);
 
+/** One account by id, through the admin API (service key). Used where there is no session token, such as an API key. */
+export async function adminUser(userId: string): Promise<{ id: string; email: string | null; verified: boolean; name: string | null } | null> {
+  const key = service();
+  if (!key || !base()) return null;
+  try {
+    const r = await fetch(`${base()}/auth/v1/admin/users/${encodeURIComponent(userId)}`, { headers: { apikey: key, authorization: `Bearer ${key}` } });
+    if (!r.ok) return null;
+    const u = (await r.json()) as { id?: string; email?: string; email_confirmed_at?: string | null; user_metadata?: { name?: unknown } };
+    if (!u.id) return null;
+    return { id: u.id, email: u.email ?? null, verified: !!u.email_confirmed_at, name: typeof u.user_metadata?.name === "string" ? u.user_metadata.name : null };
+  } catch {
+    return null;
+  }
+}
+
 /** Reads a small JSON body. Returns null for anything oversized, malformed or not an object. */
 export async function readJson(req: Request, maxBytes = 4096): Promise<Record<string, unknown> | null> {
   const len = Number(req.headers.get("content-length") ?? 0);

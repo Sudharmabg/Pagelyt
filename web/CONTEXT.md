@@ -143,6 +143,20 @@ Search Console, Analytics (GA4) and Google Ads. Setup and design notes in DEPLOY
 | `download-pdf.ts` | `downloadPdf`, `preparePdf`, `fullReportPrintUrl` | Client: fetch the PDF (`preparePdf` starts it when the Export menu opens; the click reuses it), or fall back to printing (`printUrl`: the dashboard opens `/print/[id]?auto=1`, so every issue is in it; `&g=` adds the owner's Analytics section) |
 | `run-scan.ts` | `beginScan` (start only; `fresh` skips the 10-min cache), `runScan`, `stepScan` (callback gets `StepInfo` with `areas`) | Starts scans and drives their stages from the browser |
 
+## MCP server (`lib/mcp/`)
+
+Customers connect AI apps to their own account at `/api/mcp` in one of two ways. Claude.ai, ChatGPT and other connector apps use OAuth: they find us from the 401, register themselves and send the person to `/oauth/authorize` to approve. Claude Code, Cursor, VS Code and Claude Desktop (through mcp-remote) can instead use a personal API key. Both give the same access (read + start scans) and limits on every plan.
+
+| File | Key exports | Purpose |
+|---|---|---|
+| `keys.ts` | `newKey`, `hashKey`, `looksLikeKey`, `cleanName`, `listKeys`, `createKey`, `revokeKey`, `userFromKey`, `MAX_KEYS` (10), `ApiKey` | Server only. `pl_` + 43 characters; only the SHA-256 hash and an 11-character `prefix` are stored (`api_keys`, migration 0021). `userFromKey` loads the account through the admin API (`adminUser` in gotrue.ts) and writes `last_used_at` at most every 5 minutes. In-memory without Supabase |
+| `tools.ts` | `TOOLS`, `toolByName`, `ToolError`, `hostOf` | The tools: `list_sites`, `get_report`, `get_findings` (area / severity / include_fixed / limit), `get_fix_steps` (from `GUIDES`), `get_google_insights` (cached GSC/GA4/Ads briefs and saved AI insights; never calls Google), `start_scan` (same rules as a signed-in `POST /api/scan`: 10 an hour per account, one owner per domain, admins excepted, 10-minute reuse unless `fresh`), `get_scan_status` (runs one stage per call with `advanceScan`; when done, saves the site to the account like `/api/account/claim`). Only the key owner's reports |
+| `server.ts` | `handle`, `isRequest`, `isNotification`, `negotiate`, `PROTOCOL_VERSIONS`, `SERVER_INFO`, `ERR`, `rpcError` | JSON-RPC side: `initialize` (version negotiation, tools capability, instructions), `ping`, `tools/list`, `tools/call` (tool failures come back as `isError` results), empty `resources/list` / `prompts/list`. Tests in `server.test.ts` |
+| `oauth.ts` | `authServerMetadata`, `resourceMetadata`, `resourceMetadataUrl`, `mcpResource`, `originOf`, `validRedirect`, `redirectMatches`, `checkAuthorize`, `AuthorizeError`, `OAuthError`, `registerClient`, `getClient`, `approve`, `exchangeCode`, `refreshTokens`, `userFromAccessToken`, `revokeToken`, `listGrants`, `revokeGrant`, `s256`, `ACCESS_TTL`, `REFRESH_TTL` | Server only. OAuth 2.1 server for connectors: public clients only (PKCE S256, no secrets), dynamic registration, `resource` bound to our `/api/mcp` (RFC 8707), `iss` on the redirect. A grant is one app connected to one account (`oauth_grants`); its codes (`mcpcode_`, 10 min, once), access tokens (`plat_`, 1 hour) and refresh tokens (`plrt_`, rotated, 30 days) are stored as SHA-256 hashes in `oauth_tokens`. A code used twice, or a spent refresh token reused after a 2-minute grace, revokes the grant. Apps stay connected until unused for 30 days (an exception to the 7-day browser session). Redirects: https, http on loopback (any port), or an app's own scheme. In-memory without Supabase. Tests in `oauth.test.ts` |
+| `oauth-http.ts` | `CORS`, `preflight`, `oauthJson`, `oauthFail`, `readBody` | Shared bits of the OAuth endpoints: CORS for browser-based clients, no-store JSON, RFC error bodies, form or JSON bodies up to 16 KB |
+
+OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openid-configuration`, same metadata), `/.well-known/oauth-protected-resource/[[...path]]`, `/oauth/register` (POST, 300 an hour per IP), `/oauth/token` (authorization_code and refresh_token; client_id in the body or HTTP Basic; 600 an hour per IP), `/oauth/revoke` (always 200), and the consent page `/oauth/authorize` (`page.tsx` + `consent.tsx`, noindex). The consent page keeps the request in sessionStorage (`pl_oauth_request`), so signing in (`?resume=1`) doesn't lose it, and asks `/api/oauth/authorize` to check, approve or deny. A session the server no longer accepts signs out locally and shows Sign in.
+
 ## API routes (`app/api/`)
 
 | Route | Purpose |
@@ -161,6 +175,9 @@ Search Console, Analytics (GA4) and Google Ads. Setup and design notes in DEPLOY
 | `account/claim` | Save a report to the account and make it the saved site's latest scan. Changes the schedule, uptime and email alerts only when `cadence` / `uptime` / `alerts` are sent; a brand-new site starts on weekly rescans |
 | `account/claim-leads` | After confirmation, attach earlier scans made with that email |
 | `account/sites` | Agency overview data |
+| `account/keys` GET, POST, DELETE | API keys for the MCP server (signed-in session only): list the working keys, make one (`{name}`, shown in full once; 10 an hour, at most 10 keys, confirmed email), revoke (`?id=`) |
+| `account/apps` GET, DELETE | Apps connected through OAuth (signed-in session only): list them (name, redirect host, connected, last used), disconnect one (`?id=`), which ends its tokens at once |
+| `oauth/authorize` POST | The consent page's backend: `{params, decision}`. `check` validates the request and returns the app's name and redirect host; `deny` returns the redirect with `access_denied`; `approve` (signed in, confirmed email, 30 an hour) returns the redirect with the code. A bad client or redirect URI is shown on our page and never redirected |
 | `account/type` | Plan, and the "are you an agency?" answer |
 | `account/tools-context` | Data the free tools pre-fill from |
 | `tools` POST | The free checkers that fetch another site: `ai-bots`, `hreflang`, `robots` (returns the file; testing runs in the browser), `domain-age` (up to 10), `plan` (the caller's limits), `sitemap-urls` (current sitemap; `for: "schema"` caps it at the schema limit), `schema-bulk` and `sitemap-crawl` (one batch each, driven by the browser), `rendered` (paid only; 503 where Browser Rendering is off). Signed-in only (open without Supabase). Single checks: 40 per account and 60 per IP per 15 minutes; batches 150/200; rendered 20/30 per hour |
@@ -174,6 +191,7 @@ Search Console, Analytics (GA4) and Google Ads. Setup and design notes in DEPLOY
 | `google/link` POST, `google/refresh` POST, `google/disconnect` POST | Pick the property or Ads account (`product`: gsc, ga4 or ads; checked against Google's list), refetch when older than 24 hours (`force`: 6 an hour per site and product), revoke and delete everything |
 | `google/analyse` POST | "Analyse with AI" on the Analytics data (`{siteId, scanId, force?}`): cached 24 hours in `google_cache` (`ga4_ai`) while the Analytics data is unchanged; 4 a day per site, 20 per account; not part of the chat quota. `product: "all"` is the Combined analysis (needs 2+ products with data, else 409; cached as `all_ai`; 4 a day per site, 20 per account). `product: "ads"` does the same for the Google Ads data (`ads_ai`, its own caps) |
 | `chat` POST | Pagelyt Assistant: signed in, own report only; streams plain text, sources in the `x-chat-sources` header. 6 a minute; 10 a day free, 100 paid. Takes `threadId`, `finding`, `replace` (regenerate); saves both turns and returns `x-chat-thread` / `x-chat-answer` |
+| `mcp` POST | The MCP server (Streamable HTTP, plain JSON answers, no sessions). `Authorization: Bearer plat_…` (OAuth access token) or `pl_…` (API key), else 401 with `WWW-Authenticate` naming `resource_metadata` so connectors can start OAuth; 60 calls a minute per account; checks `Origin` (none, our site or localhost) and `MCP-Protocol-Version`; no batches; notifications get 202. GET / DELETE answer 405 |
 | `chat/threads` GET | Saved chats for a report's site (`?scanId=`), newest first |
 | `chat/threads/[id]` GET, DELETE | One saved chat with its messages; delete it |
 | `chat/feedback` POST | Thumbs up/down on an answer (`{messageId, value: 1, -1 or 0}`), 60 a minute |
@@ -247,7 +265,7 @@ Search Console, Analytics (GA4) and Google Ads. Setup and design notes in DEPLOY
 - `findings.tsx`: plain-language findings list. `traffic` / `visits` / `spend` maps add "Google clicks", "N visits" and "£X ad spend" badges. A finding with `pages` shows them in a table under Technical details (first 10, then "Show all" in a 400px scroll box); older reports show the short evidence text. The title or "How to fix" opens `FindingDrawer`, a modal `<dialog>` side sheet (bottom sheet on phones) with why, fix, pages, copy, guide and Mark as fixed.
 
 **Account:**
-- `account/`: plan and account details.
+- `account/`: plan and account details. `ai-apps.tsx` `AiApps` is the AI apps tab: how to connect Claude and ChatGPT as connectors, the Connected apps list with Disconnect, then make, list and revoke MCP API keys (a new key shown once), and copy-ready setup for Claude Code, Cursor, VS Code and Claude Desktop with the key filled in.
 - `account/brand`: brand editor; lists and revokes share links. `BrandEditor` takes `embedded` (no heading, breadcrumb or back link) for the dashboard.
 - `account/sites`: agency multi-site view.
 - `account/visibility/[siteId]`: AI visibility. `visibility.tsx` `Visibility({ siteId, embedded })`: "Check all" bar and summary tiles, then the questions beside "who ChatGPT names" and the settings. Each question row has its own Check / Check again button (`checkOne`); questions are added through a guided 3-step card (`.vis-adder`: describe what you offer → pick ChatGPT's suggestions or write your own → check the new ones), which is the empty state when there are no questions. `embedded` is the same tool inside the dashboard's AI visibility view.
@@ -362,6 +380,8 @@ Copied from avaraui.com (shadcn-style registry) and trimmed. They use Tailwind c
 | 0018 | `inbox_has_other_account()` for Google/GitHub sign-ups |
 | 0019 | `google_cache.source` allows `all_ai` (Combined AI insights) |
 | 0020 | `scans.emailed_to`, `emailed_at` (admin shared scan emailed to someone) |
+| 0021 | `api_keys` (MCP API keys: hash, prefix, name, last used, revoked) |
+| 0022 | `oauth_clients`, `oauth_grants`, `oauth_tokens` (OAuth for MCP connectors: registered apps, one grant per connected app, hashed codes and tokens) |
 
 ## Dev mocks (`scripts/`)
 

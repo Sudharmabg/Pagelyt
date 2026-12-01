@@ -2,7 +2,8 @@
 
 import { PageLoader } from "@/app/page-loader";
 import Link from "next/link";
-import { FileText, Globe, Link2, Mail, ShieldCheck, UserRound } from "lucide-react";
+import { FileText, Globe, Link2, Mail, Plug, ShieldCheck, UserRound } from "lucide-react";
+import { AiApps } from "./ai-apps";
 import { VerticalTabs } from "@/components/avara/VerticalTabs";
 import { PRICING_ON } from "../site-config";
 import { useRouter } from "next/navigation";
@@ -304,6 +305,7 @@ export function Account() {
             ),
           },
           { id: "google", label: "Google", hint: "Connected Google account", icon: Link2, content: <div className="acct-pane"><GoogleAccount /></div> },
+          { id: "ai-apps", label: "AI apps", hint: "Connect Claude, Cursor and other MCP apps", icon: Plug, content: <div className="acct-pane"><AiApps /></div> },
           { id: "security", label: "Security", hint: "Sign-in methods, password and sign out", icon: ShieldCheck, content: <div className="acct-pane"><Security email={email} onSignOut={() => void sb.auth.signOut()} /></div> },
         ]}
       />

@@ -17,6 +17,8 @@ export function GET() {
     "",
     "The audit is free from one URL. Signed-in users get saved reports, monitoring, competitor comparison and an AI assistant that answers questions about their own findings.",
     "",
+    `MCP server: ${SITE_URL}/api/mcp (Streamable HTTP). AI apps such as Claude, ChatGPT, Claude Code, Cursor and VS Code can read a signed-in account's reports, findings, fix guides and Google insights, and start scans. Claude.ai and ChatGPT connect as a custom connector with OAuth (just paste the URL); other apps can use a personal API key made on the account page (AI apps tab).`,
+    "",
     "## Main pages",
     link("Home", "/", "run a free audit"),
     link("Features", "/features"),

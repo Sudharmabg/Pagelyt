@@ -20,7 +20,7 @@ const users = new Map(); // email -> { id, email, password, confirmed, meta, app
 const oauthCodes = new Map(); // one-time code -> { email, challenge, provider }
 const refreshes = new Map(); // refresh token -> { email, method }
 const sessions = new Map(); // access token -> email
-const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [] };
+const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [], api_keys: [], oauth_clients: [], oauth_grants: [], oauth_tokens: [] };
 // MOCK_ADMIN_EMAILS=a@x.test,b@x.test seeds the admins table, so those accounts can open /admin once signed up.
 for (const email of (process.env.MOCK_ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)) tables.admins.push({ email, created_at: new Date().toISOString() });
 // The account plan for every new profile. MOCK_PLAN=professional lets you try the paid-only agency features.
@@ -249,7 +249,7 @@ http
         return /return=representation/.test(String(req.headers.prefer || "")) ? send(res, 201, saved) : send(res, 201);
       }
       if (req.method === "DELETE") { for (const r of pick()) rows.splice(rows.indexOf(r), 1); return send(res, 204); }
-      if (req.method === "PATCH") { for (const r of pick()) Object.assign(r, body); return send(res, 204); }
+      if (req.method === "PATCH") { const hit = pick(); for (const r of hit) Object.assign(r, body); return /return=representation/.test(String(req.headers.prefer || "")) ? send(res, 200, hit) : send(res, 204); }
       if (req.method === "GET") {
         let out = pick();
         const bearer = (req.headers.authorization || "").replace(/^Bearer /, "");
