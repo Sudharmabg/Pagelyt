@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Bot, Clock, Gift, Layers, MessageSquareText, Plug, RefreshCw, Timer, Wallet, type LucideIcon } from "lucide-react";
+import { Bot, BotMessageSquare, Clock, CodeXml, Gift, Layers, ListChecks, MessageSquareText, Plug, RefreshCw, Timer, Wallet, type LucideIcon } from "lucide-react";
 import { Arrow } from "./arrow";
 import { RailNav } from "./rail-nav";
 import { RollNum } from "./roll-num";
@@ -129,8 +129,8 @@ export function ProcessDraw() {
    purple card with a ribbon on top and a call to action at the bottom; rows reveal one by one (the parent's
    data-r adds .in). ---------- */
 const MARK_LABEL: Record<Mark, string> = { yes: "Strong", part: "Partial", no: "Weak" };
-/* One icon per comparison row, in COMPARE order. */
-const ROW_ICONS: LucideIcon[] = [Wallet, Clock, Bot, Layers, Plug, MessageSquareText, RefreshCw];
+/* One icon per comparison row, in COMPARE order (keep the two lists the same length). */
+const ROW_ICONS: LucideIcon[] = [Wallet, Clock, Bot, Layers, ListChecks, CodeXml, Plug, BotMessageSquare, MessageSquareText, RefreshCw];
 /* How many rows each column wins outright ("yes"), shown under the column name. */
 const WINS = COMPARE_COLS.map((_, i) => COMPARE.filter((r) => r.cells[i][0] === "yes").length);
 const PROOF: [LucideIcon, string, string][] = [

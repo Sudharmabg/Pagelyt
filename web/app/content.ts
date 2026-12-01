@@ -450,6 +450,10 @@ export const FAQS: [string, string][] = [
     "GEO stands for Generative Engine Optimisation. It refers to improving how your website content is structured and made accessible to AI-powered discovery and search systems.",
   ],
   [
+    "Can I use Pagelyt from Claude or ChatGPT?",
+    "Yes. Pagelyt has an MCP server, on every plan. Add it as a connector in Claude or ChatGPT, or use an API key from Account → AI apps in Cursor, VS Code or Claude Code. Then ask about your scores, issues and fixes, or start a rescan, in plain chat. Apps can't change settings or delete anything.",
+  ],
+  [
     "Can Pagelyt monitor multiple websites?",
     "Yes. Each website requires its own subscription. You can purchase multiple website subscriptions according to your requirements.",
   ],

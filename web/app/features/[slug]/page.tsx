@@ -121,7 +121,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
               {f.intro.map((p) => (
                 <p key={p}>{p}</p>
               ))}
-              <h3>What Pagelyt checks</h3>
+              <h3>{f.checksTitle ?? "What Pagelyt checks"}</h3>
               <ul className="checks">
                 {f.checks.map((c) => (
                   <li key={c}>{c}</li>

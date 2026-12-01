@@ -33,6 +33,7 @@ export const COMPARE: { row: string; cells: [Mark, string][] }[] = [
   { row: "WCAG 2.2 A and AA checklist, rule by rule", cells: [["yes", "In every report"], ["part", "Sometimes, as a score"], ["part", "Extra cost"]] },
   { row: "Basic code security from your URL: old libraries, leaked keys", cells: [["yes", "In every report"], ["no", "Rarely"], ["part", "Extra cost"]] },
   { row: "Search Console, Analytics and Ads data on every fix", cells: [["yes", "Professional & Business"], ["part", "Separate dashboards"], ["part", "Manual exports"]] },
+  { row: "Ask Claude, ChatGPT or Cursor about your reports (MCP)", cells: [["yes", "Every plan"], ["part", "Some tools"], ["no", "No"]] },
   { row: "Fixes in plain English, ranked by impact", cells: [["yes", "Yes"], ["no", "Raw data to interpret"], ["yes", "Yes"]] },
   { row: "Ongoing monitoring", cells: [["yes", "Weekly rescans, free"], ["yes", "Yes"], ["no", "One-off"]] },
 ];

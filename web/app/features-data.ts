@@ -1,4 +1,4 @@
-import { PRICING_ON } from "./site-config";
+import { PRICING_ON, SITE_URL } from "./site-config";
 import { AREA_COUNT, AREA_LIST, capWords } from "./counts";
 
 export type Feature = {
@@ -14,6 +14,8 @@ export type Feature = {
   gains: [string, string][];
   faq: [string, string][];
   related: string[];
+  /** Heading over `checks` on the feature page (default "What Pagelyt checks"). */
+  checksTitle?: string;
   /** The scored area (MODULE_NAMES key) this page is about, for the per-area feature pages. */
   area?: string;
   /** Product cards shown under the hero (the Google hub). */
@@ -658,7 +660,54 @@ export const FEATURES: Feature[] = [
     ],
     related: ["monitoring-reports", "seo"],
   },
-
+  {
+    slug: "ai-apps",
+    checksTitle: "What your AI app can do",
+    name: "AI Apps (MCP)",
+    short: "Ask Claude, ChatGPT or Cursor about your reports.",
+    title: "Pagelyt MCP Server: Use Claude, ChatGPT and Cursor with Your Reports",
+    description:
+      "Connect Claude, ChatGPT, Cursor or VS Code to Pagelyt with MCP. Ask about your scores, issues and fixes, and start rescans from chat. On every plan.",
+    h1: "Ask Claude or ChatGPT about your website.",
+    lead: "Connect Pagelyt to the AI app you already use, then ask what's hurting your score, what to fix first or to rescan after a change.",
+    intro: [
+      "MCP (Model Context Protocol) is the open standard AI apps use to connect to other services. Pagelyt has an MCP server, so Claude, ChatGPT, Cursor, VS Code, Claude Code and other MCP apps can read your Pagelyt reports and answer questions about your sites in plain chat.",
+      `In Claude and ChatGPT, add Pagelyt as a custom connector with the server URL ${SITE_URL}/api/mcp, then approve it on Pagelyt. Apps set up with a config file or command, such as Cursor, VS Code and Claude Code, use a personal API key from Account → AI apps, where you also get a ready-made setup snippet for each app.`,
+      "Your AI app only sees the sites in your own account. It can read reports and start scans within your usual limits, and it can't change settings or delete anything. Connected apps stay connected until they go unused for 30 days, and you can disconnect any app or revoke any key from your account page at any time.",
+    ],
+    checks: [
+      "List your saved websites with their latest scores",
+      "Read any report: overall score and each area's score",
+      "List issues by area or severity, with why each matters and how to fix it",
+      "Step-by-step fix guides for an issue",
+      "Google insights, if you've connected Search Console, Analytics or Ads",
+      "Start a rescan and check when it's done",
+    ],
+    gains: [
+      ["Ask in plain words", "\"What should I fix first?\" gets an answer from your real report."],
+      ["Fix inside your editor", "In Cursor or VS Code, your AI can read the fix steps and change the code for you."],
+      ["Safe by design", "Read reports and start scans only. No settings changes, no deletes."],
+    ],
+    faq: [
+      [
+        "Which AI apps work with Pagelyt?",
+        "Any app that supports MCP. Claude and ChatGPT connect with one click as a custom connector. Cursor, VS Code, Claude Code and Claude Desktop use an API key from Account → AI apps.",
+      ],
+      [
+        "Which plans include the MCP server?",
+        "Every plan, including free accounts. Scans started from an AI app count towards the same limits as scans started from the dashboard.",
+      ],
+      [
+        "What can an AI app do in my account?",
+        "Read your sites, reports, issues, fix guides and Google insights, and start scans. It can't change settings, add or remove sites, or delete anything.",
+      ],
+      [
+        "How do I disconnect an app?",
+        "Go to Account → AI apps. Disconnect any connected app or revoke any API key, and it loses access straight away.",
+      ],
+    ],
+    related: ["ai-recommendations", "monitoring-reports"],
+  },
 ];
 
 export const featureBySlug = (slug: string) => FEATURES.find((f) => f.slug === slug);

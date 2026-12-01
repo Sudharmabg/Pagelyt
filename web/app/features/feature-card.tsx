@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Arrow } from "../arrow";
 import { FEATURES, type Feature } from "../features-data";
 import { RevealList } from "../reveal";
+import { AiChatCard } from "../home-ai";
 import { AiMock, AnalyticsMock, CompareMock, HealthMock, PerfMock, SeoMock, GeoMock, SecurityMock, A11yMock, DomainMock, PrivacyMock, TimelineMock, WcagMock, CodeMock } from "../ui";
 
 /** The dashboard mock that illustrates each feature. */
@@ -20,6 +21,7 @@ export const MOCKS: Record<string, () => React.ReactElement> = {
   "ai-recommendations": AiMock,
   "monitoring-reports": TimelineMock,
   "google-integrations": AnalyticsMock,
+  "ai-apps": AiChatCard,
 };
 
 /** Colour tone for a feature (purple, green, pink, amber), the same order the /features page uses. */

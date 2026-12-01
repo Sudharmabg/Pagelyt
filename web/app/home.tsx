@@ -14,6 +14,7 @@ import { GoogleSection } from "./home-google";
 import { MonitorSection } from "./home-monitor";
 import { WcagSection } from "./home-wcag";
 import { CodeSection } from "./home-code";
+import { AiAppsSection } from "./home-ai";
 import { WelcomeBack } from "./welcome-back";
 import { ReportBento } from "./home-motion";
 import { AREA_COUNT, inWords } from "./counts";
@@ -296,6 +297,9 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
       {/* 3b. GOOGLE DATA */}
       <GoogleSection />
+
+      {/* 3c. AI APPS (MCP) */}
+      <AiAppsSection onGo={goAnalyse} />
 
       {/* 5. FREE TOOLS */}
       <section className="sec" id="tools" aria-labelledby="tools-h">

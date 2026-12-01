@@ -11743,6 +11743,72 @@ html:has(.hn-modal[open]) { overflow: hidden; }
   .js .hcs-wrap:not(.in) .hcs-libs li.ok .hcs-dot { background: #14a58e; }
 }
 
+/* Homepage "AI apps (MCP)" section (home-ai.tsx). Reuses the Code security eyebrow, points and buttons; the sample
+   chat plays once on .in (question, tool step, typing dots, answer). The card is also the /features/ai-apps mock,
+   where there is no .hai-wrap, so it shows fully drawn. */
+.hai-sec { position: relative; background: radial-gradient(50% 60% at 0% 0%, #efe6ff 0%, transparent 70%), radial-gradient(45% 55% at 100% 100%, #dff7f0 0%, transparent 70%); }
+.hai-wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.hai-copy .title { margin-top: 18px; font-size: clamp(36px, 4.2vw, 56px); }
+.hai-copy .hcs-points li:nth-child(1) .hcs-pi { background: linear-gradient(135deg, #5a46c8, #9b8cff); box-shadow: 0 10px 20px -10px rgba(90, 70, 200, .9); }
+.hai-copy .hcs-points li:nth-child(2) .hcs-pi { background: linear-gradient(135deg, #0f9b8e, #4fd6bd); box-shadow: 0 10px 20px -10px rgba(15, 155, 142, .9); }
+.hai-copy .hcs-points li:nth-child(3) .hcs-pi { background: linear-gradient(135deg, #1f6fe0, #3fb7e8); box-shadow: 0 10px 20px -10px rgba(31, 111, 224, .9); }
+.js .hai-wrap .hcs-points li { opacity: 0; transform: translateY(12px); }
+.js .hai-wrap.in .hcs-points li { opacity: 1; transform: none; transition: opacity .5s var(--ease), transform .5s var(--ease); transition-delay: calc(.25s + var(--i) * .1s); }
+
+.hai-viz { position: relative; margin: 0; padding: 22px; border-radius: 26px; background: #fff; border: 1px solid #e6e1fb; box-shadow: 0 40px 80px -50px rgba(90, 70, 200, .7), 0 18px 40px -30px rgba(15, 155, 142, .3); display: grid; gap: 14px; text-align: left; }
+.hai-viz::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; background: linear-gradient(135deg, #9b8cff, transparent 40%, transparent 60%, #4fd6bd); mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; pointer-events: none; }
+.hai-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.hai-title { font-weight: 800; color: var(--ink); }
+.hai-live { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .75rem; border-radius: 999px; background: #e3f7f1; color: #0b7a6f; font-size: 13px; font-weight: 700; }
+.hai-dot { width: .5rem; height: .5rem; border-radius: 50%; background: #14a58e; box-shadow: 0 0 0 4px rgba(20, 165, 142, .18); }
+.hai-chat { display: grid; gap: 10px; min-height: 0; }
+.hai-msg { margin: 0; padding: 12px 15px; border-radius: 18px; font-size: 15px; line-height: 1.5; }
+.hai-me { justify-self: end; max-width: 85%; border-bottom-right-radius: 6px; background: linear-gradient(135deg, #5a46c8, #7c6cf0); color: #fff; font-weight: 600; }
+.hai-tool { justify-self: start; display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .3rem .75rem; border-radius: 999px; background: #f4f2ff; border: 1px solid #e6e1fb; color: #4b3fb0; font-size: 13px; font-weight: 600; }
+.hai-tool svg { width: 14px; height: 14px; fill: none; stroke: #14a58e; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.hai-tool code { font: 600 12.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hai-bot { justify-self: start; max-width: 94%; border-bottom-left-radius: 6px; background: #f7f7fb; border: 1px solid #ececf4; color: var(--ink); }
+.hai-bot p { margin: 0; }
+.hai-bot ul { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.hai-bot li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #fff; border: 1px solid #ececf4; font-size: 14px; }
+.hai-score { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font: 800 13px var(--fd); font-variant-numeric: tabular-nums; color: #b5600f; background: #fff3e3; box-shadow: inset 0 0 0 2.5px #f0a04b; }
+.hai-typing { display: none; }
+.hai-apps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.hai-apps li { padding: .25rem .7rem; border-radius: 999px; background: #fff; border: 1px solid #e7e6f2; font-size: 13px; font-weight: 600; color: var(--n600); }
+.hai-cap { padding-top: 12px; border-top: 1px dashed #e4e3f3; font-size: 12.5px; color: var(--n500); text-align: center; }
+
+/* The chat plays once: question, tool step, typing dots, then the answer and its two fixes. */
+.js .hai-wrap .hai-me, .js .hai-wrap .hai-tool, .js .hai-wrap .hai-bot, .js .hai-wrap .hai-bot li { opacity: 0; transform: translateY(10px); }
+.js .hai-wrap.in .hai-me { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s var(--ease); transition-delay: .2s; }
+.js .hai-wrap.in .hai-tool { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s var(--ease); transition-delay: .9s; }
+.js .hai-wrap.in .hai-bot { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s var(--ease); transition-delay: 2.2s; }
+.js .hai-wrap.in .hai-bot li { opacity: 1; transform: none; transition: opacity .4s ease, transform .5s var(--ease); transition-delay: calc(2.5s + var(--i) * .2s); }
+.js .hai-wrap .hai-typing { display: inline-flex; gap: 4px; justify-self: start; width: max-content; padding: 12px 14px; border-radius: 18px; border-bottom-left-radius: 6px; background: #f7f7fb; border: 1px solid #ececf4; opacity: 0; }
+.hai-typing i { width: 7px; height: 7px; border-radius: 50%; background: #a9a4c9; }
+/* The dots and the answer share one grid cell, so the dots sit where the answer appears and the card never resizes. */
+.hai-slot { display: grid; align-items: start; }
+.hai-slot > * { grid-area: 1 / 1; }
+.js .hai-wrap.in .hai-typing { animation: hai-dots-show 1.1s 1.2s both; }
+.js .hai-wrap.in .hai-typing i { animation: hai-dot 1s infinite ease-in-out; }
+.js .hai-wrap.in .hai-typing i:nth-child(2) { animation-delay: .15s; }
+.js .hai-wrap.in .hai-typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hai-dots-show { 0% { opacity: 0; } 10%, 90% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes hai-dot { 0%, 100% { transform: translateY(0); opacity: .5; } 40% { transform: translateY(-4px); opacity: 1; } }
+
+@media (max-width: 900px) {
+  .hai-wrap { grid-template-columns: minmax(0, 1fr); }
+  .hai-wrap .hai-viz { order: -1; }
+}
+@media (max-width: 560px) {
+  .hai-viz { padding: 16px; border-radius: 22px; gap: 12px; }
+  .hai-msg { font-size: 14px; padding: 10px 13px; }
+  .hai-bot li { font-size: 13.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .hai-wrap .hcs-points li, .js .hai-wrap .hai-me, .js .hai-wrap .hai-tool, .js .hai-wrap .hai-bot, .js .hai-wrap .hai-bot li { opacity: 1; transform: none; transition: none; }
+  .js .hai-wrap .hai-typing { display: none; }
+}
+
 /* Stats bar: a fifth fact (WCAG). */
 .stats-bar:has(li:nth-child(5)) { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 1040px; }
 .stats-bar li:nth-child(5) { --c: #8f88ff; --d: #3c35b5; }
