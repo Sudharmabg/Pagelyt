@@ -88,7 +88,7 @@ export function GoogleData({ g, scan, siteId, findings, onSave, onOpenFinding, t
     { id: "gsc", label: "Search Console", hint: "Searches, clicks and indexing", icon: Search, badge: badge(s.gsc && !!s.property, s.gsc, gscN ? `${short(gscN.totals.clicks)} clicks` : null) },
     { id: "ga4", label: "Analytics", hint: "Visitors and what they do", icon: ChartColumn, badge: badge(s.ga4 && !!s.ga4Property, s.ga4, ga4N ? `${short(ga4N.totals.sessions)} visits` : null) },
     ...(s.adsOn === false ? [] : [{ id: "ads" as GoogleTab, label: "Google Ads", hint: "Spend and landing pages", icon: Megaphone, badge: badge(!!s.ads && !!s.adsCustomer, !!s.ads, adsN ? money(adsN.totals.cost, adsN.currency) : null) }]),
-    ...(s.cruxOn ? [{ id: "speed" as GoogleTab, label: "Speed", hint: "Real visitors' page speed", icon: Gauge, badge: speedBadge(g.crux) }] : []),
+    ...(s.cruxOn ? [{ id: "speed" as GoogleTab, label: "Speed", hint: "Real visitors' page speed", icon: Gauge, badge: speedBadge(g.crux, !!s.cruxCache?.error) }] : []),
   ];
   const body = (k: GoogleTab) =>
     k === "overview" ? (
@@ -120,8 +120,8 @@ export function GoogleData({ g, scan, siteId, findings, onSave, onOpenFinding, t
 }
 
 /** The Speed tab's badge: the phone verdict on Core Web Vitals. */
-function speedBadge(d: GoogleState["crux"]) {
-  if (!d) return <span className="gd-tab-badge off">Loading</span>;
+function speedBadge(d: GoogleState["crux"], failed: boolean) {
+  if (!d) return <span className="gd-tab-badge off">{failed ? "No data" : "Loading"}</span>;
   const v = cwv(d.site.phone ?? d.site.desktop);
   return v == null ? <span className="gd-tab-badge off">No data</span> : <span className={`gd-tab-badge${v.pass ? "" : " bad"}`}>{v.pass ? "Passes" : "Fails"}</span>;
 }

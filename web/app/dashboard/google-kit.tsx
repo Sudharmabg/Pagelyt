@@ -26,7 +26,9 @@ export const pct = (n: number) => `${(n * 100).toFixed(n < 0.1 ? 1 : 0)}%`;
 export const pathOf = (u: string) => {
   try {
     const x = new URL(u);
-    return x.pathname + x.search || "/";
+    const path = x.pathname + x.search || "/";
+    // Google sometimes still lists the old http address next to the https one; keep them apart.
+    return x.protocol === "http:" ? `http://${x.host}${path}` : path;
   } catch {
     return u;
   }

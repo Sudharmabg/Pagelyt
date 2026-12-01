@@ -240,9 +240,15 @@ export async function refreshCrux(site: Site, link: Link | null): Promise<CacheR
     const data = await fetchCrux(new URL(home).origin, pages, fromSearch.length ? "search" : "crawl");
     await putCache(site.id, "crux", data, null);
   } catch (e) {
-    console.error("crux refresh", e instanceof Error ? e.message : e);
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("crux refresh", msg);
     const old = await getCache<CruxData>(site.id, "crux").catch(() => null);
-    await putCache(site.id, "crux", old?.data ?? null, "Google's Chrome UX Report didn't answer just now. Try again in a few minutes.");
+    // 403 / 400 from Google mean the API key can't use the Chrome UX Report API, which waiting won't fix.
+    const keyIssue = /^CrUX (403|400)\b/.test(msg);
+    const why = keyIssue
+      ? "Google refused Pagelyt's API key for the Chrome UX Report. Turn on the Chrome UX Report API in the key's Google Cloud project, and add it to the key's API restrictions if it has any."
+      : "Google's Chrome UX Report didn't answer just now. Try again in a few minutes.";
+    await putCache(site.id, "crux", old?.data ?? null, why);
   }
   return (await getCache<CruxData>(site.id, "crux"))!;
 }

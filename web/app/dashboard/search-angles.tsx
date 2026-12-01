@@ -30,8 +30,8 @@ function BrandPanel({ d, g, days }: { d: GscData; g: GoogleState; days: number }
   const [edit, setEdit] = useState(false);
   const total = b.brand.clicks + b.other.clicks;
   const tiles = [
-    { icon: BadgeCheck, label: "Brand clicks", value: n0(b.brand.clicks), ...(b.hasPrev ? { now: b.brand.clicks, before: b.brand.prevClicks } : {}), note: `${b.brand.searches.toLocaleString("en-GB")} searches`, tone: "#7b3fe0" },
-    { icon: MousePointerClick, label: "Non-brand clicks", value: n0(b.other.clicks), ...(b.hasPrev ? { now: b.other.clicks, before: b.other.prevClicks } : {}), note: `${b.other.searches.toLocaleString("en-GB")} searches`, tone: "var(--gd-s1)" },
+    { icon: BadgeCheck, label: "Brand clicks", value: n0(b.brand.clicks), ...(b.hasPrev ? { now: b.brand.clicks, before: b.brand.prevClicks } : {}), note: `${b.brand.searches.toLocaleString("en-GB")} ${b.brand.searches === 1 ? "search" : "searches"}`, tone: "#7b3fe0" },
+    { icon: MousePointerClick, label: "Non-brand clicks", value: n0(b.other.clicks), ...(b.hasPrev ? { now: b.other.clicks, before: b.other.prevClicks } : {}), note: `${b.other.searches.toLocaleString("en-GB")} ${b.other.searches === 1 ? "search" : "searches"}`, tone: "var(--gd-s1)" },
     { icon: Layers, label: "Non-brand impressions", value: n0(b.other.impressions), ...(b.hasPrev ? { now: b.other.impressions, before: b.other.prevImpressions } : {}), tone: "#0f9d8a" },
     { icon: Tag, label: "Clicks from brand", value: total ? pct(b.brand.clicks / total) : "–", note: "of the searches Google names", tone: "#e8a10a" },
   ];
