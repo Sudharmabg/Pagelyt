@@ -13,6 +13,8 @@ import { evidenceText, MODULE_NAMES, type Finding, type PageTable, type Severity
 import type { Traffic } from "@/lib/google/gsc-insights";
 import type { Visits } from "@/lib/google/ga4-insights";
 import { money, type AdSpend } from "@/lib/google/ads-insights";
+import { felt, METRIC_NAMES, METRIC_SHORT, type RealImpact } from "@/lib/google/crux-insights";
+import { fmtPct, STATE_LABEL, type Impact } from "@/lib/google/impact-insights";
 
 const FIRST_ROWS = 10;
 
@@ -185,6 +187,16 @@ function FindingDrawer({
   );
 }
 
+/** On a fixed finding: how its pages did since the fix (Google clicks, else visits, else real-user speed). */
+function AfterBadge({ i }: { i: Impact }) {
+  const c = i.clicks ?? i.sessions ?? i.keyEvents;
+  const what = i.clicks ? "Google clicks" : i.sessions ? "visits" : "key events";
+  const tone = i.state === "better" ? " up" : i.state === "worse" ? " down" : "";
+  const text = i.state === "measuring" ? `Measuring · ${i.daysAfter} day${i.daysAfter === 1 ? "" : "s"}` : i.basis === "speed" && i.speed ? `${STATE_LABEL[i.state]} · ${METRIC_SHORT[i.speed.metric]}` : c ? `${what} ${fmtPct(c.pct)} since fix` : STATE_LABEL[i.state];
+  const tip = c ? `Per day on its pages, ${i.daysAfter} days since the fix against the 28 days before: ${what} ${fmtPct(c.pct)}${c.site != null ? `, whole site ${fmtPct(c.site)}` : ""}` : "Since you marked it fixed";
+  return <span className={`trf after${tone}`} data-tip={tip}>{text}</span>;
+}
+
 /* Plain-language list. The headline and "why it matters" are always visible;
    the title or "How to fix" opens the full detail in a side sheet. */
 function Item({
@@ -197,6 +209,8 @@ function Item({
   traffic,
   visits,
   spend,
+  real,
+  after,
 }: {
   f: Finding;
   fixed: boolean;
@@ -210,6 +224,10 @@ function Item({
   visits?: Visits;
   /** Google Ads spend landing on the pages this finding affects (Google Ads connected). */
   spend?: AdSpend;
+  /** Real-user speed (Chrome UX Report) for a speed finding: shown when real visitors feel it. */
+  real?: RealImpact;
+  /** What happened on its pages since it was marked as fixed (Google data fix impact). */
+  after?: Impact;
 }) {
   const [open, setOpen] = useState(false);
   const k = findingKey(f);
@@ -248,6 +266,12 @@ function Item({
                 {money(spend.cost, spend.currency)} ad spend
               </span>
             )}
+            {real && felt(real) && (
+              <span className="trf real" data-tip={`Chrome UX Report, real visitors on phones, last 28 days: ${METRIC_NAMES[real.metric]} ${real.measured ? `is over Google's "good" limit on ${real.failing} of the ${real.measured} measured page${real.measured === 1 ? "" : "s"}` : ""}${real.measured && real.site ? "; " : ""}${real.site ? `the whole site is rated ${real.site === "ni" ? "needs improvement" : real.site}` : ""}`}>
+                {METRIC_SHORT[real.metric]} slow for real users{real.measured ? ` · ${real.failing}/${real.measured} pages` : ""}
+              </span>
+            )}
+            {fixed && after && after.state !== "nodata" && <AfterBadge i={after} />}
           </div>
           <h3 className="ft">
             <button type="button" className="ft-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>{f.title}</button>
@@ -281,6 +305,8 @@ export function Findings({
   traffic,
   visits,
   spend,
+  real,
+  after,
 }: {
   findings: Finding[];
   title?: string;
@@ -290,11 +316,13 @@ export function Findings({
   traffic?: Map<string, Traffic>;
   visits?: Map<string, Visits>;
   spend?: Map<string, AdSpend>;
+  real?: Map<string, RealImpact>;
+  after?: Map<string, Impact>;
   /** Group by priority with plain-English headings (used on single-area views). */
   grouped?: boolean;
 }) {
   const item = (f: Finding, i: number, showModule: boolean) => (
-    <Item key={findingKey(f)} f={f} index={i} fixed={!!fixed?.has(findingKey(f))} onToggleFixed={onToggleFixed} showModule={showModule} gain={fixed?.has(findingKey(f)) ? undefined : gains?.get(findingKey(f))} traffic={traffic?.get(findingKey(f))} visits={visits?.get(findingKey(f))} spend={spend?.get(findingKey(f))} />
+    <Item key={findingKey(f)} f={f} index={i} fixed={!!fixed?.has(findingKey(f))} onToggleFixed={onToggleFixed} showModule={showModule} gain={fixed?.has(findingKey(f)) ? undefined : gains?.get(findingKey(f))} traffic={traffic?.get(findingKey(f))} visits={visits?.get(findingKey(f))} spend={spend?.get(findingKey(f))} real={real?.get(findingKey(f))} after={after?.get(findingKey(f))} />
   );
 
   if (!grouped) {

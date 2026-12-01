@@ -7,6 +7,7 @@ export const SCOPES = {
   ga4: "https://www.googleapis.com/auth/analytics.readonly",
   // Google Ads has no read-only scope; Pagelyt only ever runs search (read) queries with it.
   ads: "https://www.googleapis.com/auth/adwords",
+  gtm: "https://www.googleapis.com/auth/tagmanager.readonly",
 } as const;
 export type Product = keyof typeof SCOPES;
 const IDENTITY = ["openid", "email"];
@@ -83,8 +84,10 @@ function emailOf(idToken?: string): string | null {
 
 /** "revoked": the person removed access at Google; "denied": no permission for that property; others are temporary. */
 export class GoogleError extends Error {
-  constructor(public kind: "revoked" | "denied" | "token" | "api", message: string) {
+  kind: "revoked" | "denied" | "token" | "api";
+  constructor(kind: "revoked" | "denied" | "token" | "api", message: string) {
     super(message);
+    this.kind = kind;
   }
 }
 

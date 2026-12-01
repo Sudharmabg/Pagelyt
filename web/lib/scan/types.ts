@@ -56,6 +56,23 @@ export type ScanResult = {
   wcag?: { version: string; tested: string[]; rendered: boolean };
   /** Code security: what the scan read (script files, inline scripts) and the libraries it recognised. Older reports: missing. */
   code?: CodeSummary | null;
+  /** Tracking setup (Tag Manager, GA4, Ads, Consent Mode) seen on the homepage. Older reports: missing. */
+  tracking?: TrackingSummary | null;
+};
+
+/** `gtm`: Tag Manager containers on the page; `read`: its public gtm.js was read, giving the GA4 and Ads IDs its tags
+    send to and whether it sets a Consent Mode default. `ga4`/`ads`: IDs the page code itself sends to (gtag.js).
+    `ua`: old Universal Analytics IDs (or "analytics.js"). `consent`: where a Consent Mode default was seen ("tool": a
+    consent tool that sets it from its own script; null: nowhere). `other`: other analytics tools. */
+export type TrackingSummary = {
+  gtm: { id: string; read: boolean; ga4: string[]; ads: string[]; consent: boolean }[];
+  ga4: string[];
+  ads: string[];
+  ua: string[];
+  gtag: boolean;
+  consent: "page" | "container" | "tool" | null;
+  dataLayer: boolean;
+  other: string[];
 };
 
 /** `rendered`: the file list came from the real browser (Lighthouse); `scripts`: script files the page loaded; `files`: the ones we read. */

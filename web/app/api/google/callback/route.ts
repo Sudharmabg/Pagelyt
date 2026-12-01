@@ -3,19 +3,22 @@ import { exchangeCode, googleOn, redirectUri, SCOPES } from "@/lib/google/oauth"
 import { listProperties, matchProperty } from "@/lib/google/gsc";
 import { listGa4Properties, matchGa4Property } from "@/lib/google/ga4";
 import { AdsTokenError, listAdsAccounts, matchAdsAccount } from "@/lib/google/ads";
-import { canUseGoogle, getLink, ownSite, saveConnection, setAdsAccount, setGa4Property, setGscProperty } from "@/lib/google/store";
+import { listGtmContainers, matchGtmContainer } from "@/lib/google/gtm";
+import { canUseGoogle, getLink, ownSite, saveConnection, setAdsAccount, setGa4Property, setGscProperty, setGtmContainer } from "@/lib/google/store";
+import { getScanRow } from "@/lib/scan/store";
 
 /* Google sends the person back here after the consent screen. The signed state says which account, site and product
-   (Search Console, Analytics or Google Ads) asked; the code is swapped for tokens (PKCE), the refresh token is stored encrypted,
-   and the site is matched to its Search Console property, GA4 property or Google Ads account when there is an obvious one. Then back to the
-   report's Google data view, on the right tab. */
+   (Search Console, Analytics, Google Ads or Tag Manager) asked; the code is swapped for tokens (PKCE), the refresh token is stored encrypted,
+   and the site is matched to its Search Console property, GA4 property, Google Ads account or Tag Manager container (the one
+   the scan found on the homepage first) when there is an obvious one. Then back to the report's Google data view, on the right tab. */
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const st = await readState(url.searchParams.get("state") ?? "").catch(() => null);
-  const ga = st?.p === "ga4", ads = st?.p === "ads";
-  const tab = ga ? "&gtab=analytics" : ads ? "&gtab=ads" : "";
-  const back = (status: string) => Response.redirect(new URL(st ? `/dashboard/${encodeURIComponent(st.r)}?view=google${tab}&google=${ga ? "ga4" : ads ? "ads" : ""}${status}` : `/account?google=${status}`, url.origin), 302);
+  const ga = st?.p === "ga4", ads = st?.p === "ads", gtm = st?.p === "gtm";
+  // Tag Manager lives in the Analytics tab's Tracking setup section.
+  const tab = ga || gtm ? "&gtab=analytics" : ads ? "&gtab=ads" : "";
+  const back = (status: string) => Response.redirect(new URL(st ? `/dashboard/${encodeURIComponent(st.r)}?view=google${tab}&google=${ga ? "ga4" : ads ? "ads" : gtm ? "gtm" : ""}${status}` : `/account?google=${status}`, url.origin), 302);
   if (!st) return back("expired");
   if (url.searchParams.get("error")) return back("cancelled");
   const code = url.searchParams.get("code");
@@ -30,7 +33,16 @@ export async function GET(req: Request) {
     if (!g.scopes.includes(SCOPES[st.p])) return back("scope");
     await saveConnection(st.u, g);
     const link = await getLink(site.id);
-    if (ads) {
+    if (gtm) {
+      if (!link?.gtm_container) {
+        const list = await listGtmContainers(g.access);
+        const scan = await getScanRow(st.r).catch(() => null);
+        const onPage = scan?.user_id === st.u ? (scan.result?.tracking?.gtm.map((c) => c.id) ?? []) : [];
+        const match = matchGtmContainer(site.host, list, onPage);
+        if (match) await setGtmContainer(site.id, st.u, match);
+        else return back(list.length ? "pick" : "noproperty");
+      }
+    } else if (ads) {
       if (!link?.ads_customer) {
         const accounts = await listAdsAccounts(g.access);
         const match = await matchAdsAccount(g.access, site.host, accounts);

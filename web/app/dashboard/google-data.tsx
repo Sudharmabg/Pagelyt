@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { createPortal } from "react-dom";
 import { ModalX } from "../modal-close";
 import { useSearchParams } from "next/navigation";
-import { ChartColumn, Eye, FileText, LayoutGrid, Link2, ListOrdered, Megaphone, MousePointerClick, Percent, ScanSearch, Search, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
+import { ChartColumn, Eye, Gauge, FileText, LayoutGrid, Link2, ListOrdered, Megaphone, MousePointerClick, Percent, ScanSearch, Search, Sparkles, TrendingDown, TrendingUp } from "lucide-react";
 import { LoaderBlock } from "@/components/avara/LoaderBlock";
 import { ToggleGroup, ToggleGroupItem } from "@/components/avara/ToggleGroupBlock";
 import { findingKey } from "@/lib/scan/score";
@@ -15,6 +15,9 @@ import { AnalyticsTab } from "./analytics-data";
 import { AdsTab } from "./ads-data";
 import { GoogleOverview } from "./google-overview";
 import { PageDrill } from "./page-drill";
+import { SearchAngles } from "./search-angles";
+import { SpeedTab } from "./speed-data";
+import { cwv } from "@/lib/google/crux-insights";
 import { AiButton, AiInsightsModal, aiTabs, type AiTab } from "./ai-insights";
 import { money } from "@/lib/google/ads-insights";
 import { DataTable, FindingLink, FindingList, GoogleNav, PageLink, StatTiles, SplitBars, countryName, deviceName, n0, pathOf, pct, type Col, GuideLink, PanelHead } from "./google-kit";
@@ -39,8 +42,8 @@ const NOTICE: Record<string, { text: string; bad?: boolean }> = {
   failed: { text: "Google couldn't be connected just now. Please try again.", bad: true },
 };
 
-export type GoogleTab = "overview" | "gsc" | "ga4" | "ads";
-type Scan = { id: string; url: string; host: string };
+export type GoogleTab = "overview" | "gsc" | "ga4" | "ads" | "speed";
+type Scan = { id: string; url: string; host: string; tracking?: import("@/lib/scan/types").TrackingSummary | null };
 
 /** `tab`: kept by the dashboard (from ?gtab= on arrival), so the banner and Overview cards can open a tab. */
 /** `ai`: the AI insights modal, open on that tab ("any": the best one), or null when closed; kept by the dashboard so
@@ -74,6 +77,7 @@ export function GoogleData({ g, scan, siteId, findings, onSave, onOpenFinding, t
 
   const gaNotice = notice?.startsWith("ga4") ? notice.slice(3) : null;
   const adsNotice = notice?.startsWith("ads") ? notice.slice(3) : null;
+  const gtmNotice = notice?.startsWith("gtm") ? notice.slice(3) : null;
   const linked = (s.gsc && !!s.property) || (s.ga4 && !!s.ga4Property) || (!!s.adsOn && !!s.ads && !!s.adsCustomer);
   // The left menu: each product shows its headline number, or what is left to set up.
   const gscN = g.inRange.gsc?.data, ga4N = g.inRange.ga4?.data, adsN = g.inRange.ads?.data;
@@ -84,14 +88,17 @@ export function GoogleData({ g, scan, siteId, findings, onSave, onOpenFinding, t
     { id: "gsc", label: "Search Console", hint: "Searches, clicks and indexing", icon: Search, badge: badge(s.gsc && !!s.property, s.gsc, gscN ? `${short(gscN.totals.clicks)} clicks` : null) },
     { id: "ga4", label: "Analytics", hint: "Visitors and what they do", icon: ChartColumn, badge: badge(s.ga4 && !!s.ga4Property, s.ga4, ga4N ? `${short(ga4N.totals.sessions)} visits` : null) },
     ...(s.adsOn === false ? [] : [{ id: "ads" as GoogleTab, label: "Google Ads", hint: "Spend and landing pages", icon: Megaphone, badge: badge(!!s.ads && !!s.adsCustomer, !!s.ads, adsN ? money(adsN.totals.cost, adsN.currency) : null) }]),
+    ...(s.cruxOn ? [{ id: "speed" as GoogleTab, label: "Speed", hint: "Real visitors' page speed", icon: Gauge, badge: speedBadge(g.crux) }] : []),
   ];
   const body = (k: GoogleTab) =>
     k === "overview" ? (
       <GoogleOverview g={g} scan={scan} findings={findings} onTab={onTab} onAi={(t) => onAi(t ?? "any")} />
     ) : k === "gsc" ? (
-      <GscTab g={g} scan={scan} findings={findings} notice={gaNotice || adsNotice ? null : notice} />
+      <GscTab g={g} scan={scan} findings={findings} notice={gaNotice || adsNotice || gtmNotice ? null : notice} />
+    ) : k === "speed" ? (
+      <SpeedTab g={g} findings={findings} />
     ) : k === "ga4" ? (
-      <AnalyticsTab g={g} scan={scan} findings={findings} notice={gaNotice} />
+      <AnalyticsTab g={g} scan={scan} findings={findings} notice={gaNotice} gtmNotice={gtmNotice} />
     ) : (
       <AdsTab g={g} scan={scan} findings={findings} notice={adsNotice} />
     );
@@ -110,6 +117,13 @@ export function GoogleData({ g, scan, siteId, findings, onSave, onOpenFinding, t
       {ai && aiTabs(g).length > 0 && <AiInsightsModal g={g} scanId={scan.id} findings={findings} start={ai === "any" ? null : ai} onClose={closeAi} />}
     </GoogleNav.Provider>
   );
+}
+
+/** The Speed tab's badge: the phone verdict on Core Web Vitals. */
+function speedBadge(d: GoogleState["crux"]) {
+  if (!d) return <span className="gd-tab-badge off">Loading</span>;
+  const v = cwv(d.site.phone ?? d.site.desktop);
+  return v == null ? <span className="gd-tab-badge off">No data</span> : <span className={`gd-tab-badge${v.pass ? "" : " bad"}`}>{v.pass ? "Passes" : "Fails"}</span>;
 }
 
 /** Overview | Search Console | Analytics | Google Ads as pill tabs, each with its headline number. Scrolls sideways
@@ -521,6 +535,8 @@ function GscView({ d, scanUrl, findings, g }: { d: GscData; scanUrl: string; fin
           empty={<p className="panel-note">No page lost 30% or more of its clicks.</p>}
         />
       </section>
+
+      <SearchAngles d={d} findings={findings} g={g} />
 
       <section className="panel" aria-label="Indexing check">
         <PanelHead icon={ScanSearch} title={<>Indexing check</>} />

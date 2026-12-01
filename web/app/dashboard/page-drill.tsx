@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { findingsOn, pageKey } from "@/lib/google/gsc-insights";
+import { competing, competingOn, dropsOn, findingsOn, pageKey, searchDrops } from "@/lib/google/gsc-insights";
 import { ga4LandingIndex, gaPath, keyEventsOn, rate } from "@/lib/google/ga4-insights";
 import { lpKey, money } from "@/lib/google/ads-insights";
 import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
@@ -42,6 +42,9 @@ export function PageDrill({ page, g, scan, findings, onClose }: { page: string; 
   const sc = gsc?.pages.filter((p) => pageKey(p.url) === k) ?? [];
   const scT = sc.reduce((a, p) => ({ clicks: a.clicks + p.clicks, impressions: a.impressions + p.impressions, prev: a.prev + p.prevClicks, pos: a.pos + p.position * p.impressions }), { clicks: 0, impressions: 0, prev: 0, pos: 0 });
   const queries = (gsc?.queries.filter((q) => pageKey(q.page) === k) ?? []).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 8);
+  // Searches this page shares with another of the site's pages, and searches landing here that lost clicks.
+  const rivals = useMemo(() => (gsc ? competingOn(url, competing(gsc, g.brandTerms, 200)) : []), [gsc, url, g.brandTerms]);
+  const lostHere = useMemo(() => (gsc ? dropsOn(url, searchDrops(gsc, 500)).slice(0, 5) : []), [gsc, url]);
   const ga = ga4?.pages.filter((p) => gaPath(p.path) === path) ?? [];
   const gaT = ga.reduce((a, p) => ({ sessions: a.sessions + p.sessions, engaged: a.engaged + p.engaged, views: a.views + p.views, prev: a.prev + p.prevSessions }), { sessions: 0, engaged: 0, views: 0, prev: 0 });
   const landing = ga4?.landings ? ga4LandingIndex(ga4).get(path) ?? null : undefined;
@@ -79,6 +82,34 @@ export function PageDrill({ page, g, scan, findings, onClose }: { page: string; 
                   <thead><tr><th scope="col">Top searches</th><th scope="col">Clicks</th><th scope="col">Position</th></tr></thead>
                   <tbody>{queries.map((q) => <tr key={q.query}><td className="gd-wrap">{q.query}</td><td>{n0(q.clicks)}</td><td>{q.position.toFixed(1)}</td></tr>)}</tbody>
                 </table>
+              )}
+              {rivals.length > 0 && (
+                <>
+                  <h4 className="gd-drawer-sub">Competes with your other pages</h4>
+                  <ul className="gd-drill-list">
+                    {rivals.slice(0, 5).map((c) => {
+                      const others = c.pages.filter((p) => pageKey(p.url) !== k);
+                      const mine = c.pages.find((p) => pageKey(p.url) === k);
+                      return (
+                        <li key={c.query}>
+                          &ldquo;{c.query}&rdquo;: this page {Math.round((mine?.share ?? 0) * 100)}%{pageKey(c.main) === k ? " (main)" : ""}, {others.map((p) => `${gaPath(p.url)} ${Math.round(p.share * 100)}%`).join(", ")}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
+              )}
+              {lostHere.length > 0 && (
+                <>
+                  <h4 className="gd-drawer-sub">Searches that lost clicks here</h4>
+                  <ul className="gd-drill-list">
+                    {lostHere.map((m) => (
+                      <li key={m.query}>
+                        &ldquo;{m.query}&rdquo;: {n0(m.prevClicks)} → {n0(m.clicks)} clicks{m.prevPosition ? `, position ${m.prevPosition.toFixed(1)} → ${m.position ? m.position.toFixed(1) : "gone"}` : ""}
+                      </li>
+                    ))}
+                  </ul>
+                </>
               )}
             </>
           )}

@@ -32,6 +32,8 @@ import { useGoogle } from "./use-google";
 import { byTraffic, trafficMap } from "@/lib/google/gsc-insights";
 import { visitsMap } from "@/lib/google/ga4-insights";
 import { spendMap, type AdSpend } from "@/lib/google/ads-insights";
+import { realImpactMap } from "@/lib/google/crux-insights";
+import { impactMap } from "@/lib/google/impact-insights";
 import { Visibility } from "../account/visibility/[siteId]/visibility";
 import { CompareButton } from "./compare-button";
 import { downloadPdf, fullReportPrintUrl, preparePdf } from "@/lib/download-pdf";
@@ -383,11 +385,23 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const [chat, setChat] = useState(false); // the small Ask Pagelyt widget, bottom right
   const siteId = useSiteId(scan.host, access === "owner");
   const google = useGoogle(siteId, access === "owner");
+  // Marking issues fixed (or reopening them) records them on the server; reload the fix impact once the save is in.
+  const reloadImpact = google.reloadImpact;
+  const firstFixed = useRef(true);
+  useEffect(() => {
+    if (firstFixed.current) {
+      firstFixed.current = false;
+      return;
+    }
+    if (access !== "owner" || !google.status?.allowed) return;
+    const t = setTimeout(() => void reloadImpact(), 2500);
+    return () => clearTimeout(t);
+  }, [fixed, access, google.status?.allowed, reloadImpact]);
   // Google integrations chip in the score banner: Search Console, Analytics and (where enabled) Google Ads.
   const gs = google.status;
   const googleTotal = gs?.adsOn === false ? 2 : 3;
   const googleLinked = [gs?.property, gs?.ga4Property, gs?.adsOn !== false && gs?.adsCustomer].filter(Boolean).length;
-  const [gTab, setGTab] = useState<GoogleTab>(() => (params.get("gtab") === "analytics" ? "ga4" : params.get("gtab") === "ads" ? "ads" : params.get("gtab") === "search" ? "gsc" : "overview"));
+  const [gTab, setGTab] = useState<GoogleTab>(() => (params.get("gtab") === "analytics" ? "ga4" : params.get("gtab") === "ads" ? "ads" : params.get("gtab") === "search" ? "gsc" : params.get("gtab") === "speed" ? "speed" : "overview"));
   const [gAi, setGAi] = useState<AiTab | "any" | null>(null);
 
   // Show the compact score bar once the hero has scrolled out of view.
@@ -456,6 +470,12 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   // Google Ads spend landing on each open finding's pages, once Google Ads is connected.
   const ads = google.ads;
   const spend = useMemo(() => (ads ? new Map([...spendMap(remaining, ads, scan.url, findingKey)].map(([k, v]): [string, AdSpend] => [k, { ...v, currency: ads.currency }])) : undefined), [ads, remaining, scan.url]);
+  // Real-user speed (Chrome UX Report) on each open speed finding, once the Speed tab has numbers.
+  const crux = google.crux;
+  const real = useMemo(() => (crux ? realImpactMap(remaining, crux, findingKey) : undefined), [crux, remaining]);
+  // What happened since each fix (Google data fix impact), for the badge on fixed findings.
+  const impactData = google.impact;
+  const after = useMemo(() => (impactData ? impactMap(impactData, crux) : undefined), [impactData, crux]);
   const topFixes = useMemo(() => (traffic ? byTraffic(remaining, traffic, findingKey) : remaining).slice(0, 5), [remaining, traffic]);
   const topArea = useMemo(() => [...modules].sort((a, b) => a.score - b.score)[0], [modules]);
   // WCAG 2.2 A/AA status from the open findings (ticking a fix off updates it).
@@ -736,7 +756,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
             <p>Search, filter by priority and tick things off as you fix them.</p>
           </div>
         </section>
-        <FindingsExplorer findings={scan.findings} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} />
+        <FindingsExplorer findings={scan.findings} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} real={real} after={after} />
       </>
     );
   } else if (view === "overview") {
@@ -864,7 +884,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
         </ul>
 
         {remaining.length > 0 && (
-          <Findings findings={topFixes} title={traffic ? "Top fixes · by Google traffic" : "Top fixes"} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} />
+          <Findings findings={topFixes} title={traffic ? "Top fixes · by Google traffic" : "Top fixes"} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} real={real} after={after} />
         )}
         {google.ai?.insights.length ? <AiOverviewCard ai={google.ai} onOpen={() => { setGAi("ga4"); setView("google"); }} /> : null}
         <QuickWins findings={remaining} gains={gains} onOpen={(f) => setView(f.module)} />
@@ -985,12 +1005,12 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
             <CodeAbout code={scan.code} findings={remaining} />
             <CodeRead code={scan.code} />
             {inModule.length > 0 ? (
-              <Findings findings={inModule} title="What to fix" fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} grouped />
+              <Findings findings={inModule} title="What to fix" fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} real={real} after={after} grouped />
             ) : scan.code ? (
               <p className="panel-note">Nothing in the files we read gives too much away: no libraries with known flaws in our list, no leaked keys and no public source maps.</p>
             ) : null}
           </div>
-        ) : inModule.length > 0 && <div id="star-body" className="star-body"><Findings findings={inModule} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} grouped /></div>}
+        ) : inModule.length > 0 && <div id="star-body" className="star-body"><Findings findings={inModule} fixed={fixed} onToggleFixed={canEdit ? onToggle : undefined} gains={gains} traffic={traffic} visits={visits} spend={spend} real={real} after={after} grouped /></div>}
       </>
     );
   } else if (tool && toolCtx) {

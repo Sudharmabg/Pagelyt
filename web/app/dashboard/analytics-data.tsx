@@ -4,16 +4,19 @@ import { useEffect, useMemo, useState } from "react";
 import { Activity, BellRing, CalendarRange, ChartColumn, FileText, Hourglass, Link2, ListOrdered, MousePointerClick, Sparkles, Target, TrendingDown, Users } from "lucide-react";
 import { findingKey } from "@/lib/scan/score";
 import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
-import { byVisits, channelRows, conversionsMap, convertingPages, eventRows, findingsOnPath, ga4Drops, lowEngagement, noConversions, rate, silentKeyEvents, visitsMap, type ConvRow, type EventRow, type Ga4Data, type Visits } from "@/lib/google/ga4-insights";
+import { byVisits, channelRows, conversionsMap, convertingPages, eventRows, findingsOnPath, ga4Drops, keyEventCandidates, lowEngagement, noConversions, rate, stoppedKeyEvents, unusedKeyEvents, visitsMap, type ConvRow, type EventRow, type Ga4Data, type Visits } from "@/lib/google/ga4-insights";
 import { change } from "@/lib/google/gsc-insights";
 import { Busy, GoogleMark, Skeleton, Steps } from "./google-data";
 import { DataTable, FindingLink, FindingList, PageLink, SplitBars, StatTiles, deviceName, n0, type Col, GuideLink, PanelHead, AiMark } from "./google-kit";
 import type { AiInsights, GoogleState } from "./use-google";
+import type { TrackingSummary } from "@/lib/scan/types";
+import { TrackingSetup } from "./tracking-setup";
 
 /* The Analytics tab of ★ Google data: Connect Google Analytics, pick the GA4 property, then the 28-day report,
    visitors, engagement and key events per issue, landing pages that convert (and busy ones that don't), every event
    with key events first, the drop detective (pages that lost visits, through which channel, with the issues found on
-   them) and busy pages that don't hold visitors. */
+   them), busy pages that don't hold visitors, and the Tracking setup section (tracking-setup.tsx: the homepage's tags and
+   the Tag Manager container), which shows whether or not Analytics is connected. */
 
 const p0 = (n: number) => `${Math.round(n * 100)}%`;
 /** Conversion rates are small: one decimal under 10%. */
@@ -30,10 +33,11 @@ const NOTICE: Record<string, { text: string; bad?: boolean }> = {
   failed: { text: "Google Analytics couldn't be connected just now. Please try again.", bad: true },
 };
 
-type Props = { g: GoogleState; scan: { id: string; url: string; host: string }; findings: Finding[]; notice: string | null };
+type Props = { g: GoogleState; scan: { id: string; url: string; host: string; tracking?: TrackingSummary | null }; findings: Finding[]; notice: string | null; gtmNotice?: string | null };
 
-export function AnalyticsTab({ g, scan, findings, notice }: Props) {
+export function AnalyticsTab({ g, scan, findings, notice, gtmNotice = null }: Props) {
   const s = g.status!;
+  const track = <TrackingSetup g={g} scan={scan} notice={gtmNotice} />;
   const note = notice && NOTICE[notice];
   const head = (
     <>
@@ -63,10 +67,11 @@ export function AnalyticsTab({ g, scan, findings, notice }: Props) {
           <p className="gd-fine">Read-only: Pagelyt can&rsquo;t change anything in your Google account. Disconnect any time from your account page.</p>
           <p className="gd-fine">New to Google Analytics? <GuideLink product="ga4">Read our setup guide</GuideLink></p>
         </section>
+        {track}
       </>
     );
 
-  if (!s.ga4Property) return <>{head}<Ga4Picker g={g} host={scan.host} /></>;
+  if (!s.ga4Property) return <>{head}<Ga4Picker g={g} host={scan.host} />{track}</>;
 
   const c = g.inRange.ga4;
   if (g.inRange.loading || (!c?.data && (g.busy === "refresh" || g.busy === "ga4refresh" || g.busy === "link"))) return <>{head}<Skeleton label="Fetching your Google Analytics numbers…" /></>;
@@ -76,6 +81,7 @@ export function AnalyticsTab({ g, scan, findings, notice }: Props) {
         {head}
         <p className="panel sec-empty">{c?.error ?? "No Google Analytics data yet."}</p>
         <Footer g={g} fetchedAt={undefined} />
+        {track}
       </>
     );
 
@@ -84,6 +90,7 @@ export function AnalyticsTab({ g, scan, findings, notice }: Props) {
       {head}
       {c.error && <p className="panel gd-note bad" role="alert">{c.error} Showing the numbers from {new Date(c.fetchedAt).toLocaleDateString("en-GB")}.</p>}
       <Ga4View d={c.data} findings={findings} />
+      {track}
       <Footer g={g} fetchedAt={c.fetchedAt} />
     </>
   );
@@ -288,6 +295,7 @@ function Conversions({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
   const days = d.days ?? 28;
   const rows = useMemo(() => convertingPages(d, 100), [d]);
   const none = useMemo(() => noConversions(d, 20), [d]);
+  const cand = useMemo(() => keyEventCandidates(d), [d]);
   const issues = (p: ConvRow) => findingsOnPath(p.path, findings);
   const siteRate = rate(d.totals.keyEvents, d.totals.sessions);
   const cols: Col<ConvRow>[] = [
@@ -300,9 +308,15 @@ function Conversions({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
   ];
   return (
     <section className="panel" aria-label="Pages that convert">
-      <PanelHead icon={Target} title={<>Pages that convert</>} note={<>Landing pages ranked by the key events their visits went on to make over {days} days (the conversion can happen on any page later in the visit). Site average: {p1(siteRate)} key events per visit.</>} />
+      <PanelHead icon={Target} title={<>Pages that convert</>} note={<>Landing pages ranked by the key events their visits went on to make over {days} days (the conversion can happen on any page later in the visit).{siteRate ? ` Site average: ${p1(siteRate)} key events per visit.` : ""}</>} />
       {d.totals.keyEvents === 0 && d.prev.keyEvents === 0 ? (
-        <p className="panel gd-note bad" role="status">No key events in either window. Mark the actions that matter (a form sent, a sign-up, a purchase) as key events in Google Analytics: Admin, Events, then the star next to the event. <GuideLink product="ga4">How to set them up</GuideLink></p>
+        <p className="panel gd-note" role="status">
+          <span>
+            No conversions are tracked yet, so Pagelyt can&rsquo;t tell which pages bring in leads or sales. Mark the actions that matter as key events in Google Analytics (Admin, Events, then the star next to the event).
+            {cand.length > 0 && <> Your own events that look like good candidates: {cand.map((e, i) => <span key={e.name}>{i ? ", " : ""}<b>{e.name}</b> ({n0(e.count)})</span>)}.</>}{" "}
+            <GuideLink product="ga4">How to set them up</GuideLink>
+          </span>
+        </p>
       ) : (
         <DataTable rows={rows} cols={cols} file={`pages-that-convert-${days}d`} sort={{ col: 2 }} limit={10} rowKey={(p) => p.path} empty={<p className="panel-note">No landing page led to a key event in this window.</p>} />
       )}
@@ -334,11 +348,13 @@ function Conversions({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
 function Events({ d }: { d: Ga4Data }) {
   const days = d.days ?? 28;
   const rows = useMemo(() => eventRows(d), [d]);
-  const silent = useMemo(() => silentKeyEvents(d), [d]);
+  const stopped = useMemo(() => stoppedKeyEvents(d), [d]);
+  const unused = useMemo(() => unusedKeyEvents(d), [d]);
+  const names = (list: EventRow[], before = false) => list.map((e, i) => <span key={e.name}>{i ? ", " : ""}<b>{e.name}</b>{before ? ` (${n0(e.prevCount)} the ${days} days before)` : ""}</span>);
   const cols: Col<EventRow>[] = [
     { label: "Event", get: (e) => e.name, cell: (e) => <code>{e.name}</code>, wrap: true },
-    { label: "Key event", get: (e) => (e.key ? "yes" : "no"), cell: (e) => (e.key ? <span className="gd-pill ok">Key event</span> : "–") },
-    { label: "Count", get: (e) => e.count, cell: (e) => <b>{n0(e.count)}</b>, cls: (e) => (e.key && e.count === 0 ? "bad" : undefined) },
+    { label: "Key event", get: (e) => (e.key ? "yes" : "no"), cell: (e) => (e.state === "stopped" ? <span className="gd-pill bad">Stopped</span> : e.state === "unused" ? <span className="gd-pill">Never fired</span> : e.key ? <span className="gd-pill ok">Key event</span> : "–") },
+    { label: "Count", get: (e) => e.count, cell: (e) => <b>{n0(e.count)}</b>, cls: (e) => (e.state === "stopped" ? "bad" : undefined) },
     { label: "Change", get: (e) => change(e.count, e.prevCount), cell: (e) => (e.count === 0 && e.prevCount === 0 ? "–" : chg(change(e.count, e.prevCount))), cls: (e) => chgCls(change(e.count, e.prevCount)) },
     { label: "Users", get: (e) => e.users, cell: (e) => n0(e.users) },
     { label: "Top page", get: (e) => e.topPage, cell: (e) => (e.topPage ? <PageLink url={e.topPage} /> : "–") },
@@ -346,9 +362,16 @@ function Events({ d }: { d: Ga4Data }) {
   return (
     <section className="panel" aria-label="Events">
       <PanelHead icon={BellRing} title={<>Events</>} note={<>Everything Google Analytics recorded on the site over {days} days, against the {days} days before. Key events are the ones marked as conversions in your property.</>} />
-      {silent.length > 0 && (
+      {stopped.length > 0 && (
         <p className="panel gd-note bad" role="status">
-          {silent.length === 1 ? "One key event" : `${silent.length} key events`} didn&rsquo;t fire in this window: {silent.map((e, i) => <span key={e.name}>{i ? ", " : ""}<code>{e.name}</code>{e.prevCount ? ` (${n0(e.prevCount)} the ${days} days before)` : ""}</span>)}. {silent.some((e) => e.prevCount) ? "Tracking that stops suddenly usually means a changed form, button or tag." : "Check the tag that should send it, or unmark it if it's no longer used."}
+          <span>
+            {stopped.length === 1 ? "A key event stopped firing" : `${stopped.length} key events stopped firing`}: {names(stopped, true)}. Tracking that stops suddenly usually means a changed form, button or tag. Check {stopped.length === 1 ? "it" : "them"} before trusting the conversion numbers.
+          </span>
+        </p>
+      )}
+      {unused.length > 0 && (
+        <p className="panel-note">
+          Set up as key {unused.length === 1 ? "event" : "events"} but never fired: {names(unused)}. Google Analytics adds some of these by default, so this isn&rsquo;t a fault. Unmark any you don&rsquo;t use.
         </p>
       )}
       <DataTable rows={rows} cols={cols} file={`events-${days}d`} limit={12} rowKey={(e) => e.name} empty={<p className="panel-note">No events recorded in this window.</p>} />

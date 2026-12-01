@@ -2,6 +2,7 @@ import { userFromRequest } from "@/lib/auth";
 import { readJson, reply } from "@/lib/gotrue";
 import { guard } from "@/lib/ratelimit";
 import { getScanRow, live, setScanFixed } from "@/lib/scan/store";
+import { recordFixes, siteForHost } from "@/lib/google/store";
 
 const MAX_KEYS = 300;
 const MAX_KEY_LENGTH = 300;
@@ -33,6 +34,11 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string }> }
 
   try {
     await setScanFixed(id, clean);
+    // When and where each fix was made, for the fix-impact view in Google data (never blocks the save).
+    if (row.result) {
+      const site = await siteForHost(row.host, user.id).catch(() => null);
+      if (site) await recordFixes(site, id, row.result.findings, row.fixed ?? [], clean).catch((e) => console.error("record fixes", e instanceof Error ? e.message : e));
+    }
     return reply({ ok: true, fixed: clean });
   } catch {
     return reply({ error: "Could not save that. Please try again." }, 500);

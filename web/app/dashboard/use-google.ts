@@ -5,9 +5,12 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { GscData } from "@/lib/google/gsc-insights";
 import type { Ga4Ai, Ga4Data } from "@/lib/google/ga4-insights";
 import type { AdsAi, AdsData } from "@/lib/google/ads-insights";
+import type { GtmData } from "@/lib/google/gtm-insights";
+import type { CruxData } from "@/lib/google/crux-insights";
+import type { ImpactData } from "@/lib/google/impact-insights";
 
 /* The Google connection for one saved site, as the dashboard sees it. Loads the status and the cached Search Console,
-   Analytics and Google Ads data, and refreshes each in the background when it is older than 24 hours (there is no
+   Analytics, Google Ads and Tag Manager data, and refreshes each in the background when it is older than 24 hours (there is no
    cron job). Shared by the Google data view, the numbers shown on findings and the Overview, so it is fetched once per
    report. The AI's insights (Analytics and Ads, separately) load with the status and are (re)made only on request. */
 
@@ -17,13 +20,15 @@ export type AiInsights = Ga4Ai & { at: string; current: boolean };
 export type AdsAiInsights = AdsAi & { at: string; current: boolean };
 export type GscAiInsights = Ga4Ai & { at: string; current: boolean };
 /** The combined analysis of every connected product (`products` says which). */
-export type AllAiInsights = Ga4Ai & { products: Product[]; at: string; current: boolean };
+export type AllAiInsights = Ga4Ai & { products: Exclude<Product, "gtm">[]; at: string; current: boolean };
 /** The date windows the Google data view offers. 28 days is the main one: findings, AI insights and the PDF use it. */
 export type Days = 7 | 28 | 90;
 /** Data for a 7- or 90-day window, fetched when the owner picks it (cached on the server for 24 hours). */
 type RangeSet = { gsc?: Cached<GscData>; ga4?: Cached<Ga4Data>; ads?: Cached<AdsData>; error?: string };
 export type AdsAccount = { id: string; name: string; login: string | null; currency: string };
-export type Product = "gsc" | "ga4" | "ads";
+export type Product = "gsc" | "ga4" | "ads" | "gtm";
+/** A Tag Manager container the connected account can read; `path` is its API path. */
+export type GtmContainer = { path: string; publicId: string; name: string; account: string; domains: string[] };
 
 export type GoogleStatus = {
   configured: boolean;
@@ -49,6 +54,18 @@ export type GoogleStatus = {
   adsCache?: Cached<AdsData> | null;
   adsAi?: AdsAiInsights | null;
   allAi?: AllAiInsights | null;
+  gtm?: boolean;
+  gtmContainer?: string | null;
+  gtmPublicId?: string | null;
+  gtmName?: string | null;
+  /** The words that make a search a brand search (the owner's list, else a guess from the domain). */
+  brandTerms?: string[];
+  brandSaved?: boolean;
+  gtmContainers?: GtmContainer[];
+  gtmCache?: Cached<GtmData> | null;
+  /** Real-user speed (Chrome UX Report): needs no Google sign-in, only the server's API key. */
+  cruxOn?: boolean;
+  cruxCache?: Cached<CruxData> | null;
   printToken?: string;
 };
 
@@ -66,7 +83,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return d;
 }
 
-type Busy = null | "load" | "refresh" | "ga4refresh" | "adsrefresh" | "connect" | "link" | "props" | "analyse" | "adsanalyse" | "gscanalyse" | "allanalyse" | "range";
+type Busy = null | "load" | "refresh" | "ga4refresh" | "adsrefresh" | "gtmrefresh" | "cruxrefresh" | "brand" | "connect" | "link" | "props" | "analyse" | "adsanalyse" | "gscanalyse" | "allanalyse" | "range";
 
 export function useGoogle(siteId: string | null, enabled: boolean) {
   const [status, setStatus] = useState<GoogleStatus | null>(null);
@@ -93,15 +110,17 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
 
   const load = useCallback(async (props?: Product) => {
     if (!siteId) return null;
-    const s = await call<GoogleStatus>(`/api/google/status?siteId=${encodeURIComponent(siteId)}${props === "gsc" ? "&props=1" : props === "ga4" ? "&ga4props=1" : props === "ads" ? "&adsprops=1" : ""}`);
-    setStatus((old) => (old && props ? { ...old, ...s, properties: s.properties ?? old.properties, ga4Properties: s.ga4Properties ?? old.ga4Properties, adsAccounts: s.adsAccounts ?? old.adsAccounts } : s));
+    const s = await call<GoogleStatus>(`/api/google/status?siteId=${encodeURIComponent(siteId)}${props === "gsc" ? "&props=1" : props === "ga4" ? "&ga4props=1" : props === "ads" ? "&adsprops=1" : props === "gtm" ? "&gtmprops=1" : ""}`);
+    setStatus((old) => (old && props ? { ...old, ...s, properties: s.properties ?? old.properties, ga4Properties: s.ga4Properties ?? old.ga4Properties, adsAccounts: s.adsAccounts ?? old.adsAccounts, gtmContainers: s.gtmContainers ?? old.gtmContainers } : s));
     return s;
   }, [siteId]);
 
   const fetchFresh = useCallback(async (product: Product, force: boolean) => {
-    const cache = await call<Cached<GscData | Ga4Data | AdsData>>("/api/google/refresh", { siteId, force, product });
+    const cache = await call<Cached<GscData | Ga4Data | AdsData | GtmData>>("/api/google/refresh", { siteId, force, product });
     setStatus((s0) => {
       if (!s0) return s0;
+      // The container has no date window and isn't part of what the AI insights are dated by.
+      if (product === "gtm") return { ...s0, gtmCache: cache as Cached<GtmData> };
       // The combined insights stay current only while they were made from this product's latest numbers.
       const s = s0.allAi ? { ...s0, allAi: { ...s0.allAi, current: s0.allAi.current && s0.allAi.basedOn.includes(`${product}:${cache.fetchedAt}`) } } : s0;
       if (product === "ga4") return { ...s, ga4Cache: cache as Cached<Ga4Data>, ai: s.ai ? { ...s.ai, current: s.ai.basedOn === cache.fetchedAt } : s.ai };
@@ -110,9 +129,32 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     });
   }, [siteId]);
 
+  const fetchCrux = useCallback(async (force: boolean) => {
+    const cruxCache = await call<Cached<CruxData>>("/api/google/crux", { siteId, force });
+    setStatus((s) => (s ? { ...s, cruxCache } : s));
+  }, [siteId]);
+
+  // Fix impact: kept apart from the status (it is asked for on its own, after the products' numbers).
+  const [impact, setImpact] = useState<Cached<ImpactData> | null>(null);
+  const fetchImpact = useCallback(async (force: boolean) => {
+    const c = await call<Cached<ImpactData>>("/api/google/impact", { siteId, force });
+    setImpact(c.data ? c : null);
+  }, [siteId]);
+  /** After the owner marks issues fixed or reopens them (the server has recorded them by then), and the Refresh button. */
+  const reloadImpact = useCallback(async (force = false) => {
+    if (!siteId) return;
+    await fetchImpact(force).catch(() => {});
+  }, [siteId, fetchImpact]);
+
+  /** The Refresh button on the Speed tab. */
+  const refreshCrux = useCallback(async () => {
+    if (!siteId) return;
+    await run("cruxrefresh", () => fetchCrux(true));
+  }, [siteId, run, fetchCrux]);
+
   const refresh = useCallback(async (force = false, product: Product = "gsc") => {
     if (!siteId) return;
-    await run(product === "ga4" ? "ga4refresh" : product === "ads" ? "adsrefresh" : "refresh", () => fetchFresh(product, force));
+    await run(product === "ga4" ? "ga4refresh" : product === "ads" ? "adsrefresh" : product === "gtm" ? "gtmrefresh" : "refresh", () => fetchFresh(product, force));
   }, [siteId, run, fetchFresh]);
 
   useEffect(() => {
@@ -121,11 +163,22 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     (async () => {
       try {
         const s = await load();
-        if (!live || !s?.connected) return;
+        if (!live || !s) return;
         const jobs: Promise<void>[] = [];
-        if (s.gsc && s.property && (!s.cache || s.cache.stale)) jobs.push(fetchFresh("gsc", false));
+        const gscJob = s.connected && s.gsc && s.property && (!s.cache || s.cache.stale) ? fetchFresh("gsc", false) : null;
+        // Real-user speed needs no sign-in; it waits for Search Console, whose clicks pick the top pages.
+        if (s.cruxOn && (!s.cruxCache || s.cruxCache.stale || gscJob || (s.cruxCache.data?.pagesFrom === "crawl" && !!s.cache?.data))) jobs.push((gscJob ?? Promise.resolve()).catch(() => {}).then(() => fetchCrux(false)));
+        // Fix impact asks Google itself, so it runs alongside; a failure only leaves the panel out.
+        const impactJob = fetchImpact(false).catch(() => {});
+        if (!s.connected) {
+          if (jobs.length) setBusy("refresh");
+          await Promise.allSettled([...jobs, impactJob]);
+          return;
+        }
+        if (gscJob) jobs.push(gscJob);
         if (s.ga4 && s.ga4Property && (!s.ga4Cache || s.ga4Cache.stale)) jobs.push(fetchFresh("ga4", false));
         if (s.adsOn && s.ads && s.adsCustomer && (!s.adsCache || s.adsCache.stale)) jobs.push(fetchFresh("ads", false));
+        if (s.gtm && s.gtmContainer && (!s.gtmCache || s.gtmCache.stale)) jobs.push(fetchFresh("gtm", false));
         if (jobs.length) setBusy("refresh");
         const out = await Promise.allSettled(jobs);
         const bad = out.find((x): x is PromiseRejectedResult => x.status === "rejected");
@@ -139,7 +192,7 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     return () => {
       live = false;
     };
-  }, [enabled, siteId, load, fetchFresh]);
+  }, [enabled, siteId, load, fetchFresh, fetchCrux, fetchImpact]);
 
   const connect = useCallback(async (scanId: string, product: Product = "gsc") => {
     if (!siteId) return;
@@ -162,7 +215,10 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     if (!siteId) return;
     await run("link", async () => {
       await call("/api/google/link", { siteId, property, product });
-      if (product === "ads") {
+      if (product === "gtm") {
+        const c = status?.gtmContainers?.find((x) => x.path === property);
+        setStatus((s) => (s ? { ...s, gtmContainer: property, gtmPublicId: c?.publicId ?? null, gtmName: c?.name ?? null, gtmCache: null } : s));
+      } else if (product === "ads") {
         const name = status?.adsAccounts?.find((a) => a.id === property)?.name ?? null;
         setStatus((s) => (s ? { ...s, adsCustomer: property, adsName: name, adsCache: null, adsAi: null } : s));
       } else if (product === "ga4") {
@@ -171,7 +227,16 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
       } else setStatus((s) => (s ? { ...s, property, cache: null } : s));
       await fetchFresh(product, true);
     });
-  }, [siteId, run, fetchFresh, status?.ga4Properties, status?.adsAccounts]);
+  }, [siteId, run, fetchFresh, status?.ga4Properties, status?.adsAccounts, status?.gtmContainers]);
+
+  /** Saves the brand terms (null: back to the guess). The Search Console AI insights are rebuilt on the next analyse. */
+  const saveBrand = useCallback(async (terms: string[] | null) => {
+    if (!siteId) return;
+    await run("brand", async () => {
+      const r = await call<{ brandTerms: string[]; brandSaved: boolean }>("/api/google/brand", { siteId, terms });
+      setStatus((s) => (s ? { ...s, brandTerms: r.brandTerms, brandSaved: r.brandSaved, gscAi: null, allAi: null } : s));
+    });
+  }, [siteId, run]);
 
   const analyse = useCallback(async (scanId: string, force = false) => {
     if (!siteId) return;
@@ -227,15 +292,15 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     }, setAdsAiError);
   }, [siteId, run]);
 
-  /** A fresh pass for the print page's Analytics and Ads sections (it lasts 15 minutes), or undefined without either. */
+  /** A fresh pass for the print page's Search, Analytics and Ads sections (it lasts 15 minutes), or undefined without any. */
   const printPass = useCallback(async (scanId: string) => {
-    if (!siteId || !(status?.ga4Cache?.data || status?.adsCache?.data)) return undefined;
+    if (!siteId || !(status?.cache?.data || status?.ga4Cache?.data || status?.adsCache?.data || status?.cruxCache?.data || impact?.data)) return undefined;
     try {
       return (await call<GoogleStatus>(`/api/google/status?siteId=${encodeURIComponent(siteId)}&scanId=${encodeURIComponent(scanId)}`)).printToken;
     } catch {
       return undefined;
     }
-  }, [siteId, status?.ga4Cache?.data, status?.adsCache?.data]);
+  }, [siteId, status?.cache?.data, status?.ga4Cache?.data, status?.adsCache?.data, status?.cruxCache?.data, impact?.data]);
 
   // The numbers for the window on screen (28 days comes with the status; 7 and 90 from `ranges`).
   const r = days === 28 ? null : ranges[days];
@@ -248,7 +313,7 @@ export function useGoogle(siteId: string | null, enabled: boolean) {
     ads: days === 28 ? (status?.adsCache ?? null) : (r?.ads ?? null),
   };
 
-  return { status, busy, error, aiError, adsAiError, gscAiError, days, setDays, inRange, gscAi: status?.gscAi ?? null, analyseGsc, gsc: status?.cache?.data ?? null, ga4: status?.ga4Cache?.data ?? null, ai: status?.ai ?? null, ads: status?.adsCache?.data ?? null, adsAi: status?.adsAi ?? null, allAi: status?.allAi ?? null, allAiError, analyseAll, refresh, connect, loadProps, link, analyse, analyseAds, printPass };
+  return { status, busy, error, aiError, adsAiError, gscAiError, days, setDays, inRange, gscAi: status?.gscAi ?? null, analyseGsc, gsc: status?.cache?.data ?? null, ga4: status?.ga4Cache?.data ?? null, ai: status?.ai ?? null, ads: status?.adsCache?.data ?? null, gtm: status?.gtmCache?.data ?? null, crux: status?.cruxCache?.data ?? null, refreshCrux, impact: impact?.data ?? null, impactAt: impact?.fetchedAt ?? null, impactError: impact?.error ?? null, reloadImpact, adsAi: status?.adsAi ?? null, allAi: status?.allAi ?? null, allAiError, analyseAll, refresh, connect, loadProps, link, saveBrand, brandTerms: status?.brandTerms ?? [], analyse, analyseAds, printPass };
 }
 
 export type GoogleState = ReturnType<typeof useGoogle>;

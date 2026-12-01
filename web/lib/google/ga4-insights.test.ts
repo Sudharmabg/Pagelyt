@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byVisits, channelRows, conversionsFor, conversionsMap, convertingPages, eventRows, ga4Brief, ga4Drops, gaPath, keyEventsOn, lowEngagement, noConversions, silentKeyEvents, visitsFor, visitsMap, type Ga4Data, type Ga4Landing, type Ga4Page } from "./ga4-insights.ts";
+import { byVisits, channelRows, conversionsFor, conversionsMap, convertingPages, eventRows, ga4Brief, ga4Drops, gaPath, keyEventsOn, keyEventCandidates, lowEngagement, noConversions, stoppedKeyEvents, unusedKeyEvents, visitsFor, visitsMap, type Ga4Data, type Ga4Landing, type Ga4Page } from "./ga4-insights.ts";
 import type { Finding } from "../scan/types.ts";
 
 const T = { sessions: 1000, engaged: 600, users: 800, newUsers: 400, views: 2000, avgDuration: 90, keyEvents: 20 };
@@ -82,14 +82,15 @@ const evData = () =>
 
 test("eventRows puts key events first, adds set-up key events that never fired, and finds each top page", () => {
   const rows = eventRows(evData());
-  assert.deepEqual(rows.map((r) => [r.name, r.key, r.count, r.topPage]), [
-    ["generate_lead", true, 15, "/thanks"],
-    ["purchase", true, 0, null],
-    ["sign_up", true, 0, null],
-    ["page_view", false, 2000, "/"],
+  assert.deepEqual(rows.map((r) => [r.name, r.state, r.count, r.topPage]), [
+    ["generate_lead", "live", 15, "/thanks"],
+    ["purchase", "stopped", 0, null],
+    ["page_view", null, 2000, "/"],
+    ["sign_up", "unused", 0, null],
   ]);
   assert.equal(rows[0].change, 50);
-  assert.deepEqual(silentKeyEvents(evData()).map((r) => r.name), ["purchase", "sign_up"]);
+  assert.deepEqual(stoppedKeyEvents(evData()).map((r) => r.name), ["purchase"]);
+  assert.deepEqual(unusedKeyEvents(evData()).map((r) => r.name), ["sign_up"]);
   assert.deepEqual(eventRows(data([])), []);
 });
 
@@ -114,9 +115,25 @@ test("conversionsFor uses the finding's pages, the whole site or the homepage; n
 test("ga4Brief mentions key events, silent ones and converting pages", () => {
   const brief = ga4Brief(evData(), [f("slow", "performance", "high", ["https://example.com/pricing"])], key);
   assert.match(brief, /Key events: generate_lead 15 \(\+50% vs the 28 days before\)/);
-  assert.match(brief, /set up but not fired in this window: purchase \(had 6 before\), sign_up/);
+  assert.match(brief, /stopped firing \(likely broken tracking\): purchase \(had 6 before\)/);
+  assert.match(brief, /set up but never fired \(often Google Analytics defaults, not a fault\): sign_up/);
+  assert.doesNotMatch(brief, /could be marked as key events/);
   assert.match(brief, /\[slow\] .* 10 key events from visits starting there/);
   assert.match(brief, /\/pricing 10 from 160 visits \(6\.3%\)/);
   assert.match(brief, /Busy landing pages with no key events: \/blog\/a 300 visits/);
   assert.match(brief, /Top other events: page_view 2,000/);
+});
+
+test("keyEventCandidates suggests the site's own events, skipping automatic ones", () => {
+  const d = data([], {
+    events: [
+      { name: "page_view", count: 300, prevCount: 0, users: 9, keyEvents: 0, prevKeyEvents: 0 },
+      { name: "cta_click", count: 58, prevCount: 0, users: 3, keyEvents: 0, prevKeyEvents: 0 },
+      { name: "form_start", count: 9, prevCount: 0, users: 4, keyEvents: 0, prevKeyEvents: 0 },
+      { name: "login", count: 11, prevCount: 0, users: 3, keyEvents: 0, prevKeyEvents: 0 },
+    ],
+    keyEventNames: ["purchase"],
+  });
+  assert.deepEqual(keyEventCandidates(d).map((e) => e.name), ["cta_click", "login"]);
+  assert.match(ga4Brief(d, [], key), /could be marked as key events: cta_click 58; login 11/);
 });

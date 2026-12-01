@@ -18,6 +18,8 @@ import { crawlWhy, type CrawlFix } from "@/lib/scan/crawl-why";
 import type { Traffic } from "@/lib/google/gsc-insights";
 import type { Visits } from "@/lib/google/ga4-insights";
 import type { AdSpend } from "@/lib/google/ads-insights";
+import type { RealImpact } from "@/lib/google/crux-insights";
+import type { Impact } from "@/lib/google/impact-insights";
 
 /* ------------------------------------------------------------------ */
 /* Explorer: search + severity filter over every finding               */
@@ -43,7 +45,7 @@ const wcagMatch = (f: Finding, k: Exclude<WcagFilter, "any">) => {
   return k === "bp" ? cs.length === 0 : cs.some((c) => c.level === k);
 };
 
-export function FindingsExplorer({ findings, fixed, onToggleFixed, gains, traffic, visits, spend }: { findings: Finding[]; fixed: Set<string>; onToggleFixed?: (k: string) => void; gains?: Map<string, number>; traffic?: Map<string, Traffic>; visits?: Map<string, Visits>; spend?: Map<string, AdSpend> }) {
+export function FindingsExplorer({ findings, fixed, onToggleFixed, gains, traffic, visits, spend, real, after }: { findings: Finding[]; fixed: Set<string>; onToggleFixed?: (k: string) => void; gains?: Map<string, number>; traffic?: Map<string, Traffic>; visits?: Map<string, Visits>; spend?: Map<string, AdSpend>; real?: Map<string, RealImpact>; after?: Map<string, Impact> }) {
   const [bySize, setBySize] = useState(false);
   const [byClicks, setByClicks] = useState(false);
   const [sev, setSev] = useState<Severity | "all">("all");
@@ -134,7 +136,7 @@ export function FindingsExplorer({ findings, fixed, onToggleFixed, gains, traffi
         Showing {shown.length} of {findings.length}
       </p>
       {shown.length ? (
-        <Findings findings={shown} title="All findings" fixed={fixed} onToggleFixed={onToggleFixed} gains={gains} traffic={traffic} visits={visits} spend={spend} />
+        <Findings findings={shown} title="All findings" fixed={fixed} onToggleFixed={onToggleFixed} gains={gains} traffic={traffic} visits={visits} spend={spend} real={real} after={after} />
       ) : (
         <p className="fnd-empty">Nothing matches. Try clearing the search or filters.</p>
       )}

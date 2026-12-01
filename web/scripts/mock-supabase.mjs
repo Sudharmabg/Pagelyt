@@ -20,7 +20,9 @@ const users = new Map(); // email -> { id, email, password, confirmed, meta, app
 const oauthCodes = new Map(); // one-time code -> { email, challenge, provider }
 const refreshes = new Map(); // refresh token -> { email, method }
 const sessions = new Map(); // access token -> email
-const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [], api_keys: [], oauth_clients: [], oauth_grants: [], oauth_tokens: [] };
+const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [], api_keys: [], oauth_clients: [], oauth_grants: [], oauth_tokens: [], fix_events: [] };
+// Fixes recorded in the mock are dated this many days back, so the fix-impact view has before/after numbers to show.
+const FIX_AGE = Number(process.env.MOCK_FIX_AGE ?? 21);
 // MOCK_ADMIN_EMAILS=a@x.test,b@x.test seeds the admins table, so those accounts can open /admin once signed up.
 for (const email of (process.env.MOCK_ADMIN_EMAILS || "").split(",").map((e) => e.trim().toLowerCase()).filter(Boolean)) tables.admins.push({ email, created_at: new Date().toISOString() });
 // The account plan for every new profile. MOCK_PLAN=professional lets you try the paid-only agency features.
@@ -74,7 +76,11 @@ function matches(row, key, expr) {
   if (op === "neq") return String(v) !== arg;
   if (op === "gte") return String(v) >= arg;
   if (op === "lte") return String(v) <= arg;
-  if (op === "in") return arg.replace(/^\(|\)$/g, "").split(",").includes(String(v));
+  if (op === "in") {
+    // Values may be double-quoted with backslash escapes (PostgREST), e.g. in.("a,b","c\"d").
+    const list = [...arg.replace(/^\(|\)$/g, "").matchAll(/"((?:[^"\\]|\\.)*)"|([^,]+)/g)].map((x) => (x[1] != null ? x[1].replace(/\\(.)/g, "$1") : x[2]));
+    return list.includes(String(v));
+  }
   if (op === "like") { const [pre, ...rest] = arg.split("*"); const post = rest.join("*"); const t = String(v); return rest.length ? t.length >= pre.length + post.length && t.startsWith(pre) && t.endsWith(post) : t === arg; } // one "*" wildcard
   if (op === "is") return arg === "null" ? v == null : String(v) === arg;
   return true;
@@ -236,7 +242,8 @@ http
         const merge = conflict && /merge-duplicates/.test(String(req.headers.prefer || ""));
         const ignore = /ignore-duplicates/.test(String(req.headers.prefer || "")) && KEYS[m[1]];
         const saved = [];
-        for (const r of Array.isArray(body) ? body : [body]) {
+        for (const r0 of Array.isArray(body) ? body : [body]) {
+          const r = m[1] === "fix_events" && r0.fixed_at ? { ...r0, fixed_at: new Date(Date.parse(r0.fixed_at) - FIX_AGE * 86400000).toISOString() } : r0;
           const hit = merge && rows.find((x) => conflict.every((c) => String(x[c]) === String(r[c])));
           if (ignore && rows.some((x) => ignore.every((c) => String(x[c]) === String(r[c])))) continue;
           if (hit) saved.push(Object.assign(hit, r));
@@ -284,6 +291,18 @@ const MOCK_GOOGLE = process.env.MOCK_GOOGLE || "";
 const gCodes = new Map(); // code -> scope
 const gGranted = []; // scopes the (single) mock Google account has granted so far
 function hashN(str) { let h = 2166136261; for (const ch of str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 2 ** 32; }
+/** Fix impact in the mock: after a recorded fix, its pages' numbers move (most rise by about a third, some drop). */
+function fixBoost(u, date) {
+  let path = "/";
+  try { path = new URL(u, "https://x").pathname.replace(/\/+$/, "") || "/"; } catch { /* keep "/" */ }
+  let f = 1;
+  for (const e of tables.fix_events) {
+    if (date <= String(e.fixed_at).slice(0, 10)) continue;
+    const on = (e.pages ?? []).some((p) => { try { return (new URL(p).pathname.replace(/\/+$/, "") || "/") === path; } catch { return false; } });
+    if (on) f *= hashN(e.finding_key) < 0.25 ? 0.85 : 1.35;
+  }
+  return f;
+}
 function mockGoogle(req, res, url, body) {
   const rest = url.pathname.slice("/google/".length);
   const host = rest.split("/")[0];
@@ -294,7 +313,7 @@ function mockGoogle(req, res, url, body) {
     if (MOCK_GOOGLE === "deny") back.searchParams.set("error", "access_denied");
     else {
       const code = `mock-${crypto.randomUUID()}`;
-      const asked = (url.searchParams.get("scope") || "").split(" ").filter((x) => MOCK_GOOGLE !== "noscope" || !(x.includes("webmasters") || x.includes("analytics") || x.includes("adwords")));
+      const asked = (url.searchParams.get("scope") || "").split(" ").filter((x) => MOCK_GOOGLE !== "noscope" || !(x.includes("webmasters") || x.includes("analytics") || x.includes("adwords") || x.includes("tagmanager")));
       // Like Google with include_granted_scopes=true: the new token also carries every scope granted before.
       if (url.searchParams.get("include_granted_scopes") === "true") asked.push(...gGranted);
       for (const x of asked) if (!gGranted.includes(x)) gGranted.push(x);
@@ -315,6 +334,40 @@ function mockGoogle(req, res, url, body) {
     return send(res, 400, { error: "unsupported_grant_type" });
   }
   if (host === "oauth2.googleapis.com" && path === "/revoke") return send(res, 200, {});
+  // Chrome UX Report History API: 25 weekly 28-day windows. The whole site on phones fails on LCP and is getting
+  // slower; desktops pass. About a quarter of single pages answer 404 (too little Chrome traffic); some pages also fail
+  // on CLS. Any address containing "nodata" answers 404 for the whole site too.
+  if (host === "chromeuxreport.googleapis.com") {
+    // Public data read with an API key: no Google sign-in.
+    const target = String(body.url || body.origin || "");
+    if (!target || target.includes("nodata") || (body.url && hashN(body.url + "crux") < 0.25)) return send(res, 404, { error: { code: 404, message: "chrome ux report data not found", status: "NOT_FOUND" } });
+    const phone = body.formFactor !== "DESKTOP";
+    const n = Math.min(Number(body.collectionPeriodCount) || 25, 40);
+    const end = new Date(Date.UTC(2026, 10, 29));
+    const day = (i) => { const d = new Date(end.getTime() - (n - 1 - i) * 7 * 86400000); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() }; };
+    const periods = Array.from({ length: n }, (_, i) => ({ firstDate: day(i), lastDate: day(i) }));
+    const h = hashN(target + (phone ? "p" : "d"));
+    // [now value, how much lower it was n weeks ago (share), limits]
+    const base = {
+      largest_contentful_paint: [phone ? (body.url ? 1700 + h * 2600 : 2600 + h * 1400) : 1500 + h * 600, 0.18, [2500, 4000]],
+      interaction_to_next_paint: [phone ? (body.url ? 110 + h * 160 : 140 + h * 120) : 70 + h * 40, -0.1, [200, 500]],
+      cumulative_layout_shift: [body.url && hashN(body.url + "cls") < 0.3 ? 0.18 + h * 0.1 : 0.04 + h * 0.04, 0, [0.1, 0.25]],
+      first_contentful_paint: [phone ? 1700 + h * 900 : 900 + h * 400, 0.12, [1800, 3000]],
+      experimental_time_to_first_byte: [phone ? 700 + h * 600 : 400 + h * 300, 0.05, [800, 1800]],
+    };
+    const metrics = {};
+    for (const [name, [now, drift, [g, p]]] of Object.entries(base)) {
+      const p75 = Array.from({ length: n }, (_, i) => { const v = now * (1 - drift * (1 - i / (n - 1))) * (1 + Math.sin(i * 1.7 + h * 9) * 0.03); return name === "cumulative_layout_shift" ? v.toFixed(2) : Math.round(v); });
+      if (!phone && name === "interaction_to_next_paint") p75[0] = "NaN";
+      const share = (v) => { const r = Number(v) / g; const good = Math.max(0.05, Math.min(0.97, 1.35 - r * 0.6)); const poor = Math.max(0.01, Math.min(0.6, (Number(v) / p - 0.55) * 0.5)); return [good, Math.max(0, 1 - good - poor), poor]; };
+      const sh = p75.map(share);
+      metrics[name] = {
+        histogramTimeseries: [0, 1, 2].map((b) => ({ start: b === 0 ? 0 : b === 1 ? g : p, ...(b < 2 ? { end: b === 0 ? g : p } : {}), densities: sh.map((x) => Number(x[b].toFixed(4))) })),
+        percentilesTimeseries: { p75s: p75 },
+      };
+    }
+    return send(res, 200, { record: { key: { ...(body.url ? { url: body.url } : { origin: body.origin }), formFactor: body.formFactor }, metrics, collectionPeriods: periods } });
+  }
   if (!/^Bearer gat-/.test(String(req.headers.authorization || ""))) return send(res, 401, { error: { code: 401 } });
   const props = () => MOCK_GOOGLE === "empty" ? [] : [...new Set(tables.sites.map((x) => x.host.replace(/^www\./, "")))].flatMap((h) => [{ siteUrl: `sc-domain:${h}`, permissionLevel: "siteOwner" }]).concat([{ siteUrl: "https://another-site.example/", permissionLevel: "siteFullUser" }]);
   if (host === "www.googleapis.com" && path === "/webmasters/v3/sites") return send(res, 200, { siteEntry: props() });
@@ -332,8 +385,38 @@ function mockGoogle(req, res, url, body) {
     if (!dims.length) { const all = urls.map(page); const c = all.reduce((a, x) => a + x.clicks, 0); const i = all.reduce((a, x) => a + x.impressions, 0); rows = [{ clicks: c, impressions: i, ctr: c / i, position: all.reduce((a, x) => a + x.position * x.impressions, 0) / i }]; }
     else if (dims[0] === "page") rows = urls.map(page);
     else if (dims[0] === "device" || dims[0] === "country") { const keys = dims[0] === "device" ? ["MOBILE", "DESKTOP", "TABLET"] : ["ind", "usa", "gbr", "can", "aus", "deu"]; const share = dims[0] === "device" ? [0.62, 0.33, 0.05] : [0.41, 0.22, 0.14, 0.09, 0.08, 0.06]; const all = urls.map(page); const c = all.reduce((a, x) => a + x.clicks, 0); const i = all.reduce((a, x) => a + x.impressions, 0); rows = keys.map((k, n) => ({ keys: [k], clicks: Math.round(c * share[n]), impressions: Math.round(i * share[n]), ctr: c / i, position: 8 + n })); }
+    else if (dims[0] === "date" && dims[1] === "page") {
+      // Fix impact: daily clicks per page, only the pages the filter's regular expression matches.
+      const ex = body.dimensionFilterGroups?.[0]?.filters?.[0]?.expression;
+      const re = ex ? new RegExp(ex) : null;
+      rows = [];
+      const d0 = new Date(body.startDate); const nd = Math.round((new Date(body.endDate) - d0) / 86400000) + 1;
+      for (const u of urls.filter((x) => !re || re.test(x))) {
+        const base = page(u);
+        for (let k = 0; k < nd; k++) {
+          const d = new Date(d0.getTime() + k * 86400000).toISOString().slice(0, 10);
+          const w = (0.8 + hashN(u + d) * 0.4) * fixBoost(u, d);
+          const imp = Math.round((base.impressions / 28) * w);
+          if (!imp) continue;
+          rows.push({ keys: [d, u], clicks: Math.round((base.clicks / 28) * w), impressions: imp, ctr: base.ctr, position: Math.max(1, base.position / Math.sqrt(fixBoost(u, d))) });
+        }
+      }
+    }
     else if (dims[0] === "date") { rows = []; const d0 = new Date(body.startDate); const nd = Math.round((new Date(body.endDate) - d0) / 86400000) + 1; for (let k = 0; k < nd; k++) { const d = new Date(d0.getTime() + k * 86400000).toISOString().slice(0, 10); const imp = Math.round(800 + hashN(d) * 600); rows.push({ keys: [d], clicks: Math.round(imp * 0.04), impressions: imp, ctr: 0.04, position: 9 }); } }
-    else { const words = ["pricing", "reviews", "near me", "how to", "best", "alternatives", "login", "contact"]; rows = urls.flatMap((u) => words.slice(0, 3 + Math.floor(hashN(u) * 5)).map((w) => { const r = hashN(u + w); const imp = Math.round(20 + r * 900); const pos = 1.5 + hashN(w + u) * 24; return { keys: [`${h.split(".")[0]} ${w}`, u], clicks: Math.round(imp * (pos < 10 ? 0.15 / pos : 0.005)), impressions: imp, ctr: pos < 10 ? 0.15 / pos : 0.005, position: pos }; })); }
+    else if (dims[0] === "searchAppearance") rows = [["REVIEW_SNIPPET", 0.09], ["FAQ_RICH_RESULT", 0.05], ["VIDEO", 0.02]].map(([k, sh]) => { const imp = Math.round(4000 * sh * (0.5 + hashN(k + seed))); const c = Math.round(imp * 0.06); return { keys: [k], clicks: c, impressions: imp, ctr: c / imp, position: 4 }; });
+    else {
+      // Brand searches ("<name> pricing") and non-brand ones ("best seo checker"); non-brand ones land on several
+      // pages, so competing pages show. The seed (window start) shifts the numbers, so searches gain and lose clicks.
+      const brand = h.split(".")[0];
+      const words = ["pricing", "reviews", "login", "contact"];
+      const topics = ["best website audit tool", "seo checker free", "site speed test", "broken link checker", "website health check", "core web vitals test"];
+      const qp = urls.flatMap((u, n) => [
+        ...words.slice(0, 1 + Math.floor(hashN(u) * 3)).map((w) => [`${brand} ${w}`, u]),
+        ...topics.filter((t, k) => (k + n) % 3 !== 0 || hashN(t + u) > 0.6).map((t) => [t, u]),
+      ]).map(([q, u]) => { const r = hashN(q + u); const swing = 0.3 + hashN(q + seed) * 1.4; const imp = Math.round((20 + r * 900) * swing); const pos = 1.5 + hashN(u + q) * 24; const ctr = pos < 10 ? 0.15 / pos : 0.005; return { keys: [q, u], clicks: Math.round(imp * ctr), impressions: imp, ctr, position: pos }; });
+      if (dims[0] === "query" && dims.length === 1) { const m = new Map(); for (const r of qp) { const had = m.get(r.keys[0]); m.set(r.keys[0], had ? { ...had, clicks: had.clicks + r.clicks, impressions: had.impressions + r.impressions, position: Math.min(had.position, r.position) } : { ...r, keys: [r.keys[0]] }); } rows = [...m.values()].map((r) => ({ ...r, ctr: r.impressions ? r.clicks / r.impressions : 0 })); }
+      else rows = qp;
+    }
     return send(res, 200, { rows, responseAggregationType: "byPage" });
   }
   if (host === "searchconsole.googleapis.com" && path === "/v1/urlInspection/index:inspect") {
@@ -377,6 +460,16 @@ function mockGoogle(req, res, url, body) {
         const val = (m, pth, ch, scale = 1) => { const sess = pth == null ? paths.reduce((a, x) => a + visits(x, prev, ch), 0) : visits(pth, prev, ch); const eng = pth == null ? 0.58 : engagedShare(pth); const v = { sessions: sess, engagedSessions: Math.round(sess * eng), activeUsers: Math.round(sess * 0.78), newUsers: Math.round(sess * 0.52), screenPageViews: Math.round(sess * 1.9), averageSessionDuration: 95 + hashN(String(pth) + rn) * 60, keyEvents: Math.round(sess * 0.021) }[m] ?? 0; return String(Math.round(v * scale * 100) / 100); };
         const row = (dv, mv) => rows.push({ dimensionValues: [...dv, ...(two ? [rn] : [])].map((value) => ({ value })), metricValues: mv.map((value) => ({ value })) });
         if (!dims.length) row([], mets.map((m) => val(m, null, null)));
+        else if (dims[0] === "date" && dims[1] === "landingPage") {
+          // Fix impact: daily visits and key events per landing page, only the listed pages.
+          const want = q.dimensionFilter?.filter?.inListFilter?.values;
+          const d0 = new Date(q.dateRanges[0].startDate); const nd = Math.round((new Date(q.dateRanges[0].endDate) - d0) / 86400000) + 1;
+          for (const pth of paths.filter((x) => !want || want.includes(x))) for (let k = 0; k < nd; k++) {
+            const d = new Date(d0.getTime() + k * 86400000).toISOString().slice(0, 10);
+            const sess = Math.round((visits(pth, false, null) / 28) * (0.8 + hashN(pth + d) * 0.4) * fixBoost(pth, d));
+            if (sess > 0) row([d.replaceAll("-", ""), pth], mets.map((m) => String(m === "keyEvents" ? Math.round(sess * 0.03) : sess)));
+          }
+        }
         else if (dims[0] === "date") { const d0 = new Date(q.dateRanges[0].startDate); const nd = Math.round((new Date(q.dateRanges[0].endDate) - d0) / 86400000) + 1; for (let k = 0; k < nd; k++) { const d = new Date(d0.getTime() + k * 86400000).toISOString().slice(0, 10); row([d.replaceAll("-", "")], mets.map((m) => val(m, null, null, (0.8 + hashN(d) * 0.4) / 28))); } }
         else if (dims[0] === "deviceCategory" || dims[0] === "country") { const keys = dims[0] === "deviceCategory" ? ["mobile", "desktop", "tablet"] : ["India", "United States", "United Kingdom", "Canada", "Australia"]; const share = dims[0] === "deviceCategory" ? [0.58, 0.37, 0.05] : [0.44, 0.21, 0.15, 0.1, 0.1]; keys.forEach((k, n) => row([k], mets.map((m) => val(m, null, null, share[n])))); }
         else if (dims[0] === "eventName" || dims[0] === "landingPage") {
@@ -399,6 +492,44 @@ function mockGoogle(req, res, url, body) {
     return send(res, 200, { reports: (body.requests || []).map(report) });
   }
   if (host === "googleads.googleapis.com") return mockAds(req, res, path, body, gaHosts);
+  // Google Tag Manager: one account with a web container per saved site (named after it) plus one other. The live
+  // version has a bit of everything the audit looks at: a Google tag, a GA4 event tag that fires (generate_lead) and one
+  // that never does (book_demo), a Meta pixel with no consent setting, an Ads conversion tag, a tag with no trigger and
+  // a paused Universal Analytics tag; the workspace has 2 unpublished changes.
+  if (host === "tagmanager.googleapis.com") {
+    const T = "/tagmanager/v2";
+    const gtmId = (h) => `GTM-${hashN(h + "gtm").toString(36).slice(2, 9).toUpperCase()}`;
+    const cont = (h, i) => ({ path: `accounts/6001/containers/${700 + i}`, accountId: "6001", containerId: String(700 + i), name: h, publicId: gtmId(h), domainName: [h], usageContext: ["web"] });
+    const list = () => [...gaHosts().map(cont), { path: "accounts/6001/containers/799", accountId: "6001", containerId: "799", name: "Another site", publicId: "GTM-OTHER01", domainName: ["another-site.example"], usageContext: ["web"] }];
+    if (path === `${T}/accounts`) return send(res, 200, MOCK_GOOGLE === "empty" ? {} : { account: [{ path: "accounts/6001", accountId: "6001", name: "Mock Tag Manager" }] });
+    if (path === `${T}/accounts/6001/containers`) return send(res, 200, { container: list() });
+    const live = path.match(/^\/tagmanager\/v2\/accounts\/6001\/containers\/(\d+)\/versions:live$/);
+    if (live) {
+      const c = list().find((x) => x.containerId === live[1]);
+      if (!c) return send(res, 404, { error: { code: 404 } });
+      const ga = `G-${hashN(c.name).toString(36).slice(2, 12).toUpperCase().padEnd(10, "X")}`;
+      const p = (key, value) => ({ type: "template", key, value });
+      const tag = (tagId, name, type, parameter, o = {}) => ({ tagId, name, type, parameter, firingTriggerId: ["2147479553"], consentSettings: { consentStatus: "notSet" }, ...o });
+      return send(res, 200, {
+        containerVersionId: "14", name: "Lead form tracking", fingerprint: String(Date.now() - 41 * 86400000),
+        variable: [{ name: "GA4 ID", type: "c", parameter: [p("value", ga)] }, { name: "Page Path", type: "v", parameter: [] }],
+        trigger: [{ triggerId: "11" }, { triggerId: "12" }, { triggerId: "13" }],
+        tag: [
+          tag("1", "Google tag", "googtag", [p("tagId", "{{GA4 ID}}")]),
+          tag("2", "GA4 - Lead form", "gaawe", [p("eventName", "generate_lead"), p("measurementIdOverride", "{{GA4 ID}}")], { firingTriggerId: ["11"] }),
+          tag("3", "GA4 - Book demo", "gaawe", [p("eventName", "book_demo"), p("measurementIdOverride", "{{GA4 ID}}")], { firingTriggerId: ["12"] }),
+          tag("4", "Meta Pixel", "html", [p("html", "<script>!function(f,b,e,v,n,t,s){}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','123');</script>")]),
+          tag("5", "Google Ads - Lead", "awct", [p("conversionId", "123456789"), p("conversionLabel", "AbC-dEf")], { firingTriggerId: ["11"] }),
+          tag("6", "Hotjar", "html", [p("html", "<script>(function(h,o,t,j,a,r){})(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');</script>")], { firingTriggerId: [], consentSettings: { consentStatus: "needed" } }),
+          tag("7", "UA - Pageview", "ua", [p("trackingId", "UA-1234567-1")], { paused: true }),
+          tag("8", "Conversion Linker", "gclidw", []),
+        ],
+      });
+    }
+    if (/^\/tagmanager\/v2\/accounts\/6001\/containers\/\d+\/workspaces$/.test(path)) return send(res, 200, { workspace: [{ path: `${path.slice(T.length + 1)}/3`, name: "Default Workspace", workspaceId: "3" }] });
+    if (/^\/tagmanager\/v2\/accounts\/6001\/containers\/\d+\/workspaces\/\d+\/status$/.test(path)) return send(res, 200, { workspaceChange: [{ changeStatus: "updated" }, { changeStatus: "added" }] });
+    return send(res, 404, { error: { code: 404 } });
+  }
   return send(res, 404, { error: { code: 404, message: `mock Google has no ${host}${path}` } });
 }
 

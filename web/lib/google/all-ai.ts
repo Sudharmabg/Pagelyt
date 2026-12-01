@@ -5,6 +5,9 @@
    analyses (metric, now, gain, steps), plus `sources`. Runs only when the owner asks for it in the AI insights modal;
    cached for 24 hours as 'all_ai'. */
 
+import { cruxBrief, type CruxData } from "./crux-insights";
+import { impactBrief, type ImpactData } from "./impact-insights";
+import { trackingBrief, type GtmData } from "./gtm-insights";
 import { reportBrief } from "../ai/chat-knowledge";
 import type { ScanResult } from "../scan/types";
 import { adsLandingTable } from "./ads-ai";
@@ -15,7 +18,9 @@ import { gscPagesTable, gscSplits } from "./gsc-ai";
 import { gscBrief, type GscData } from "./gsc-insights";
 
 export type AllAi = Ga4Ai & { products: ("gsc" | "ga4" | "ads")[] };
-export type AllInput = { gsc?: { data: GscData; at: string } | null; ga4?: { data: Ga4Data; at: string } | null; ads?: { data: AdsData; at: string } | null };
+/** `gtm`: the linked Tag Manager container, when there is one; `crux`: real-user speed from the Chrome UX Report
+    (neither is part of the basis: their windows differ). */
+export type AllInput = { gsc?: { data: GscData; at: string } | null; ga4?: { data: Ga4Data; at: string } | null; ads?: { data: AdsData; at: string } | null; gtm?: GtmData | null; crux?: CruxData | null; impact?: ImpactData | null; brand?: string[] };
 
 /** Which data the combined insights were made from: each connected product's fetch time. */
 export function allBasis(i: AllInput): string {
@@ -64,15 +69,21 @@ export function journeyTable(i: AllInput, res: ScanResult): string {
 /** `res` carries only the open findings (the caller drops the ones marked as fixed). */
 export function allPrompt(i: AllInput, res: ScanResult): string {
   const key = (f: { id: string }) => f.id;
+  const track = trackingBrief(res.tracking, i.gtm, { ga4: i.ga4?.data, ads: i.ads?.data });
   return [
     `REPORT\n${reportBrief(res)}`,
     `PAGE JOURNEY (path | Google Search clicks last 28 days (28 days before) and average position | visits (before) and engaged share | ad spend, ad clicks and conversions | report issues on the page; "–" means no numbers for that page)\n${journeyTable(i, res)}`,
-    i.gsc && `SEARCH CONSOLE SUMMARY\n${gscBrief(i.gsc.data, res.findings, res.url, key)}\n${gscSplits(i.gsc.data)}`,
+    i.gsc && `SEARCH CONSOLE SUMMARY\n${gscBrief(i.gsc.data, res.findings, res.url, key, i.brand ?? [])}\n${gscSplits(i.gsc.data)}`,
     i.gsc && `SEARCH PAGES (path | clicks (before) | impressions | position | issues)\n${gscPagesTable(i.gsc.data, res)}`,
     i.ga4 && `ANALYTICS SUMMARY\n${ga4Brief(i.ga4.data, res.findings, key)}`,
     i.ga4 && `ANALYTICS PAGES (path | visits (before) | engaged share | page views | issues)\n${ga4PagesTable(i.ga4.data, res)}`,
     i.ads && `GOOGLE ADS SUMMARY\n${adsBrief(i.ads.data, res.findings, res.url, key, i.gsc?.data ?? null)}`,
     i.ads && `LANDING PAGES (path | ad spend | clicks | conversions | issues)\n${adsLandingTable(i.ads.data, res)}`,
+    i.crux && `REAL-USER SPEED (Chrome UX Report; slow pages lose visits and conversions, so tie these to the pages above)
+${cruxBrief(i.crux, res.findings, key)}`,
+    i.impact?.fixes.length && `FIX IMPACT (what changed on the pages of issues already fixed; build on fixes that helped, and don't re-suggest fixed issues)
+${impactBrief(i.impact, i.crux)}`,
+    track && `TRACKING SETUP (how the numbers above are collected; a broken or doubled tag makes them wrong)\n${track}`,
   ]
     .filter(Boolean)
     .join("\n\n");

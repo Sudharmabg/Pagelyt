@@ -37,10 +37,10 @@ export const gscSplits = (d: GscData) =>
   ].filter(Boolean).join("\n");
 
 /** `res` carries only the open findings (the caller drops the ones marked as fixed). */
-export function gscPrompt(d: GscData, res: ScanResult): string {
+export function gscPrompt(d: GscData, res: ScanResult, brand: string[] = []): string {
   return [
     `REPORT\n${reportBrief(res)}`,
-    `SEARCH CONSOLE SUMMARY\n${gscBrief(d, res.findings, res.url, (f) => f.id)}\n${gscSplits(d)}`,
+    `SEARCH CONSOLE SUMMARY\n${gscBrief(d, res.findings, res.url, (f) => f.id, brand)}\n${gscSplits(d)}`,
     `SEARCH PAGES (path | clicks last 28 days (28 days before) | impressions | average position | report issues on the page)\n${gscPagesTable(d, res)}`,
   ].join("\n\n");
 }
@@ -50,8 +50,8 @@ export function cleanGscInsights(raw: unknown, d: GscData, res: ScanResult): Ga4
   return cleanList(raw, new Set(d.pages.map((p) => gaPath(p.url))), new Set(res.findings.map((f) => f.id)));
 }
 
-export async function analyseGsc(d: GscData, res: ScanResult, basedOn: string): Promise<GscAi> {
-  const { json, model } = await askJson(RULES, gscPrompt(d, res), "search_insights", SCHEMA);
+export async function analyseGsc(d: GscData, res: ScanResult, basedOn: string, brand: string[] = []): Promise<GscAi> {
+  const { json, model } = await askJson(RULES, gscPrompt(d, res, brand), "search_insights", SCHEMA);
   const insights = cleanGscInsights(json, d, res);
   if (!insights.length) throw new Error("No usable insights in the answer");
   return { insights, basedOn, model };

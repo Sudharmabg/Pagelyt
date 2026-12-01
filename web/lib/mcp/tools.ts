@@ -12,6 +12,10 @@ import { MODULE_NAMES, type Finding, type ModuleKey, type ScanResult, type Sever
 import { adsBrief, type AdsAi, type AdsData } from "../google/ads-insights";
 import type { AllAi } from "../google/all-ai";
 import { ga4Brief, type Ga4Ai, type Ga4Data, type Ga4Insight } from "../google/ga4-insights";
+import { trackingBrief, type GtmData } from "../google/gtm-insights";
+import { cruxBrief, type CruxData } from "../google/crux-insights";
+import { impactBrief, type ImpactData } from "../google/impact-insights";
+import { brandFor } from "../google/gsc";
 import { gscBrief, type GscData } from "../google/gsc-insights";
 import type { GscAi } from "../google/gsc-ai";
 
@@ -224,7 +228,7 @@ export const TOOLS: Tool[] = [
   {
     name: "get_google_insights",
     title: "Get Google traffic insights",
-    description: "For a website connected to Google in Pagelyt: the latest Search Console, Analytics and Google Ads numbers (28 days vs the 28 before), traffic at stake per open issue, and the saved AI insights on how to grow. Uses the data Pagelyt already has; it does not call Google.",
+    description: "For a website connected to Google in Pagelyt: the latest Search Console, Analytics and Google Ads numbers (28 days vs the 28 before), traffic at stake per open issue, the saved AI insights on how to grow, (with Tag Manager connected) the homepage tracking setup and container audit, and real-user speed from the Chrome UX Report (Core Web Vitals for the site and its top pages, and which speed issues real visitors feel; available even without connecting Google), and fix impact: for each issue the owner marked as fixed, its pages' Google clicks, visits and key events per day before and after the fix against the whole site's change. Uses the data Pagelyt already has; it does not call Google.",
     inputSchema: { type: "object", properties: { site: SITE_ARGS.site }, required: ["site"], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run(user, args) {
@@ -234,11 +238,17 @@ export const TOOLS: Tool[] = [
       const { canUseGoogle, getCache, getLink, siteForHost } = await import("../google/store");
       if (!(await canUseGoogle(user.id))) return { connected: false, note: "Google data comes with the Professional and Business plans." };
       const site = live() ? await siteForHost(res.host, user.id) : null;
-      const link = site ? await getLink(site.id) : null;
-      if (!site || !link || !(link.gsc_property || link.ga4_property || link.ads_customer)) {
-        return { connected: false, note: `Google is not connected for ${res.host}. Open the report and choose Google data to connect Search Console, Analytics or Google Ads.`, dashboard_url: `${dashboardUrl(row.id)}?view=google` };
+      const [link, crux, impact] = site ? await Promise.all([getLink(site.id), getCache<CruxData>(site.id, "crux").catch(() => null), getCache<ImpactData>(site.id, "impact").catch(() => null)]) : [null, null, null];
+      const done = new Set(row.fixed ?? []);
+      const open = res.findings.filter((f) => !done.has(findingKey(f)));
+      const speed = {
+        ...(crux?.data ? { real_user_speed: { updated_at: crux.fetched_at, summary: cruxBrief(crux.data, open, findingKey) } } : {}),
+        ...(impact?.data?.fixes.length ? { fix_impact: { updated_at: impact.fetched_at, summary: impactBrief(impact.data, crux?.data) } } : {}),
+      };
+      if (!site || !link || !(link.gsc_property || link.ga4_property || link.ads_customer || link.gtm_container)) {
+        return { connected: false, note: `Google is not connected for ${res.host}. Open the report and choose Google data to connect Search Console, Analytics or Google Ads.`, ...speed, dashboard_url: `${dashboardUrl(row.id)}?view=google` };
       }
-      const [gsc, ga4, ads, gscAi, ga4Ai, adsAi, allAi] = await Promise.all([
+      const [gsc, ga4, ads, gscAi, ga4Ai, adsAi, allAi, gtm] = await Promise.all([
         link.gsc_property ? getCache<GscData>(site.id, "gsc") : null,
         link.ga4_property ? getCache<Ga4Data>(site.id, "ga4") : null,
         link.ads_customer ? getCache<AdsData>(site.id, "ads") : null,
@@ -246,17 +256,18 @@ export const TOOLS: Tool[] = [
         link.ga4_property ? getCache<Ga4Ai>(site.id, "ga4_ai") : null,
         link.ads_customer ? getCache<AdsAi>(site.id, "ads_ai") : null,
         getCache<AllAi>(site.id, "all_ai"),
+        link.gtm_container ? getCache<GtmData>(site.id, "gtm").catch(() => null) : null,
       ]);
-      const done = new Set(row.fixed ?? []);
-      const open = res.findings.filter((f) => !done.has(findingKey(f)));
       const product = (on: boolean, data: unknown, at: string | undefined, brief: () => string, ai: { insights: Ga4Insight[] } | null | undefined) =>
         !on ? undefined : data ? { updated_at: at, summary: brief(), ai_insights: (ai?.insights ?? []).map(insightOut) } : { note: "Connected, but no data saved yet. Open Google data in the dashboard to load it." };
       return {
         site: res.host,
         report_id: row.id,
-        search_console: product(!!link.gsc_property, gsc?.data, gsc?.fetched_at, () => gscBrief(gsc!.data!, open, res.url, findingKey), gscAi?.data),
+        search_console: product(!!link.gsc_property, gsc?.data, gsc?.fetched_at, () => gscBrief(gsc!.data!, open, res.url, findingKey, brandFor(link, site.host)), gscAi?.data),
         analytics: product(!!link.ga4_property, ga4?.data, ga4?.fetched_at, () => ga4Brief(ga4!.data!, open, findingKey), ga4Ai?.data),
         google_ads: product(!!link.ads_customer, ads?.data, ads?.fetched_at, () => adsBrief(ads!.data!, open, res.url, findingKey, gsc?.data, adsAi?.data), adsAi?.data),
+        ...(link.gtm_container ? { tag_manager: gtm?.data ? { updated_at: gtm.fetched_at, summary: trackingBrief(res.tracking, gtm.data, { ga4: ga4?.data, ads: ads?.data }) } : { note: "Connected, but no data saved yet. Open Google data in the dashboard to load it." } } : {}),
+        ...speed,
         ...(allAi?.data?.insights.length ? { combined_ai_insights: allAi.data.insights.map(insightOut) } : {}),
         dashboard_url: `${dashboardUrl(row.id)}?view=google`,
       };

@@ -1,11 +1,11 @@
 /* Server only. Reads Search Console: the properties an account can see, Search Analytics for the last 28 days and
-   the 28 before, and URL Inspection for the pages that matter. About 25 requests per refresh, well inside a Worker's
+   the 28 before (pages, searches, search+page, rich result types), and URL Inspection for the pages that matter. About 30 requests per refresh, well inside a Worker's
    subrequest budget. */
 
 import { rootDomain } from "../domain";
 import type { Finding } from "../scan/types";
 import { gJson } from "./oauth";
-import { pageKey, type GscData, type GscInspection, type GscPage, type GscQuery } from "./gsc-insights";
+import { pageKey, type GscData, type GscInspection, type GscPage, type GscQuery, type GscSearch, type GscSplit } from "./gsc-insights";
 
 const WM = "https://www.googleapis.com/webmasters/v3";
 const INSPECT = "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect";
@@ -16,6 +16,21 @@ const INSPECT_GROUP = 5;
 const INSPECT_BUDGET_MS = 20_000;
 /** The most pages tracked for the indexing check. */
 const MAX_CANDIDATES = 500;
+/** Search+page rows asked for (enough for competing pages and long-tail brand searches on most sites). */
+const QUERY_ROWS = 5000;
+/** Searches kept with their before/after numbers. */
+const MAX_SEARCHES = 3000;
+
+/** Pagelyt's guess at a site's brand terms: the name in its domain ("pagelyt" for app.pagelyt.dev; "acme tools"
+    and "acmetools" for acme-tools.com). Too-short names give nothing (the owner can add terms). */
+export function guessBrand(host: string): string[] {
+  const label = rootDomain(host.toLowerCase().replace(/^www\./, "")).split(".")[0] ?? "";
+  if (label.length < 3) return [];
+  return label.includes("-") ? [label.replace(/-/g, " "), label.replace(/-/g, "")] : [label];
+}
+
+/** The brand terms in use for a site: the owner's list when saved, else the guess. */
+export const brandFor = (link: { brand_terms?: string[] | null } | null | undefined, host: string) => (link?.brand_terms?.length ? link.brand_terms : guessBrand(host));
 
 export type GscProperty = { siteUrl: string; permissionLevel: string };
 
@@ -55,15 +70,21 @@ async function query(access: string, prop: string, body: Record<string, unknown>
 export async function fetchGsc(access: string, property: string, scan: { url: string; findings: Finding[]; crawl?: string[] }, days = 28, prior: GscInspection[] = []): Promise<GscData> {
   const { range, prevRange } = ranges(new Date(), days);
   const span = (r: { start: string; end: string }) => ({ startDate: r.start, endDate: r.end });
-  const [pages, prevPages, queries, daily, tot, prevTot, devices, countries] = await Promise.all([
+  const [pages, prevPages, queries, daily, tot, prevTot, devices, countries, searches, prevSearches, looks, prevLooks] = await Promise.all([
     query(access, property, { ...span(range), dimensions: ["page"], rowLimit: 1000 }),
     query(access, property, { ...span(prevRange), dimensions: ["page"], rowLimit: 1000 }),
-    query(access, property, { ...span(range), dimensions: ["query", "page"], rowLimit: 1000 }),
+    query(access, property, { ...span(range), dimensions: ["query", "page"], rowLimit: QUERY_ROWS }),
     query(access, property, { ...span(range), dimensions: ["date"], rowLimit: 100 }),
     query(access, property, { ...span(range) }),
     query(access, property, { ...span(prevRange) }),
     query(access, property, { ...span(range), dimensions: ["device"], rowLimit: 10 }).catch(() => []),
     query(access, property, { ...span(range), dimensions: ["country"], rowLimit: 10 }).catch(() => []),
+    // Searches on their own (not split by page), now and before: which searches gained or lost clicks.
+    query(access, property, { ...span(range), dimensions: ["query"], rowLimit: QUERY_ROWS }).catch(() => null),
+    query(access, property, { ...span(prevRange), dimensions: ["query"], rowLimit: QUERY_ROWS }).catch(() => null),
+    // Rich result types (FAQ, review snippet, video...). This dimension can't be combined with others.
+    query(access, property, { ...span(range), dimensions: ["searchAppearance"], rowLimit: 50 }).catch(() => null),
+    query(access, property, { ...span(prevRange), dimensions: ["searchAppearance"], rowLimit: 50 }).catch(() => null),
   ]);
   const splitOf = (rows: Row[]) => rows.map((r) => ({ key: r.keys?.[0] ?? "", clicks: r.clicks, impressions: r.impressions })).filter((r) => r.key).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
 
@@ -85,6 +106,8 @@ export async function fetchGsc(access: string, property: string, scan: { url: st
   return {
     property,
     days,
+    searches: searches ? searchRows(searches, prevSearches ?? []) : undefined,
+    appearance: looks ? withPrev(splitOf(looks), prevLooks ?? []) : undefined,
     devices: splitOf(devices),
     countries: splitOf(countries),
     range,
@@ -96,6 +119,28 @@ export async function fetchGsc(access: string, property: string, scan: { url: st
     inspections: days === 28 ? await inspectNext(access, property, all, prior) : [],
     inspectTotal: days === 28 ? all.length : undefined,
   };
+}
+
+/** Each search with the window before it. Searches that had clicks before but none now are added, so lost ones
+    show. Long tails are trimmed to the searches with clicks or a fair number of impressions. */
+function searchRows(now: Row[], before: Row[]): GscSearch[] {
+  const prev = new Map(before.map((r) => [r.keys?.[0] ?? "", r]));
+  const out: GscSearch[] = now.map((r) => {
+    const q = r.keys?.[0] ?? "";
+    const p = prev.get(q);
+    prev.delete(q);
+    return { query: q, clicks: r.clicks, impressions: r.impressions, position: r.position, prevClicks: p?.clicks ?? 0, prevImpressions: p?.impressions ?? 0, prevPosition: p?.position ?? null };
+  });
+  for (const [q, p] of prev) if (q && p.clicks > 0) out.push({ query: q, clicks: 0, impressions: 0, position: 0, prevClicks: p.clicks, prevImpressions: p.impressions, prevPosition: p.position });
+  return out
+    .filter((s) => s.query && (s.clicks > 0 || s.prevClicks > 0 || s.impressions >= 5))
+    .sort((a, b) => b.clicks + b.prevClicks - (a.clicks + a.prevClicks) || b.impressions - a.impressions)
+    .slice(0, MAX_SEARCHES);
+}
+
+function withPrev(now: GscSplit[], before: Row[]): (GscSplit & { prevClicks: number; prevImpressions: number })[] {
+  const prev = new Map(before.map((r) => [r.keys?.[0] ?? "", r]));
+  return now.map((r) => ({ ...r, prevClicks: prev.get(r.key)?.clicks ?? 0, prevImpressions: prev.get(r.key)?.impressions ?? 0 }));
 }
 
 /** Every page worth asking Google about, most important first: the homepage, the pages with the most impressions,

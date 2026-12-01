@@ -1,9 +1,15 @@
 import { Ring, tone } from "../ui";
 import { PrintButton } from "./[token]/print-button";
+import type { GtmData } from "@/lib/google/gtm-insights";
 import { ReportAnalytics } from "./report-analytics";
 import { ReportAds } from "./report-ads";
 import type { AdsAi, AdsData } from "@/lib/google/ads-insights";
 import type { GscData } from "@/lib/google/gsc-insights";
+import { ReportSearch } from "./report-search";
+import { ReportSpeed } from "./report-speed";
+import { ReportImpact } from "./report-impact";
+import type { ImpactData } from "@/lib/google/impact-insights";
+import type { CruxData } from "@/lib/google/crux-insights";
 import type { Ga4Ai, Ga4Data } from "@/lib/google/ga4-insights";
 import { MODULE_NAMES, type Finding, type ScanResult, type Severity } from "@/lib/scan/types";
 import { wcagSummary, wcagTag, WCAG_VERSION } from "@/lib/scan/wcag";
@@ -24,7 +30,7 @@ const GROUPS: { sev: Severity; title: string }[] = [
 
 /** `analytics` / `ads`: the owner's Google Analytics and Google Ads sections, only on the print page when the owner's
     PDF request signed for them. */
-export function ReportView({ brand, res, ai, showDetails, pdfToken, analytics, ads }: { brand: ReportBrand | null; res: ScanResult; ai: ReportAi | null; showDetails: boolean; pdfToken?: string; analytics?: { d: Ga4Data; ai: Ga4Ai | null } | null; ads?: { d: AdsData; ai: AdsAi | null; gsc: GscData | null } | null }) {
+export function ReportView({ brand, res, ai, showDetails, pdfToken, analytics, ads, search, speed, impact }: { brand: ReportBrand | null; res: ScanResult; ai: ReportAi | null; showDetails: boolean; pdfToken?: string; analytics?: { d: Ga4Data; ai: Ga4Ai | null; gtm?: GtmData | null } | null; ads?: { d: AdsData; ai: AdsAi | null; gsc: GscData | null } | null; search?: { d: GscData; brand: string[] } | null; speed?: CruxData | null; impact?: ImpactData | null }) {
   const color = brand && HEX.test(brand.color) ? brand.color : "#14202b";
   const name = brand?.name ?? "Website report";
   const when = new Date(res.scannedAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
@@ -113,8 +119,11 @@ export function ReportView({ brand, res, ai, showDetails, pdfToken, analytics, a
           </section>
         )}
 
-        {analytics && <ReportAnalytics d={analytics.d} ai={analytics.ai} findings={res.findings} />}
+        {search && <ReportSearch d={search.d} brand={search.brand} />}
+        {analytics && <ReportAnalytics d={analytics.d} ai={analytics.ai} findings={res.findings} gtm={analytics.gtm ?? null} tracking={res.tracking ?? null} />}
         {ads && <ReportAds d={ads.d} ai={ads.ai} gsc={ads.gsc} findings={res.findings} />}
+        {speed && <ReportSpeed d={speed} findings={res.findings} />}
+        {impact && <ReportImpact d={impact} crux={speed ?? null} />}
 
         {showDetails && res.modules.some((m) => m.key === "accessibility") && <WcagSection res={res} />}
 

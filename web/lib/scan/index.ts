@@ -7,13 +7,14 @@ import { finishedAreas, overallScore, scoreModules } from "./score";
 import { alertAfterScan } from "./alerts";
 import { setSiteLastScan } from "./agency";
 import { getScanRow, previousResult, saveShot, updateScan, type ScanRow } from "./store";
-import type { ChangeInfo, CodeSummary, CrawlPage, DomainInfo, Finding, ImageAudit, ModuleKey, ScanResult, Snapshot, TechItem, Vitals } from "./types";
+import type { ChangeInfo, CodeSummary, TrackingSummary, CrawlPage, DomainInfo, Finding, ImageAudit, ModuleKey, ScanResult, Snapshot, TechItem, Vitals } from "./types";
 import { fetchVitals, vitalsFindings } from "./vitals";
 import { FEW_IMAGES, IMAGE_SAMPLE, imageFindings, imageList, imagesInCode, mergeRendered, ownScripts, probeImages, spreadSample } from "./images";
 import { a11yFindings, coveredStaticIds } from "./a11y";
 import { WCAG_VERSION, testedCriteria } from "./wcag";
 import { compareSnapshots, textSignature, visualSignature } from "./visual";
 import { MAX_FILE_BYTES, codeFindings, codeInput, pickScripts, type CodeFile, type CodeInput } from "./code";
+import { MAX_CONTAINERS, addRendered, containerUrl, noAnalyticsFinding, readContainer, trackingFindings, trackingFromHtml } from "./tracking";
 import * as cheerio from "cheerio";
 
 /* A scan runs as a series of short stages, each its own request. Workers allow only ~50 outbound
@@ -61,6 +62,8 @@ type State = {
   codeIn?: CodeInput;
   codeRendered?: string[] | null;
   code?: CodeSummary | null;
+  /** Tracking setup: from the HTML and up to MAX_CONTAINERS Tag Manager containers (stage 1), plus the rendered page's scripts (stage 6). */
+  tracking?: TrackingSummary;
 };
 
 async function tryText(u: URL): Promise<{ ok: boolean; body: string }> {
@@ -122,6 +125,7 @@ async function stagePage(row: ScanRow): Promise<State> {
     imgs.sample = imgs.all.slice(0, IMAGE_SAMPLE);
   }
   const codeIn = codeInput($, page.url, page.headers);
+  const tracking = await readTracking(page.body);
   const pageTitle = $("title").first().text().trim().replace(/\s+/g, " ");
   $("script,style,noscript,svg,template").remove();
   const snapshot: Snapshot = { title: pageTitle, sig: null, text: textSignature($("body").text()), shot: false };
@@ -136,6 +140,7 @@ async function stagePage(row: ScanRow): Promise<State> {
     llmsTxt: llms.ok,
     httpRedirectsToHttps: http,
   });
+  findings.push(...trackingFindings(tracking));
   return {
     finalUrl: page.url,
     host,
@@ -155,7 +160,26 @@ async function stagePage(row: ScanRow): Promise<State> {
     crawlPages: [crawlHome(page, host)],
     crawlLinked: homeLinks.slice(0, 600),
     codeIn,
+    tracking,
   };
+}
+
+/** The page's tracking setup, with its first Tag Manager containers read from Google's public gtm.js (one subrequest each). */
+async function readTracking(html: string): Promise<TrackingSummary> {
+  const t = trackingFromHtml(html);
+  const gtm = await Promise.all(
+    t.gtm.map(async (c, i) => {
+      if (i >= MAX_CONTAINERS) return c;
+      try {
+        const r = await safeFetch(new URL(containerUrl(c.id)), { accept: "*/*" });
+        const got = r.status === 200 ? readContainer(r.body) : null;
+        return got ? { ...c, read: true, ...got } : c;
+      } catch {
+        return c;
+      }
+    })
+  );
+  return { ...t, gtm };
 }
 
 /* Stage 2: DNS over HTTPS (incl. DS, CAA and up to 8 DKIM selectors), RDAP, nine exposure probes and
@@ -226,7 +250,10 @@ async function stageSpeed(row: ScanRow, st: State): Promise<State> {
   // Rendered accessibility results replace the static checks Lighthouse re-ran on the real page.
   const covered = a11y ? coveredStaticIds(a11y) : new Set<string>();
   const base = st.findings!.filter((f) => !(f.module === "accessibility" && covered.has(f.id)));
-  return { ...st, vitals, snapshot, images: images ?? st.images, siteImages: undefined, a11yAudited: a11y?.audited ?? [], codeRendered: vitals ? scripts : null, findings: [...base, ...(vitals ? vitalsFindings(vitals) : []), ...img, ...(a11y ? a11yFindings(a11y) : [])] };
+  // Tags injected by JavaScript only show in the rendered page; "no analytics" is only said once that was seen.
+  const tracking = st.tracking && vitals ? addRendered(st.tracking, scripts) : st.tracking;
+  const none = tracking && vitals ? noAnalyticsFinding(tracking) : null;
+  return { ...st, vitals, snapshot, images: images ?? st.images, siteImages: undefined, a11yAudited: a11y?.audited ?? [], codeRendered: vitals ? scripts : null, tracking, findings: [...base, ...(vitals ? vitalsFindings(vitals) : []), ...img, ...(a11y ? a11yFindings(a11y) : []), ...(none ? [none] : [])] };
 }
 
 /* Stage 7: Code security. Reads up to MAX_CODE_FILES of the script files the page loaded (one subrequest each) and
@@ -284,6 +311,7 @@ async function build(row: ScanRow, st: State): Promise<ScanResult> {
     snapshot: st.snapshot ?? null,
     change: await changeSince(row, st.snapshot),
     code: st.code ?? null,
+    tracking: st.tracking ?? null,
     wcag: { version: WCAG_VERSION, tested: testedCriteria(st.a11yAudited ?? []), rendered: (st.a11yAudited?.length ?? 0) > 0 },
     // Kept even when only the homepage was crawled, so the dashboard can say why no other pages were found.
     crawl: st.crawlPages?.length

@@ -3,6 +3,7 @@
    action. The answer is structured JSON (a strict schema), checked again here so only real pages and issue ids from
    this report come back. Runs only when the owner presses "Analyse with AI"; the result is cached for 24 hours. */
 
+import { trackingBrief, type GtmData } from "./gtm-insights";
 import { chatModel } from "../ai/chat";
 import { reportBrief } from "../ai/chat-knowledge";
 import type { ScanResult } from "../scan/types";
@@ -87,12 +88,15 @@ export function ga4PagesTable(d: Ga4Data, res: ScanResult): string {
 }
 
 /** `res` carries only the open findings (the caller drops the ones marked as fixed). */
-export function analysePrompt(d: Ga4Data, res: ScanResult, gsc?: string): string {
+/** `gtm`: the linked Tag Manager container, read with the homepage's tracking setup from the scan. */
+export function analysePrompt(d: Ga4Data, res: ScanResult, gsc?: string, gtm?: GtmData | null): string {
+  const track = trackingBrief(res.tracking, gtm, { ga4: d });
   return [
     `REPORT\n${reportBrief(res)}`,
     `ANALYTICS SUMMARY\n${ga4Brief(d, res.findings, (f) => f.id)}`,
     `ANALYTICS PAGES (path | visits last 28 days (28 days before) | engaged share | page views | key events from visits that started on the page, when tracked | report issues on the page)\n${ga4PagesTable(d, res)}`,
     gsc && `GOOGLE SEARCH CONSOLE\n${gsc}`,
+    track && `TRACKING SETUP (how the numbers above are collected; a broken or doubled tag makes them wrong)\n${track}`,
   ]
     .filter(Boolean)
     .join("\n\n");
@@ -174,8 +178,8 @@ export async function askJson(instructions: string, input: string, name: string,
   }
 }
 
-export async function analyseGa4(d: Ga4Data, res: ScanResult, basedOn: string, gsc?: string): Promise<Ga4Ai> {
-  const { json, model } = await askJson(RULES, analysePrompt(d, res, gsc), "analytics_insights", SCHEMA);
+export async function analyseGa4(d: Ga4Data, res: ScanResult, basedOn: string, gsc?: string, gtm?: GtmData | null): Promise<Ga4Ai> {
+  const { json, model } = await askJson(RULES, analysePrompt(d, res, gsc, gtm), "analytics_insights", SCHEMA);
   const insights = cleanInsights(json, d, res);
   if (!insights.length) throw new Error("No usable insights in the answer");
   return { insights, basedOn, model };

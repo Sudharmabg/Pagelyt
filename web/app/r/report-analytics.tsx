@@ -1,5 +1,7 @@
 import { change } from "@/lib/google/gsc-insights";
-import { channelRows, convertingPages, eventRows, findingsOnPath, ga4Drops, rate, silentKeyEvents, type Ga4Ai, type Ga4Data } from "@/lib/google/ga4-insights";
+import { gtmAudit, gtmTotals, type GtmData } from "@/lib/google/gtm-insights";
+import type { TrackingSummary } from "@/lib/scan/types";
+import { channelRows, convertingPages, eventRows, findingsOnPath, ga4Drops, rate, stoppedKeyEvents, type Ga4Ai, type Ga4Data } from "@/lib/google/ga4-insights";
 import type { Finding } from "@/lib/scan/types";
 
 /* The Google Analytics section of the printed report (the owner's PDF only, never shared links): the last 28 days
@@ -15,13 +17,16 @@ function Delta({ now, before }: { now: number; before: number }) {
   return <small className={c > 0 ? "up" : "down"}>{c > 0 ? "+" : ""}{c}%</small>;
 }
 
-export function ReportAnalytics({ d, ai, findings }: { d: Ga4Data; ai: Ga4Ai | null; findings: Finding[] }) {
+/** `gtm`: the linked Tag Manager container, whose problems and warnings close the section (with `tracking`, what the scan saw on the homepage). */
+export function ReportAnalytics({ d, ai, findings, gtm = null, tracking = null }: { d: Ga4Data; ai: Ga4Ai | null; findings: Finding[]; gtm?: GtmData | null; tracking?: TrackingSummary | null }) {
   const T = d.totals, P = d.prev;
   const chans = channelRows(d).slice(0, 6);
   const drops = ga4Drops(d, 6);
-  const keys = eventRows(d).filter((e) => e.key).slice(0, 6);
-  const silent = silentKeyEvents(d);
+  const keys = eventRows(d).filter((e) => e.state === "live" || e.state === "stopped").slice(0, 6);
+  const stopped = stoppedKeyEvents(d);
   const conv = convertingPages(d, 6);
+  const checks = gtm ? gtmAudit(gtm, { ga4: d, tracking }).filter((c) => c.level !== "info") : [];
+  const tt = gtm ? gtmTotals(gtm) : null;
   return (
     <section className="br-ai br-ga" aria-labelledby="br-ga-h">
       <h2 id="br-ga-h">Visitors, last 28 days</h2>
@@ -47,7 +52,7 @@ export function ReportAnalytics({ d, ai, findings }: { d: Ga4Data; ai: Ga4Ai | n
             <thead><tr><th>Event</th><th>Count</th><th>Before</th><th>Change</th></tr></thead>
             <tbody>{keys.map((e) => <tr key={e.name}><td>{e.name}</td><td>{n0(e.count)}</td><td>{n0(e.prevCount)}</td><td>{e.change == null ? (e.count ? "new" : "–") : `${e.change > 0 ? "+" : ""}${e.change}%`}</td></tr>)}</tbody>
           </table>
-          {silent.length > 0 && <p className="br-note">Not fired in these 28 days: {silent.map((e) => e.name).join(", ")}. Check the tracking for {silent.length === 1 ? "it" : "them"}.</p>}
+          {stopped.length > 0 && <p className="br-note">Stopped firing in these 28 days: {stopped.map((e) => e.name).join(", ")}. Check the tracking for {stopped.length === 1 ? "it" : "them"}.</p>}
         </>
       )}
 
@@ -78,6 +83,19 @@ export function ReportAnalytics({ d, ai, findings }: { d: Ga4Data; ai: Ga4Ai | n
               })}
             </tbody>
           </table>
+        </>
+      )}
+
+      {gtm && tt && (
+        <>
+          <h3>Tag Manager ({gtm.publicId})</h3>
+          <p className="br-note">{tt.live} live tags ({tt.google} Google, {tt.events} GA4 event tags){tt.paused ? `, ${tt.paused} paused` : ""}{gtm.version?.at ? `; last published ${gtm.version.at.slice(0, 10)}` : gtm.version ? "" : "; never published"}{gtm.changes ? `; ${gtm.changes} unpublished changes` : ""}.</p>
+          {checks.length ? (
+            <table className="br-ga-t">
+              <thead><tr><th>Check</th><th>What to do</th></tr></thead>
+              <tbody>{checks.slice(0, 6).map((c) => <tr key={c.id + c.title}><td>{c.title}</td><td>{c.detail}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="br-note">No problems found in the container.</p>}
         </>
       )}
 

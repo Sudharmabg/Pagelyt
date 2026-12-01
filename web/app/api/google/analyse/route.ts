@@ -1,11 +1,15 @@
 import { userFromRequest } from "@/lib/auth";
 import { analyseGa4, analyseOn } from "@/lib/google/ga4-ai";
 import { analyseAds } from "@/lib/google/ads-ai";
+import { brandFor } from "@/lib/google/gsc";
 import { analyseGsc, type GscAi } from "@/lib/google/gsc-ai";
 import { allBasis, analyseAll, type AllAi, type AllInput } from "@/lib/google/all-ai";
 import type { AdsAi, AdsData } from "@/lib/google/ads-insights";
 import { canUseGoogle, getCache, getLink, isStale, ownSite, putCache } from "@/lib/google/store";
 import type { Ga4Ai, Ga4Data } from "@/lib/google/ga4-insights";
+import type { GtmData } from "@/lib/google/gtm-insights";
+import type { CruxData } from "@/lib/google/crux-insights";
+import type { ImpactData } from "@/lib/google/impact-insights";
 import { gscBrief, type GscData } from "@/lib/google/gsc-insights";
 import { findingKey } from "@/lib/scan/score";
 import { getScanRow, rateLimit } from "@/lib/scan/store";
@@ -35,8 +39,8 @@ export async function POST(req: Request) {
   const done = new Set(row.fixed ?? []);
   const open = row.result.findings.filter((f) => !done.has(findingKey(f)));
   const res = { ...row.result, findings: open };
-  if (body.product === "all") return all(site.id, user.id, link, res, body.force === true);
-  if (body.product === "gsc") return searchAi(site.id, user.id, !!link?.gsc_property, res, body.force === true);
+  if (body.product === "all") return all(site.id, user.id, link, res, body.force === true, brandFor(link, site.host));
+  if (body.product === "gsc") return searchAi(site.id, user.id, !!link?.gsc_property, res, body.force === true, brandFor(link, site.host));
   if (body.product === "ads") return ads(site.id, user.id, link?.ads_customer ? link : null, res, body.force === true, !!link?.gsc_property);
   const ga = link?.ga4_property ? await getCache<Ga4Data>(site.id, "ga4") : null;
   if (!ga?.data) return no("Connect Google Analytics and load its numbers first.", 409);
@@ -47,9 +51,12 @@ export async function POST(req: Request) {
   if (!(await rateLimit(`ga4-ai-site:${site.id}`, 4, 86_400)) || !(await rateLimit(`ga4-ai-user:${user.id}`, 20, 86_400)))
     return no("You've run the AI analysis a lot today. It resets within 24 hours.", 429);
 
-  const gsc = link?.gsc_property ? await getCache<GscData>(site.id, "gsc").catch(() => null) : null;
+  const [gsc, gtm] = await Promise.all([
+    link?.gsc_property ? getCache<GscData>(site.id, "gsc").catch(() => null) : null,
+    link?.gtm_container ? getCache<GtmData>(site.id, "gtm").catch(() => null) : null,
+  ]);
   try {
-    const ai = await analyseGa4(ga.data, res, ga.fetched_at, gsc?.data ? gscBrief(gsc.data, open, res.url, findingKey) : undefined);
+    const ai = await analyseGa4(ga.data, res, ga.fetched_at, gsc?.data ? gscBrief(gsc.data, open, res.url, findingKey, brandFor(link, site.host)) : undefined, gtm?.data);
     await putCache(site.id, "ga4_ai", ai, null).catch((e) => console.error("ga4_ai cache save", e instanceof Error ? e.message : e)); // a failed save must not hide a good answer
     return Response.json(view(ai, new Date().toISOString(), ga.fetched_at), { headers: H });
   } catch (e) {
@@ -78,7 +85,7 @@ async function ads(siteId: string, userId: string, link: object | null, res: Sca
   }
 }
 
-async function searchAi(siteId: string, userId: string, linked: boolean, res: ScanResult, force: boolean) {
+async function searchAi(siteId: string, userId: string, linked: boolean, res: ScanResult, force: boolean, brand: string[]) {
   const d = linked ? await getCache<GscData>(siteId, "gsc") : null;
   if (!d?.data) return no("Connect Search Console and load its numbers first.", 409);
   const old = await getCache<GscAi>(siteId, "gsc_ai");
@@ -86,7 +93,7 @@ async function searchAi(siteId: string, userId: string, linked: boolean, res: Sc
   if (!(await rateLimit(`gsc-ai-site:${siteId}`, 4, 86_400)) || !(await rateLimit(`gsc-ai-user:${userId}`, 20, 86_400)))
     return no("You've run the AI analysis a lot today. It resets within 24 hours.", 429);
   try {
-    const ai = await analyseGsc(d.data, res, d.fetched_at);
+    const ai = await analyseGsc(d.data, res, d.fetched_at, brand);
     await putCache(siteId, "gsc_ai", ai, null).catch((e) => console.error("gsc_ai cache save", e instanceof Error ? e.message : e)); // a failed save must not hide a good answer
     return Response.json(view(ai, new Date().toISOString(), d.fetched_at), { headers: H });
   } catch (e) {
@@ -96,13 +103,20 @@ async function searchAi(siteId: string, userId: string, linked: boolean, res: Sc
 }
 
 /** The combined analysis: every connected product's 28-day numbers, read together. Needs two or more. */
-async function all(siteId: string, userId: string, link: { gsc_property?: string | null; ga4_property?: string | null; ads_customer?: string | null } | null, res: ScanResult, force: boolean) {
-  const [gsc, ga4, ads] = await Promise.all([
+async function all(siteId: string, userId: string, link: { gsc_property?: string | null; ga4_property?: string | null; ads_customer?: string | null; gtm_container?: string | null } | null, res: ScanResult, force: boolean, brand: string[]) {
+  const [gsc, ga4, ads, gtm, crux, impact] = await Promise.all([
     link?.gsc_property ? getCache<GscData>(siteId, "gsc").catch(() => null) : null,
     link?.ga4_property ? getCache<Ga4Data>(siteId, "ga4").catch(() => null) : null,
     link?.ads_customer ? getCache<AdsData>(siteId, "ads").catch(() => null) : null,
+    link?.gtm_container ? getCache<GtmData>(siteId, "gtm").catch(() => null) : null,
+    getCache<CruxData>(siteId, "crux").catch(() => null),
+    getCache<ImpactData>(siteId, "impact").catch(() => null),
   ]);
   const input: AllInput = {
+    brand,
+    gtm: gtm?.data ?? null,
+    crux: crux?.data ?? null,
+    impact: impact?.data ?? null,
     gsc: gsc?.data ? { data: gsc.data, at: gsc.fetched_at } : null,
     ga4: ga4?.data ? { data: ga4.data, at: ga4.fetched_at } : null,
     ads: ads?.data ? { data: ads.data, at: ads.fetched_at } : null,

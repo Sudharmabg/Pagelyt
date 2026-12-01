@@ -133,10 +133,13 @@ export function byVisits(findings: Finding[], v: Map<string, Visits>, key: (f: F
 
 /* ---------- Events and conversions ---------- */
 
-export type EventRow = Ga4Event & { key: boolean; change: number | null; topPage: string | null; pages: number };
+/** `state` for key events: "live" (fired in this window), "stopped" (fired only in the window before: likely broken
+    tracking) or "unused" (set up but never fired, often one Google Analytics adds by default). Null for other events. */
+export type EventRow = Ga4Event & { key: boolean; state: "live" | "stopped" | "unused" | null; change: number | null; topPage: string | null; pages: number };
 
-/** Every event with its change and top page; key events first. Key events set up in the property that never fired in
-    either window are added with zero counts. */
+/** Every event with its change and top page: live key events, then key events that stopped, then other events, then
+    key events that never fired. Key events set up in the property that never fired in either window are added with
+    zero counts. */
 export function eventRows(d: Ga4Data): EventRow[] {
   if (!d.events) return [];
   const names = new Set(d.keyEventNames ?? []);
@@ -144,14 +147,26 @@ export function eventRows(d: Ga4Data): EventRow[] {
   for (const p of d.eventPages ?? []) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
   const rows: EventRow[] = d.events.map((e) => {
     const pages = (byName.get(e.name) ?? []).sort((a, b) => b.count - a.count);
-    return { ...e, key: names.has(e.name) || e.keyEvents > 0 || e.prevKeyEvents > 0, change: change(e.count, e.prevCount), topPage: pages[0]?.path ?? null, pages: pages.length };
+    const key = names.has(e.name) || e.keyEvents > 0 || e.prevKeyEvents > 0;
+    return { ...e, key, state: stateOf(key, e.count, e.prevCount), change: change(e.count, e.prevCount), topPage: pages[0]?.path ?? null, pages: pages.length };
   });
-  for (const n of names) if (!rows.some((r) => r.name === n)) rows.push({ name: n, count: 0, prevCount: 0, users: 0, keyEvents: 0, prevKeyEvents: 0, key: true, change: null, topPage: null, pages: 0 });
-  return rows.sort((a, b) => Number(b.key) - Number(a.key) || b.count - a.count);
+  for (const n of names) if (!rows.some((r) => r.name === n)) rows.push({ name: n, count: 0, prevCount: 0, users: 0, keyEvents: 0, prevKeyEvents: 0, key: true, state: "unused", change: null, topPage: null, pages: 0 });
+  const rank = (r: EventRow) => ({ live: 0, stopped: 1, unused: 3 } as const)[r.state ?? "live"] + (r.key ? 0 : 2);
+  return rows.sort((a, b) => rank(a) - rank(b) || b.count - a.count || b.prevCount - a.prevCount);
 }
 
-/** Key events that didn't fire in this window: never set up properly, or broken (with the count they had before). */
-export const silentKeyEvents = (d: Ga4Data) => eventRows(d).filter((r) => r.key && r.count === 0);
+const stateOf = (key: boolean, count: number, prev: number): EventRow["state"] => (!key ? null : count > 0 ? "live" : prev > 0 ? "stopped" : "unused");
+
+/** Key events that fired in the window before but not in this one: the tracking most likely broke. */
+export const stoppedKeyEvents = (d: Ga4Data) => eventRows(d).filter((r) => r.state === "stopped");
+/** Key events set up but never fired in either window (Google Analytics adds purchase, qualify_lead and the like by default). */
+export const unusedKeyEvents = (d: Ga4Data) => eventRows(d).filter((r) => r.state === "unused");
+
+/** Events Google Analytics records on its own (automatically or with enhanced measurement): poor key event candidates. */
+const AUTO_EVENTS = new Set(["page_view", "session_start", "first_visit", "user_engagement", "scroll", "click", "file_download", "view_search_results", "video_start", "video_progress", "video_complete", "form_start", "first_open", "app_remove", "screen_view"]);
+
+/** The site's own busiest events that aren't key events yet: what to mark as key events when none are tracked. */
+export const keyEventCandidates = (d: Ga4Data, max = 3) => eventRows(d).filter((r) => !r.key && r.count > 0 && !AUTO_EVENTS.has(r.name)).slice(0, max);
 
 /** Landing pages by comparable path (GA4 keeps query strings and trailing slashes apart). */
 export function ga4LandingIndex(d: Ga4Data): Map<string, Ga4Landing> {
@@ -264,8 +279,12 @@ export function ga4Brief(d: Ga4Data, findings: Finding[], key: (f: Finding) => s
   const keys = evs.filter((e) => e.key && e.count > 0);
   if (keys.length) out.push(`Key events: ${keys.slice(0, 8).map((e) => `${e.name} ${n0(e.keyEvents || e.count)}${ch(e.keyEvents || e.count, e.prevKeyEvents || e.prevCount)}`).join("; ")}.`);
   else if (d.events) out.push("No key events fired in this window: conversions aren't tracked, or the tracking is broken.");
-  const silent = silentKeyEvents(d);
-  if (silent.length) out.push(`Key events set up but not fired in this window: ${silent.map((e) => `${e.name}${e.prevCount ? ` (had ${n0(e.prevCount)} before)` : ""}`).join(", ")}.`);
+  const stopped = stoppedKeyEvents(d);
+  if (stopped.length) out.push(`Key events that stopped firing (likely broken tracking): ${stopped.map((e) => `${e.name} (had ${n0(e.prevCount)} before)`).join(", ")}.`);
+  const unused = unusedKeyEvents(d);
+  if (unused.length) out.push(`Key events set up but never fired (often Google Analytics defaults, not a fault): ${unused.map((e) => e.name).join(", ")}.`);
+  const cand = keys.length ? [] : keyEventCandidates(d);
+  if (cand.length) out.push(`The site's own events that could be marked as key events: ${cand.map((e) => `${e.name} ${n0(e.count)}`).join("; ")}.`);
   const other = evs.filter((e) => !e.key).slice(0, 8);
   if (other.length) out.push(`Top other events: ${other.map((e) => `${e.name} ${n0(e.count)}`).join("; ")}.`);
   const conv = convertingPages(d, 6);

@@ -7,10 +7,12 @@ import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
 import { trafficMap } from "@/lib/google/gsc-insights";
 import { conversionsMap, visitsMap } from "@/lib/google/ga4-insights";
 import { money, spendMap } from "@/lib/google/ads-insights";
+import { felt, METRIC_SHORT, realImpact, type RealImpact } from "@/lib/google/crux-insights";
 import type { GoogleState } from "./use-google";
 import { Skeleton, type GoogleTab } from "./google-data";
 import { DataTable, DeltaBadge, FindingLink, Spark, StatTiles, n0, type Col, type Tile, AiMark } from "./google-kit";
 import { METRIC, allInsights, type AiTab } from "./ai-insights";
+import { FixImpact, fixMarks } from "./fix-impact";
 
 /* The Overview tab of ★ Google data: where each product stands, the combined numbers for the window on screen, one
    daily trend (clicks, visits, ad spend as small multiples on a shared date axis: never two scales on one axis), the
@@ -89,10 +91,15 @@ export function GoogleOverview({ g, scan, findings, onTab, onAi }: { g: GoogleSt
             </footer>
           </section>
         )
+      ) : null}
+      {/* Without numbers, fixes are still listed (and speed fixes measured from real-user data). */}
+      {!gsc && !ga4 && !ads ? (
+        !busy && <FixImpact g={g} />
       ) : (
         <>
           <Kpis g={g} />
           <Trend g={g} scannedAt={scan.scannedAt} />
+          <FixImpact g={g} />
           <FixFirst g={g} scanUrl={scan.url} findings={findings} />
           <AiTeaser g={g} onAi={onAi} />
         </>
@@ -182,6 +189,8 @@ function Trend({ g, scannedAt }: { g: GoogleState; scannedAt?: string }) {
   const x = (i: number) => LEFT + (i / (dates.length - 1)) * (W - LEFT - RIGHT);
   const scanDay = scannedAt?.slice(0, 10);
   const scanI = scanDay ? dates.indexOf(scanDay) : -1;
+  const marks = fixMarks(g.impact);
+  const fixIs = dates.map((d, i) => (marks.has(d) ? i : -1)).filter((i) => i >= 0);
   const fmtDay = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   const toggle = (k: string) => setHidden((h) => {
     const n = new Set(h);
@@ -207,7 +216,7 @@ function Trend({ g, scannedAt }: { g: GoogleState; scannedAt?: string }) {
           ))}
         </div>
       </div>
-      <p className="panel-note">Each line has its own scale, so compare shapes, not heights.{scanI >= 0 ? " The dashed line marks the day of this scan." : ""}</p>
+      <p className="panel-note">Each line has its own scale, so compare shapes, not heights.{scanI >= 0 ? " The dashed line marks the day of this scan." : ""}{fixIs.length ? " Green ticks mark the days you marked issues as fixed." : ""}</p>
       <div className="gd-trend-plot">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Daily ${shown.map((s) => s.label.toLowerCase()).join(", ")} from ${fmtDay(dates[0])} to ${fmtDay(dates[dates.length - 1])}`}>
           {shown.map((s, row) => {
@@ -232,9 +241,15 @@ function Trend({ g, scannedAt }: { g: GoogleState; scannedAt?: string }) {
             );
           })}
           {scanI >= 0 && <line x1={x(scanI)} x2={x(scanI)} y1={8} y2={H - 14} className="gd-scanline" />}
+          {fixIs.map((i) => (
+            <g key={`fx${i}`} className="gd-fixmark">
+              <line x1={x(i)} x2={x(i)} y1={8} y2={H - 14} />
+              <circle cx={x(i)} cy={H - 14} r="3.5" />
+            </g>
+          ))}
           {hover != null && <line x1={x(hover)} x2={x(hover)} y1={8} y2={H - 14} className="gd-cross" />}
           <text x={LEFT} y={H - 2} className="gd-ax">{fmtDay(dates[0])}</text>
-          {hover != null && <text x={Math.min(W - 60, Math.max(60, x(hover)))} y={H - 2} className="gd-ax gd-ax-h" textAnchor="middle">{fmtDay(dates[hover])}{hover === scanI ? " · scan" : ""}</text>}
+          {hover != null && <text x={Math.min(W - 60, Math.max(60, x(hover)))} y={H - 2} className="gd-ax gd-ax-h" textAnchor="middle">{fmtDay(dates[hover])}{hover === scanI ? " · scan" : ""}{marks.has(dates[hover]) ? ` · ${marks.get(dates[hover])!.length} fixed` : ""}</text>}
           <text x={W - RIGHT} y={H - 2} className="gd-ax" textAnchor="end">{fmtDay(dates[dates.length - 1])}</text>
           <rect x="0" y="0" width={W} height={H} fill="transparent" onPointerMove={onMove} onPointerLeave={() => setHover(null)} />
         </svg>
@@ -257,10 +272,10 @@ function Trend({ g, scannedAt }: { g: GoogleState; scannedAt?: string }) {
 
 /* ---------- Fix first: every issue by all the traffic it touches ---------- */
 
-type Row = { f: Finding; clicks: number; visits: number; conv: number; adClicks: number; spend: number; reach: number; cover: string };
+type Row = { f: Finding; clicks: number; visits: number; conv: number; adClicks: number; spend: number; reach: number; cover: string; real: RealImpact | null };
 
 function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; findings: Finding[] }) {
-  const gsc = g.inRange.gsc?.data, ga4 = g.inRange.ga4?.data, ads = g.inRange.ads?.data;
+  const gsc = g.inRange.gsc?.data, ga4 = g.inRange.ga4?.data, ads = g.inRange.ads?.data, crux = g.crux;
   const rows = useMemo(() => {
     const t = gsc ? trafficMap(findings, gsc, scanUrl, findingKey) : null;
     const v = ga4 ? visitsMap(findings, ga4, findingKey) : null;
@@ -273,10 +288,12 @@ function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; f
         const scope = a?.scope ?? b?.scope ?? c?.scope;
         const pages = Math.max(a?.pages ?? 0, b?.pages ?? 0, c?.pages ?? 0);
         const clicks = a?.clicks ?? 0, visits = b?.sessions ?? 0, adClicks = c?.clicks ?? 0;
-        return { f, clicks, visits, conv: cv?.get(k) ?? 0, adClicks, spend: c?.cost ?? 0, reach: clicks + visits + adClicks, cover: scope === "site" ? "whole site" : scope === "homepage" ? "homepage" : `${pages} page${pages === 1 ? "" : "s"}` };
+        const ri = crux ? realImpact(f, crux) : null;
+        return { f, clicks, visits, conv: cv?.get(k) ?? 0, adClicks, spend: c?.cost ?? 0, reach: clicks + visits + adClicks, cover: scope === "site" ? "whole site" : scope === "homepage" ? "homepage" : `${pages} page${pages === 1 ? "" : "s"}`, real: felt(ri) ? ri : null };
       })
-      .filter((r) => r.reach > 0);
-  }, [gsc, ga4, ads, findings, scanUrl]);
+      // Speed issues real visitors feel stay in even when no traffic numbers reach their pages.
+      .filter((r) => r.reach > 0 || r.real);
+  }, [gsc, ga4, ads, crux, findings, scanUrl]);
   const cols: Col<Row>[] = [
     { label: "Issue", get: (r) => r.f.title, cell: (r) => <FindingLink f={r.f} />, wrap: true },
     { label: "Area", get: (r) => MODULE_NAMES[r.f.module] },
@@ -285,12 +302,13 @@ function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; f
     ...(ga4 ? [{ label: "Visits", get: (r: Row) => r.visits, cell: (r: Row) => n0(r.visits) }] : []),
     ...(ga4?.landings ? [{ label: "Key events", get: (r: Row) => r.conv, cell: (r: Row) => n0(r.conv) }] : []),
     ...(ads ? [{ label: "Ad spend", get: (r: Row) => +r.spend.toFixed(2), cell: (r: Row) => money(r.spend, ads.currency) }] : []),
+    ...(crux ? [{ label: "Real-user speed", get: (r: Row) => (r.real ? r.real.failing + 1 : 0), cell: (r: Row) => (r.real ? <span className="gd-pill bad" title="Chrome UX Report: real visitors on phones">{METRIC_SHORT[r.real.metric]} slow{r.real.measured ? ` · ${r.real.failing}/${r.real.measured} pages` : ""}</span> : "–") }] : []),
     { label: "Covers", get: (r) => r.cover },
   ];
   return (
     <section className="panel" aria-label="Fix first">
       <h2>Fix first</h2>
-      <p className="panel-note">Open issues ranked by all the Google traffic on their pages over {g.days} days: search clicks, visits and paid clicks together{ga4?.landings ? ", with the key events from visits that started on those pages" : ""}. Click one to jump straight to it.</p>
+      <p className="panel-note">Open issues ranked by all the Google traffic on their pages over {g.days} days: search clicks, visits and paid clicks together{ga4?.landings ? ", with the key events from visits that started on those pages" : ""}{crux ? ". Speed issues real Chrome visitors feel are flagged too, even on pages without traffic numbers" : ""}. Click one to jump straight to it.</p>
       <DataTable rows={rows} cols={cols} file={`fix-first-${g.days}d`} sort={{ col: 2 }} limit={8} rowKey={(r) => findingKey(r.f)} empty={<p className="panel-note">None of this report&rsquo;s open issues are on pages with Google traffic in this window.</p>} />
     </section>
   );
