@@ -353,6 +353,8 @@ function mockGoogle(req, res, url, body) {
     const h = gaHosts().find((x) => gaId(x) === ds[1]);
     return send(res, 200, { dataStreams: [{ type: "WEB_DATA_STREAM", webStreamData: { defaultUri: `https://${h ?? "another-site.example"}` } }] });
   }
+  // Key events set up in the property: generate_lead fires; sign_up stopped firing this window (silent key event).
+  if (host === "analyticsadmin.googleapis.com" && /^\/v1beta\/properties\/\d+\/keyEvents$/.test(path)) return send(res, 200, { keyEvents: [{ eventName: "generate_lead" }, { eventName: "sign_up" }] });
   const br = path.match(/^\/v1beta\/properties\/(\d+):batchRunReports$/);
   if (host === "analyticsdata.googleapis.com" && br) {
     const h = gaHosts().find((x) => gaId(x) === br[1]) ?? "another-site.example";
@@ -377,6 +379,17 @@ function mockGoogle(req, res, url, body) {
         if (!dims.length) row([], mets.map((m) => val(m, null, null)));
         else if (dims[0] === "date") { const d0 = new Date(q.dateRanges[0].startDate); const nd = Math.round((new Date(q.dateRanges[0].endDate) - d0) / 86400000) + 1; for (let k = 0; k < nd; k++) { const d = new Date(d0.getTime() + k * 86400000).toISOString().slice(0, 10); row([d.replaceAll("-", "")], mets.map((m) => val(m, null, null, (0.8 + hashN(d) * 0.4) / 28))); } }
         else if (dims[0] === "deviceCategory" || dims[0] === "country") { const keys = dims[0] === "deviceCategory" ? ["mobile", "desktop", "tablet"] : ["India", "United States", "United Kingdom", "Canada", "Australia"]; const share = dims[0] === "deviceCategory" ? [0.58, 0.37, 0.05] : [0.44, 0.21, 0.15, 0.1, 0.1]; keys.forEach((k, n) => row([k], mets.map((m) => val(m, null, null, share[n])))); }
+        else if (dims[0] === "eventName" || dims[0] === "landingPage") {
+          // Events: page_view etc. scale with visits; generate_lead is the key event; sign_up fired only before.
+          // Landing pages: about a third of the pages lead to no key events at all.
+          const conv = (pth) => (pth === "/" ? 0.012 : hashN(pth + "c") < 0.33 ? 0 : 0.01 + hashN(pth + "c") * 0.05);
+          const EV = { page_view: 1.9, session_start: 1, user_engagement: 0.7, scroll: 0.45, click: 0.12, form_start: 0.04, generate_lead: null, sign_up: null };
+          const evCount = (name, pth) => { const sess = pth == null ? paths.reduce((a, x) => a + visits(x, prev, null), 0) : visits(pth, prev, null); if (name === "sign_up") return prev ? Math.round(sess * 0.006) : 0; if (name === "generate_lead") return pth == null ? paths.reduce((a, x) => a + Math.round(visits(x, prev, null) * conv(x)), 0) : Math.round(sess * conv(pth)); return Math.round(sess * EV[name]); };
+          const isKey = (name) => name === "generate_lead" || name === "sign_up";
+          if (dims[0] === "landingPage") for (const pth of paths) row([pth], mets.map((m) => (m === "keyEvents" ? String(Math.round(visits(pth, prev, null) * conv(pth))) : val(m, pth, null))));
+          else if (dims.length === 2) { for (const name of Object.keys(EV)) for (const pth of paths) { const c = evCount(name, pth); if (c > 0) row([name, pth], mets.map((m) => String(m === "keyEvents" ? (isKey(name) ? c : 0) : c))); } }
+          else for (const name of Object.keys(EV)) { const c = evCount(name, null); if (c > 0) row([name], mets.map((m) => String(m === "keyEvents" ? (isKey(name) ? c : 0) : m === "activeUsers" ? Math.round(c * 0.6) : c))); }
+        }
         else if (dims[0] === "sessionDefaultChannelGroup") for (const ch of CH) row([ch], mets.map((m) => String(paths.reduce((a, x) => a + Number(val(m, x, ch)), 0))));
         else if (dims.length === 2) for (const pth of paths) for (const ch of CH) row([pth, ch], mets.map((m) => val(m, pth, ch)));
         else for (const pth of paths) row([pth], mets.map((m) => val(m, pth, null)));

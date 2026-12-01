@@ -10,7 +10,7 @@ import type { ScanResult } from "../scan/types";
 import { adsLandingTable } from "./ads-ai";
 import { adsBrief, landingIndex, money, type AdsData } from "./ads-insights";
 import { askJson, cleanList, FORMAT, ga4PagesTable, schemaFor } from "./ga4-ai";
-import { findingsOnPath, ga4Brief, ga4Index, gaPath, rate, type Ga4Ai, type Ga4Data, type Ga4Insight } from "./ga4-insights";
+import { findingsOnPath, ga4Brief, ga4Index, ga4LandingIndex, gaPath, rate, type Ga4Ai, type Ga4Data, type Ga4Insight } from "./ga4-insights";
 import { gscPagesTable, gscSplits } from "./gsc-ai";
 import { gscBrief, type GscData } from "./gsc-insights";
 
@@ -31,7 +31,7 @@ Your edge over a single-product report is joining the products. Look for: pages 
 
 /** One row per page path across the connected products, busiest first. */
 export function journeyTable(i: AllInput, res: ScanResult): string {
-  type Row = { path: string; clicks?: number; prevClicks?: number; pos?: number; visits?: number; prevVisits?: number; engaged?: number; spend?: number; adClicks?: number; conv?: number };
+  type Row = { path: string; clicks?: number; prevClicks?: number; pos?: number; visits?: number; prevVisits?: number; engaged?: number; keyEvents?: number; prevKeyEvents?: number; spend?: number; adClicks?: number; conv?: number };
   const rows = new Map<string, Row>();
   const at = (path: string) => rows.get(path) ?? (rows.set(path, { path }), rows.get(path)!);
   for (const p of i.gsc?.data.pages ?? []) {
@@ -41,6 +41,7 @@ export function journeyTable(i: AllInput, res: ScanResult): string {
     r.pos = p.position;
   }
   if (i.ga4) for (const p of ga4Index(i.ga4.data).values()) Object.assign(at(p.path), { visits: p.sessions, prevVisits: p.prevSessions, engaged: rate(p.engaged, p.sessions) });
+  if (i.ga4?.data.landings) for (const l of ga4LandingIndex(i.ga4.data).values()) if (l.keyEvents || l.prevKeyEvents) Object.assign(at(l.path), { keyEvents: l.keyEvents, prevKeyEvents: l.prevKeyEvents });
   if (i.ads) for (const l of landingIndex(i.ads.data).values()) Object.assign(at(gaPath(l.url)), { spend: l.cost, adClicks: l.clicks, conv: l.conversions });
   const cur = i.ads?.data.currency ?? "USD";
   const weight = (r: Row) => (r.clicks ?? 0) + (r.prevClicks ?? 0) / 2 + (r.visits ?? 0) + (r.adClicks ?? 0);
@@ -51,6 +52,7 @@ export function journeyTable(i: AllInput, res: ScanResult): string {
       const parts = [r.path];
       if (i.gsc) parts.push(r.clicks == null ? "search –" : `search clicks ${r.clicks} (before ${r.prevClicks}), position ${r.pos?.toFixed(1)}`);
       if (i.ga4) parts.push(r.visits == null ? "visits –" : `visits ${r.visits} (before ${r.prevVisits}), engaged ${Math.round((r.engaged ?? 0) * 100)}%`);
+      if (r.keyEvents != null) parts.push(`key events from visits starting here ${r.keyEvents} (before ${r.prevKeyEvents})`);
       if (i.ads) parts.push(r.spend == null ? "ads –" : `ad spend ${money(r.spend, cur)}, ad clicks ${r.adClicks}, ad conversions ${Math.round((r.conv ?? 0) * 10) / 10}`);
       const on = findingsOnPath(r.path, res.findings).slice(0, 5).map((f) => f.id);
       if (on.length) parts.push(`issues ${on.join(", ")}`);
@@ -80,7 +82,7 @@ export function allPrompt(i: AllInput, res: ScanResult): string {
 export function allPaths(i: AllInput): Set<string> {
   const out = new Set<string>();
   for (const p of i.gsc?.data.pages ?? []) out.add(gaPath(p.url));
-  if (i.ga4) for (const k of ga4Index(i.ga4.data).keys()) out.add(k);
+  if (i.ga4) for (const k of [...ga4Index(i.ga4.data).keys(), ...ga4LandingIndex(i.ga4.data).keys()]) out.add(k);
   if (i.ads) for (const l of landingIndex(i.ads.data).values()) out.add(gaPath(l.url));
   return out;
 }

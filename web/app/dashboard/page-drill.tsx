@@ -2,14 +2,14 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { findingsOn, pageKey } from "@/lib/google/gsc-insights";
-import { gaPath, rate } from "@/lib/google/ga4-insights";
+import { ga4LandingIndex, gaPath, keyEventsOn, rate } from "@/lib/google/ga4-insights";
 import { lpKey, money } from "@/lib/google/ads-insights";
 import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
 import type { GoogleState } from "./use-google";
 import { FindingLink, n0, pct } from "./google-kit";
 
-/* The side panel for one page, opened from any page link in ★ Google data: its Google searches, Analytics visits and
-   channels, ad spend, and the issues this scan found on it, all for the date window on screen. */
+/* The side panel for one page, opened from any page link in ★ Google data: its Google searches, Analytics visits,
+   channels and key events (from visits that started here, and those fired on the page), ad spend, and the issues this scan found on it, all for the date window on screen. */
 
 export function PageDrill({ page, g, scan, findings, onClose }: { page: string; g: GoogleState; scan: { url: string }; findings: Finding[]; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
@@ -44,6 +44,8 @@ export function PageDrill({ page, g, scan, findings, onClose }: { page: string; 
   const queries = (gsc?.queries.filter((q) => pageKey(q.page) === k) ?? []).sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions).slice(0, 8);
   const ga = ga4?.pages.filter((p) => gaPath(p.path) === path) ?? [];
   const gaT = ga.reduce((a, p) => ({ sessions: a.sessions + p.sessions, engaged: a.engaged + p.engaged, views: a.views + p.views, prev: a.prev + p.prevSessions }), { sessions: 0, engaged: 0, views: 0, prev: 0 });
+  const landing = ga4?.landings ? ga4LandingIndex(ga4).get(path) ?? null : undefined;
+  const fired = ga4 ? keyEventsOn(path, ga4).slice(0, 5) : [];
   const chans = (ga4?.pageChannels.filter((c) => gaPath(c.path) === path) ?? []).sort((a, b) => b.sessions - a.sessions).slice(0, 5);
   const lk = lpKey(url);
   const land = ads?.landing.filter((l) => lpKey(l.url) === lk) ?? [];
@@ -90,7 +92,14 @@ export function PageDrill({ page, g, scan, findings, onClose }: { page: string; 
                 <li><b>{n0(gaT.sessions)}</b><span>visits{gaT.prev ? ` (was ${n0(gaT.prev)})` : ""}</span></li>
                 <li><b>{Math.round(rate(gaT.engaged, gaT.sessions) * 100)}%</b><span>engaged</span></li>
                 <li><b>{n0(gaT.views)}</b><span>page views</span></li>
+                {landing !== undefined && <li><b>{n0(landing?.keyEvents ?? 0)}</b><span>key events from visits starting here{landing?.prevKeyEvents ? ` (was ${n0(landing.prevKeyEvents)})` : ""}</span></li>}
               </ul>
+              {fired.length > 0 && (
+                <table className="crawl gd-t gd-dt">
+                  <thead><tr><th scope="col">Key events fired on this page</th><th scope="col">Count</th></tr></thead>
+                  <tbody>{fired.map((e) => <tr key={e.name}><td><code>{e.name}</code></td><td>{n0(e.keyEvents)}</td></tr>)}</tbody>
+                </table>
+              )}
               {chans.length > 0 && (
                 <table className="crawl gd-t gd-dt">
                   <thead><tr><th scope="col">Channel</th><th scope="col">Visits</th><th scope="col">Before</th></tr></thead>

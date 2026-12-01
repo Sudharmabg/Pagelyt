@@ -1,20 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Activity, CalendarRange, ChartColumn, FileText, Hourglass, Link2, ListOrdered, MousePointerClick, Sparkles, Target, TrendingDown, Users } from "lucide-react";
+import { Activity, BellRing, CalendarRange, ChartColumn, FileText, Hourglass, Link2, ListOrdered, MousePointerClick, Sparkles, Target, TrendingDown, Users } from "lucide-react";
 import { findingKey } from "@/lib/scan/score";
 import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
-import { byVisits, channelRows, findingsOnPath, ga4Drops, lowEngagement, rate, visitsMap, type Ga4Data, type Visits } from "@/lib/google/ga4-insights";
+import { byVisits, channelRows, conversionsMap, convertingPages, eventRows, findingsOnPath, ga4Drops, lowEngagement, noConversions, rate, silentKeyEvents, visitsMap, type ConvRow, type EventRow, type Ga4Data, type Visits } from "@/lib/google/ga4-insights";
 import { change } from "@/lib/google/gsc-insights";
 import { Busy, GoogleMark, Skeleton, Steps } from "./google-data";
 import { DataTable, FindingLink, FindingList, PageLink, SplitBars, StatTiles, deviceName, n0, type Col, GuideLink, PanelHead, AiMark } from "./google-kit";
 import type { AiInsights, GoogleState } from "./use-google";
 
-/* The Analytics tab of ★ Google data: Connect Google Analytics, pick the GA4 property, then the AI's insights (on a
-   button), the 28-day report, visitors and engagement per issue, and the drop detective (pages that lost visits,
-   through which channel, with the issues found on them). */
+/* The Analytics tab of ★ Google data: Connect Google Analytics, pick the GA4 property, then the 28-day report,
+   visitors, engagement and key events per issue, landing pages that convert (and busy ones that don't), every event
+   with key events first, the drop detective (pages that lost visits, through which channel, with the issues found on
+   them) and busy pages that don't hold visitors. */
 
 const p0 = (n: number) => `${Math.round(n * 100)}%`;
+/** Conversion rates are small: one decimal under 10%. */
+const p1 = (n: number) => (n < 0.1 ? `${(n * 100).toFixed(1)}%` : p0(n));
 const dur = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${Math.round(s)}s`);
 
 const NOTICE: Record<string, { text: string; bad?: boolean }> = {
@@ -166,14 +169,17 @@ function Ga4View({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
   const chans = useMemo(() => channelRows(d), [d]);
   const dr = useMemo(() => ga4Drops(d, 30), [d]);
   const low = useMemo(() => lowEngagement(d, 20), [d]);
+  const conv = useMemo(() => conversionsMap(findings, d, findingKey), [findings, d]);
   const T = d.totals, P = d.prev;
   const visits = (f: Finding) => v.get(findingKey(f))!;
+  const convOf = (f: Finding) => conv?.get(findingKey(f)) ?? 0;
 
   const issueCols: Col<Finding>[] = [
     { label: "Issue", get: (f) => f.title, cell: (f) => <FindingLink f={f} />, wrap: true },
     { label: "Area", get: (f) => MODULE_NAMES[f.module] },
     { label: "Visits", get: (f) => visits(f).sessions, cell: (f) => <b>{n0(visits(f).sessions)}</b> },
     { label: "Engaged", get: (f) => rate(visits(f).engaged, visits(f).sessions), cell: (f) => p0(rate(visits(f).engaged, visits(f).sessions)), cls: (f) => (rate(visits(f).engaged, visits(f).sessions) < 0.4 ? "bad" : undefined) },
+    ...(conv ? [{ label: "Key events", get: (f: Finding) => convOf(f), cell: (f: Finding) => n0(convOf(f)) }] : []),
     { label: "Covers", get: (f) => coverOf(visits(f)) },
   ];
   const pageCols: Col<Ga4Data["pages"][number]>[] = [
@@ -225,9 +231,12 @@ function Ga4View({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
       </section>
 
       <section className="panel" aria-label="Issues by visitors">
-        <PanelHead icon={ListOrdered} title={<>Issues ranked by the visitors they reach</>} note={<>Visits over {days} days on the pages each issue affects, and how many were engaged (10+ seconds, 2+ pages or a key event). Site-wide issues count the whole site. Click an issue to open it.</>} />
+        <PanelHead icon={ListOrdered} title={<>Issues ranked by the visitors they reach</>} note={<>Visits over {days} days on the pages each issue affects, and how many were engaged (10+ seconds, 2+ pages or a key event).{conv ? " Key events count the conversions from visits that started on those pages." : ""} Site-wide issues count the whole site. Click an issue to open it.</>} />
         <DataTable rows={ranked} cols={issueCols} file={`issues-by-visitors-${days}d`} sort={{ col: 2 }} limit={10} rowKey={findingKey} empty={<p className="panel-note">None of this report&rsquo;s open issues are on pages with Analytics visits.</p>} />
       </section>
+
+      {d.landings && <Conversions d={d} findings={findings} />}
+      {d.events && <Events d={d} />}
 
       <section className="panel" aria-label="Top pages">
         <PanelHead icon={FileText} title={<>Top pages</>} note={<>Your busiest pages. Click a page for its searches, visits, ad spend and issues.</>} />
@@ -270,5 +279,79 @@ function Ga4View({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
         </section>
       )}
     </>
+  );
+}
+
+/* ---------- Conversions: landing pages whose visits make key events, and busy ones that make none ---------- */
+
+function Conversions({ d, findings }: { d: Ga4Data; findings: Finding[] }) {
+  const days = d.days ?? 28;
+  const rows = useMemo(() => convertingPages(d, 100), [d]);
+  const none = useMemo(() => noConversions(d, 20), [d]);
+  const issues = (p: ConvRow) => findingsOnPath(p.path, findings);
+  const siteRate = rate(d.totals.keyEvents, d.totals.sessions);
+  const cols: Col<ConvRow>[] = [
+    { label: "Landing page", get: (p) => p.path, cell: (p) => <PageLink url={p.path} /> },
+    { label: "Visits", get: (p) => p.sessions, cell: (p) => n0(p.sessions) },
+    { label: "Key events", get: (p) => p.keyEvents, cell: (p) => <b>{n0(p.keyEvents)}</b> },
+    { label: "Rate", get: (p) => p.rate, cell: (p) => p1(p.rate), cls: (p) => (p.sessions >= 50 && p.rate < siteRate / 2 ? "bad" : p.rate > siteRate * 1.5 ? "good" : undefined) },
+    { label: "Change", get: (p) => p.change, cell: (p) => chg(p.change), cls: (p) => chgCls(p.change) },
+    { label: "Issues", get: (p) => issues(p).length, cell: (p) => <FindingList list={issues(p)} />, cls: (p) => (issues(p).length ? "bad" : undefined), wrap: true },
+  ];
+  return (
+    <section className="panel" aria-label="Pages that convert">
+      <PanelHead icon={Target} title={<>Pages that convert</>} note={<>Landing pages ranked by the key events their visits went on to make over {days} days (the conversion can happen on any page later in the visit). Site average: {p1(siteRate)} key events per visit.</>} />
+      {d.totals.keyEvents === 0 && d.prev.keyEvents === 0 ? (
+        <p className="panel gd-note bad" role="status">No key events in either window. Mark the actions that matter (a form sent, a sign-up, a purchase) as key events in Google Analytics: Admin, Events, then the star next to the event. <GuideLink product="ga4">How to set them up</GuideLink></p>
+      ) : (
+        <DataTable rows={rows} cols={cols} file={`pages-that-convert-${days}d`} sort={{ col: 2 }} limit={10} rowKey={(p) => p.path} empty={<p className="panel-note">No landing page led to a key event in this window.</p>} />
+      )}
+      {none.length > 0 && (
+        <>
+          <h3 className="gd-sub">Busy landing pages with no key events</h3>
+          <p className="panel-note">100+ visits started here and none went on to convert. A clearer next step, or fixing the issues on the page, is usually the quickest win.</p>
+          <DataTable
+            rows={none}
+            rowKey={(p) => p.path}
+            file={`no-conversions-${days}d`}
+            sort={{ col: 1 }}
+            limit={5}
+            cols={[
+              { label: "Landing page", get: (p) => p.path, cell: (p) => <PageLink url={p.path} /> },
+              { label: "Visits", get: (p) => p.sessions, cell: (p) => <b>{n0(p.sessions)}</b> },
+              { label: "Engaged", get: (p) => rate(p.engaged, p.sessions), cell: (p) => p0(rate(p.engaged, p.sessions)) },
+              { label: "Issues on this page", get: (p) => issues(p).map((f) => f.title).join("; "), cell: (p) => <FindingList list={issues(p)} />, wrap: true, noSort: true },
+            ]}
+          />
+        </>
+      )}
+    </section>
+  );
+}
+
+/* ---------- Events: every GA4 event, key events first, and key events that stopped firing ---------- */
+
+function Events({ d }: { d: Ga4Data }) {
+  const days = d.days ?? 28;
+  const rows = useMemo(() => eventRows(d), [d]);
+  const silent = useMemo(() => silentKeyEvents(d), [d]);
+  const cols: Col<EventRow>[] = [
+    { label: "Event", get: (e) => e.name, cell: (e) => <code>{e.name}</code>, wrap: true },
+    { label: "Key event", get: (e) => (e.key ? "yes" : "no"), cell: (e) => (e.key ? <span className="gd-pill ok">Key event</span> : "–") },
+    { label: "Count", get: (e) => e.count, cell: (e) => <b>{n0(e.count)}</b>, cls: (e) => (e.key && e.count === 0 ? "bad" : undefined) },
+    { label: "Change", get: (e) => change(e.count, e.prevCount), cell: (e) => (e.count === 0 && e.prevCount === 0 ? "–" : chg(change(e.count, e.prevCount))), cls: (e) => chgCls(change(e.count, e.prevCount)) },
+    { label: "Users", get: (e) => e.users, cell: (e) => n0(e.users) },
+    { label: "Top page", get: (e) => e.topPage, cell: (e) => (e.topPage ? <PageLink url={e.topPage} /> : "–") },
+  ];
+  return (
+    <section className="panel" aria-label="Events">
+      <PanelHead icon={BellRing} title={<>Events</>} note={<>Everything Google Analytics recorded on the site over {days} days, against the {days} days before. Key events are the ones marked as conversions in your property.</>} />
+      {silent.length > 0 && (
+        <p className="panel gd-note bad" role="status">
+          {silent.length === 1 ? "One key event" : `${silent.length} key events`} didn&rsquo;t fire in this window: {silent.map((e, i) => <span key={e.name}>{i ? ", " : ""}<code>{e.name}</code>{e.prevCount ? ` (${n0(e.prevCount)} the ${days} days before)` : ""}</span>)}. {silent.some((e) => e.prevCount) ? "Tracking that stops suddenly usually means a changed form, button or tag." : "Check the tag that should send it, or unmark it if it's no longer used."}
+        </p>
+      )}
+      <DataTable rows={rows} cols={cols} file={`events-${days}d`} limit={12} rowKey={(e) => e.name} empty={<p className="panel-note">No events recorded in this window.</p>} />
+    </section>
   );
 }

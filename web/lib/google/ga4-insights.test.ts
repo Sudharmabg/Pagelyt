@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { byVisits, channelRows, ga4Brief, ga4Drops, gaPath, lowEngagement, visitsFor, visitsMap, type Ga4Data, type Ga4Page } from "./ga4-insights.ts";
+import { byVisits, channelRows, conversionsFor, conversionsMap, convertingPages, eventRows, ga4Brief, ga4Drops, gaPath, keyEventsOn, lowEngagement, noConversions, silentKeyEvents, visitsFor, visitsMap, type Ga4Data, type Ga4Landing, type Ga4Page } from "./ga4-insights.ts";
 import type { Finding } from "../scan/types.ts";
 
 const T = { sessions: 1000, engaged: 600, users: 800, newUsers: 400, views: 2000, avgDuration: 90, keyEvents: 20 };
@@ -61,4 +61,62 @@ test("channelRows and ga4Brief", () => {
   assert.match(brief, /\[slow\] 100 visits, 20% engaged/);
   assert.match(brief, /\/a 200→100, issues: slow/);
   assert.match(brief, /AI insights already shown to the owner: Hello/);
+});
+
+const ld = (path: string, sessions: number, keyEvents: number, prevSessions = sessions, prevKeyEvents = keyEvents): Ga4Landing => ({ path, sessions, engaged: sessions / 2, keyEvents, prevSessions, prevKeyEvents });
+const evData = () =>
+  data([pg("/", 500, 300), pg("/pricing", 160, 80)], {
+    events: [
+      { name: "page_view", count: 2000, prevCount: 1800, users: 800, keyEvents: 0, prevKeyEvents: 0 },
+      { name: "generate_lead", count: 15, prevCount: 10, users: 14, keyEvents: 15, prevKeyEvents: 10 },
+      { name: "purchase", count: 0, prevCount: 6, users: 0, keyEvents: 0, prevKeyEvents: 6 },
+    ],
+    keyEventNames: ["generate_lead", "purchase", "sign_up"],
+    landings: [ld("/", 600, 5, 500, 6), ld("/pricing/", 150, 9, 120, 3), ld("/pricing?utm=x", 10, 1, 0, 0), ld("/blog/a", 300, 0)],
+    eventPages: [
+      { name: "generate_lead", path: "/thanks", count: 12, keyEvents: 12 },
+      { name: "generate_lead", path: "/contact", count: 3, keyEvents: 3 },
+      { name: "page_view", path: "/", count: 900, keyEvents: 0 },
+    ],
+  });
+
+test("eventRows puts key events first, adds set-up key events that never fired, and finds each top page", () => {
+  const rows = eventRows(evData());
+  assert.deepEqual(rows.map((r) => [r.name, r.key, r.count, r.topPage]), [
+    ["generate_lead", true, 15, "/thanks"],
+    ["purchase", true, 0, null],
+    ["sign_up", true, 0, null],
+    ["page_view", false, 2000, "/"],
+  ]);
+  assert.equal(rows[0].change, 50);
+  assert.deepEqual(silentKeyEvents(evData()).map((r) => r.name), ["purchase", "sign_up"]);
+  assert.deepEqual(eventRows(data([])), []);
+});
+
+test("convertingPages merges landing paths and noConversions finds busy pages without key events", () => {
+  const conv = convertingPages(evData());
+  assert.deepEqual(conv.map((r) => [r.path, r.sessions, r.keyEvents]), [["/pricing", 160, 10], ["/", 600, 5]]);
+  assert.equal(conv[0].change, 233);
+  assert.deepEqual(noConversions(evData()).map((r) => r.path), ["/blog/a"]);
+  assert.deepEqual(noConversions(data([])), []);
+});
+
+test("conversionsFor uses the finding's pages, the whole site or the homepage; null without landing data", () => {
+  const d = evData();
+  assert.equal(conversionsFor(f("t", "seo", "high", ["https://example.com/pricing", "https://example.com/blog/a"]), d), 10);
+  assert.equal(conversionsFor(f("hsts", "security", "medium"), d), 20);
+  assert.equal(conversionsFor(f("meta", "seo", "low"), d), 5);
+  assert.equal(conversionsFor(f("meta", "seo", "low"), data([])), null);
+  assert.equal(conversionsMap([f("a", "seo", "low")], data([]), key), null);
+  assert.deepEqual(keyEventsOn("https://example.com/thanks/", d).map((e) => e.name), ["generate_lead"]);
+});
+
+test("ga4Brief mentions key events, silent ones and converting pages", () => {
+  const brief = ga4Brief(evData(), [f("slow", "performance", "high", ["https://example.com/pricing"])], key);
+  assert.match(brief, /Key events: generate_lead 15 \(\+50% vs the 28 days before\)/);
+  assert.match(brief, /set up but not fired in this window: purchase \(had 6 before\), sign_up/);
+  assert.match(brief, /\[slow\] .* 10 key events from visits starting there/);
+  assert.match(brief, /\/pricing 10 from 160 visits \(6\.3%\)/);
+  assert.match(brief, /Busy landing pages with no key events: \/blog\/a 300 visits/);
+  assert.match(brief, /Top other events: page_view 2,000/);
 });

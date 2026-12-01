@@ -6,7 +6,7 @@
 import { chatModel } from "../ai/chat";
 import { reportBrief } from "../ai/chat-knowledge";
 import type { ScanResult } from "../scan/types";
-import { findingsOnPath, ga4Brief, ga4Index, METRICS, rate, type Ga4Ai, type Ga4Data, type Ga4Insight, type Metric, type PlanStep, type Source } from "./ga4-insights";
+import { findingsOnPath, ga4Brief, ga4Index, ga4LandingIndex, METRICS, rate, type Ga4Ai, type Ga4Data, type Ga4Insight, type Metric, type PlanStep, type Source } from "./ga4-insights";
 
 /** On when OpenAI is set up (or, in `npm run dev:mock` without a key, the mock's fake OpenAI). */
 export const analyseOn = () => !!(process.env.OPENAI_API_KEY || process.env.OPENAI_MOCK_URL);
@@ -76,10 +76,12 @@ export const SCHEMA = schemaFor();
 
 export function ga4PagesTable(d: Ga4Data, res: ScanResult): string {
   const rows = [...ga4Index(d).values()].sort((a, b) => b.sessions + b.prevSessions - (a.sessions + a.prevSessions)).slice(0, 30);
+  const land = d.landings ? ga4LandingIndex(d) : null;
   return rows
     .map((p) => {
       const on = findingsOnPath(p.path, res.findings).slice(0, 5).map((f) => f.id);
-      return `${p.path} | visits ${p.sessions} (before ${p.prevSessions}) | engaged ${Math.round(rate(p.engaged, p.sessions) * 100)}% | views ${p.views}${on.length ? ` | issues ${on.join(", ")}` : ""}`;
+      const l = land?.get(p.path);
+      return `${p.path} | visits ${p.sessions} (before ${p.prevSessions}) | engaged ${Math.round(rate(p.engaged, p.sessions) * 100)}% | views ${p.views}${land ? ` | key events from visits starting here ${l?.keyEvents ?? 0} (before ${l?.prevKeyEvents ?? 0})` : ""}${on.length ? ` | issues ${on.join(", ")}` : ""}`;
     })
     .join("\n");
 }
@@ -89,7 +91,7 @@ export function analysePrompt(d: Ga4Data, res: ScanResult, gsc?: string): string
   return [
     `REPORT\n${reportBrief(res)}`,
     `ANALYTICS SUMMARY\n${ga4Brief(d, res.findings, (f) => f.id)}`,
-    `ANALYTICS PAGES (path | visits last 28 days (28 days before) | engaged share | page views | report issues on the page)\n${ga4PagesTable(d, res)}`,
+    `ANALYTICS PAGES (path | visits last 28 days (28 days before) | engaged share | page views | key events from visits that started on the page, when tracked | report issues on the page)\n${ga4PagesTable(d, res)}`,
     gsc && `GOOGLE SEARCH CONSOLE\n${gsc}`,
   ]
     .filter(Boolean)
@@ -145,7 +147,7 @@ export function cleanList(raw: unknown, paths: Set<string>, ids: Set<string>): G
 
 /** Keeps only well-formed insights that point at real pages and real issue ids. */
 export function cleanInsights(raw: unknown, d: Ga4Data, res: ScanResult): Ga4Insight[] {
-  return cleanList(raw, new Set(ga4Index(d).keys()), new Set(res.findings.map((f) => f.id)));
+  return cleanList(raw, new Set([...ga4Index(d).keys(), ...ga4LandingIndex(d).keys()]), new Set(res.findings.map((f) => f.id)));
 }
 
 /** One structured-JSON call to the OpenAI Responses API (strict schema), shared by the Analytics and Ads analyses.

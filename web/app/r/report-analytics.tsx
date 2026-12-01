@@ -1,9 +1,10 @@
 import { change } from "@/lib/google/gsc-insights";
-import { channelRows, findingsOnPath, ga4Drops, rate, type Ga4Ai, type Ga4Data } from "@/lib/google/ga4-insights";
+import { channelRows, convertingPages, eventRows, findingsOnPath, ga4Drops, rate, silentKeyEvents, type Ga4Ai, type Ga4Data } from "@/lib/google/ga4-insights";
 import type { Finding } from "@/lib/scan/types";
 
 /* The Google Analytics section of the printed report (the owner's PDF only, never shared links): the last 28 days
-   against the 28 before, channels, pages that lost visits and the AI's insights when they were made. */
+   against the 28 before, channels, key events, pages that convert, pages that lost visits and the AI's insights when
+   they were made. */
 
 const n0 = (n: number) => Math.round(n).toLocaleString("en-GB");
 const p0 = (n: number) => `${Math.round(n * 100)}%`;
@@ -18,6 +19,9 @@ export function ReportAnalytics({ d, ai, findings }: { d: Ga4Data; ai: Ga4Ai | n
   const T = d.totals, P = d.prev;
   const chans = channelRows(d).slice(0, 6);
   const drops = ga4Drops(d, 6);
+  const keys = eventRows(d).filter((e) => e.key).slice(0, 6);
+  const silent = silentKeyEvents(d);
+  const conv = convertingPages(d, 6);
   return (
     <section className="br-ai br-ga" aria-labelledby="br-ga-h">
       <h2 id="br-ga-h">Visitors, last 28 days</h2>
@@ -34,6 +38,32 @@ export function ReportAnalytics({ d, ai, findings }: { d: Ga4Data; ai: Ga4Ai | n
           <thead><tr><th>Channel</th><th>Visits</th><th>Share</th><th>Change</th><th>Engaged</th></tr></thead>
           <tbody>{chans.map((c) => <tr key={c.channel}><td>{c.channel}</td><td>{n0(c.sessions)}</td><td>{p0(c.share)}</td><td>{c.change == null ? "new" : `${c.change > 0 ? "+" : ""}${c.change}%`}</td><td>{p0(c.rate)}</td></tr>)}</tbody>
         </table>
+      )}
+
+      {keys.length > 0 && (
+        <>
+          <h3>Key events</h3>
+          <table className="br-ga-t">
+            <thead><tr><th>Event</th><th>Count</th><th>Before</th><th>Change</th></tr></thead>
+            <tbody>{keys.map((e) => <tr key={e.name}><td>{e.name}</td><td>{n0(e.count)}</td><td>{n0(e.prevCount)}</td><td>{e.change == null ? (e.count ? "new" : "–") : `${e.change > 0 ? "+" : ""}${e.change}%`}</td></tr>)}</tbody>
+          </table>
+          {silent.length > 0 && <p className="br-note">Not fired in these 28 days: {silent.map((e) => e.name).join(", ")}. Check the tracking for {silent.length === 1 ? "it" : "them"}.</p>}
+        </>
+      )}
+
+      {conv.length > 0 && (
+        <>
+          <h3>Pages that convert</h3>
+          <table className="br-ga-t">
+            <thead><tr><th>Landing page</th><th>Visits</th><th>Key events</th><th>Rate</th><th>Issues on the page</th></tr></thead>
+            <tbody>
+              {conv.map((p) => {
+                const on = findingsOnPath(p.path, findings);
+                return <tr key={p.path}><td>{p.path}</td><td>{n0(p.sessions)}</td><td>{n0(p.keyEvents)}</td><td>{(p.rate * 100).toFixed(1)}%</td><td>{on.length ? on.slice(0, 2).map((f) => f.title).join("; ") + (on.length > 2 ? ` +${on.length - 2}` : "") : "None found"}</td></tr>;
+              })}
+            </tbody>
+          </table>
+        </>
       )}
 
       {drops.length > 0 && (

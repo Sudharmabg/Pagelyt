@@ -1,5 +1,6 @@
-/* Google Analytics (GA4) data as Pagelyt caches it, and the pure calculations on top of it: visitors and engagement
-   per finding, pages that lost visitors (and through which channel), the 28-day report and the AI's insights.
+/* Google Analytics (GA4) data as Pagelyt caches it, and the pure calculations on top of it: visitors, engagement and
+   conversions (key events) per finding, pages that lost visitors (and through which channel), events and key events,
+   landing pages that convert, the 28-day report and the AI's insights.
    Client-safe (no secrets, no fetch), so the dashboard, the print page and the assistant use the same numbers. */
 
 import type { Finding } from "../scan/types";
@@ -11,8 +12,20 @@ export type Ga4Channel = { channel: string; sessions: number; engaged: number; p
 export type Ga4PageChannel = { path: string; channel: string; sessions: number; prevSessions: number };
 /** Sessions for one device category or country (GA4's own names, e.g. "mobile", "India"). */
 export type Ga4Split = { key: string; sessions: number; engaged: number };
+/** One event over the window and the one before. `keyEvents` counts it as a key event (0 for ordinary events). */
+export type Ga4Event = { name: string; count: number; prevCount: number; users: number; keyEvents: number; prevKeyEvents: number };
+/** A landing page: visits that started on it, and the key events those visits went on to make (anywhere on the site). */
+export type Ga4Landing = { path: string; sessions: number; engaged: number; keyEvents: number; prevSessions: number; prevKeyEvents: number };
+/** Where an event fired (this window only). */
+export type Ga4EventPage = { name: string; path: string; count: number; keyEvents: number };
 export type Ga4Data = {
   property: string;
+  /** Events, landing pages and event pages: undefined in caches made before they were fetched, or when that report failed. */
+  events?: Ga4Event[];
+  /** The events marked as key events in the property (Admin API), so one that never fires still shows. Undefined when unreadable. */
+  keyEventNames?: string[];
+  landings?: Ga4Landing[];
+  eventPages?: Ga4EventPage[];
   /** Length of the window in days (7, 28 or 90). Older caches have none: 28. */
   days?: number;
   devices?: Ga4Split[];
@@ -118,6 +131,72 @@ export function byVisits(findings: Finding[], v: Map<string, Visits>, key: (f: F
   return [...findings].sort((a, b) => (v.get(key(b))?.sessions ?? 0) - (v.get(key(a))?.sessions ?? 0) || SEV[b.severity] - SEV[a.severity]);
 }
 
+/* ---------- Events and conversions ---------- */
+
+export type EventRow = Ga4Event & { key: boolean; change: number | null; topPage: string | null; pages: number };
+
+/** Every event with its change and top page; key events first. Key events set up in the property that never fired in
+    either window are added with zero counts. */
+export function eventRows(d: Ga4Data): EventRow[] {
+  if (!d.events) return [];
+  const names = new Set(d.keyEventNames ?? []);
+  const byName = new Map<string, Ga4EventPage[]>();
+  for (const p of d.eventPages ?? []) byName.set(p.name, [...(byName.get(p.name) ?? []), p]);
+  const rows: EventRow[] = d.events.map((e) => {
+    const pages = (byName.get(e.name) ?? []).sort((a, b) => b.count - a.count);
+    return { ...e, key: names.has(e.name) || e.keyEvents > 0 || e.prevKeyEvents > 0, change: change(e.count, e.prevCount), topPage: pages[0]?.path ?? null, pages: pages.length };
+  });
+  for (const n of names) if (!rows.some((r) => r.name === n)) rows.push({ name: n, count: 0, prevCount: 0, users: 0, keyEvents: 0, prevKeyEvents: 0, key: true, change: null, topPage: null, pages: 0 });
+  return rows.sort((a, b) => Number(b.key) - Number(a.key) || b.count - a.count);
+}
+
+/** Key events that didn't fire in this window: never set up properly, or broken (with the count they had before). */
+export const silentKeyEvents = (d: Ga4Data) => eventRows(d).filter((r) => r.key && r.count === 0);
+
+/** Landing pages by comparable path (GA4 keeps query strings and trailing slashes apart). */
+export function ga4LandingIndex(d: Ga4Data): Map<string, Ga4Landing> {
+  const m = new Map<string, Ga4Landing>();
+  for (const l of d.landings ?? []) {
+    const k = gaPath(l.path);
+    const had = m.get(k);
+    if (had) m.set(k, { path: k, sessions: had.sessions + l.sessions, engaged: had.engaged + l.engaged, keyEvents: had.keyEvents + l.keyEvents, prevSessions: had.prevSessions + l.prevSessions, prevKeyEvents: had.prevKeyEvents + l.prevKeyEvents });
+    else m.set(k, { ...l, path: k });
+  }
+  return m;
+}
+
+export type ConvRow = Ga4Landing & { rate: number; prevRate: number; change: number | null };
+const convRow = (l: Ga4Landing): ConvRow => ({ ...l, rate: rate(l.keyEvents, l.sessions), prevRate: rate(l.prevKeyEvents, l.prevSessions), change: change(l.keyEvents, l.prevKeyEvents) });
+
+/** Landing pages whose visits made key events (now or before), most key events first. */
+export function convertingPages(d: Ga4Data, max = 20): ConvRow[] {
+  return [...ga4LandingIndex(d).values()].filter((l) => l.keyEvents > 0 || l.prevKeyEvents > 0).map(convRow).sort((a, b) => b.keyEvents - a.keyEvents || b.sessions - a.sessions).slice(0, max);
+}
+
+/** Busy landing pages (100+ visits) whose visits made no key events at all, when the rest of the site does make them. */
+export function noConversions(d: Ga4Data, max = 8): ConvRow[] {
+  if (!d.landings || !d.totals.keyEvents) return [];
+  return [...ga4LandingIndex(d).values()].filter((l) => l.sessions >= 100 && l.keyEvents === 0).map(convRow).sort((a, b) => b.sessions - a.sessions).slice(0, max);
+}
+
+/** Key events from visits that started on the pages a finding affects (same page rule as visitsFor), or null when
+    the cache has no landing pages. */
+export function conversionsFor(f: Finding, d: Ga4Data, idx = ga4LandingIndex(d)): number | null {
+  if (!d.landings) return null;
+  if (f.pages?.rows.length) return [...new Set(f.pages.rows.map((r) => gaPath(r.url)))].reduce((a, k) => a + (idx.get(k)?.keyEvents ?? 0), 0);
+  if (SITEWIDE.has(f.module)) return d.totals.keyEvents;
+  return idx.get("/")?.keyEvents ?? 0;
+}
+
+export function conversionsMap(findings: Finding[], d: Ga4Data, key: (f: Finding) => string): Map<string, number> | null {
+  if (!d.landings) return null;
+  const idx = ga4LandingIndex(d);
+  return new Map(findings.map((f) => [key(f), conversionsFor(f, d, idx) ?? 0]));
+}
+
+/** Key events fired on one page (not landing): which and how many. */
+export const keyEventsOn = (path: string, d: Ga4Data) => (d.eventPages ?? []).filter((p) => p.keyEvents > 0 && gaPath(p.path) === gaPath(path)).sort((a, b) => b.keyEvents - a.keyEvents);
+
 export type Ga4Drop = Ga4Page & { lost: number; channel: string | null; channelLost: number };
 
 /** Pages that lost at least 30% of their visits on the 28 days before (and had at least 20), with the channel that
@@ -179,7 +258,20 @@ export function ga4Brief(d: Ga4Data, findings: Finding[], key: (f: Finding) => s
   if (chs.length) out.push(`Channels: ${chs.map((c) => `${c.channel} ${n0(c.sessions)} visits${c.change == null ? "" : ` (${c.change > 0 ? "+" : ""}${c.change}%)`}, ${p0(c.rate)} engaged`).join("; ")}.`);
   const v = visitsMap(findings, d, key);
   const top = byVisits(findings, v, key).filter((f) => (v.get(key(f))?.sessions ?? 0) > 0 && v.get(key(f))!.scope !== "site").slice(0, 8);
-  if (top.length) out.push(`Visits on the pages each open issue affects (28 days): ${top.map((f) => { const x = v.get(key(f))!; return `[${f.id}] ${n0(x.sessions)} visits, ${p0(rate(x.engaged, x.sessions))} engaged`; }).join("; ")}.`);
+  const cv = conversionsMap(findings, d, key);
+  if (top.length) out.push(`Visits on the pages each open issue affects (28 days): ${top.map((f) => { const x = v.get(key(f))!; return `[${f.id}] ${n0(x.sessions)} visits, ${p0(rate(x.engaged, x.sessions))} engaged${cv ? `, ${n0(cv.get(key(f)) ?? 0)} key events from visits starting there` : ""}`; }).join("; ")}.`);
+  const evs = eventRows(d);
+  const keys = evs.filter((e) => e.key && e.count > 0);
+  if (keys.length) out.push(`Key events: ${keys.slice(0, 8).map((e) => `${e.name} ${n0(e.keyEvents || e.count)}${ch(e.keyEvents || e.count, e.prevKeyEvents || e.prevCount)}`).join("; ")}.`);
+  else if (d.events) out.push("No key events fired in this window: conversions aren't tracked, or the tracking is broken.");
+  const silent = silentKeyEvents(d);
+  if (silent.length) out.push(`Key events set up but not fired in this window: ${silent.map((e) => `${e.name}${e.prevCount ? ` (had ${n0(e.prevCount)} before)` : ""}`).join(", ")}.`);
+  const other = evs.filter((e) => !e.key).slice(0, 8);
+  if (other.length) out.push(`Top other events: ${other.map((e) => `${e.name} ${n0(e.count)}`).join("; ")}.`);
+  const conv = convertingPages(d, 6);
+  if (conv.length) out.push(`Landing pages whose visits make key events: ${conv.map((l) => `${l.path} ${n0(l.keyEvents)} from ${n0(l.sessions)} visits (${(l.rate * 100).toFixed(1)}%)${l.change == null ? "" : `, ${l.change > 0 ? "+" : ""}${l.change}%`}`).join("; ")}.`);
+  const none = noConversions(d, 5);
+  if (none.length) out.push(`Busy landing pages with no key events: ${none.map((l) => `${l.path} ${n0(l.sessions)} visits`).join("; ")}.`);
   const dr = ga4Drops(d, 5);
   if (dr.length) out.push(`Pages that lost visits: ${dr.map((p) => `${p.path} ${n0(p.prevSessions)}→${n0(p.sessions)}${p.channel ? ` (mostly ${p.channel})` : ""}${findingsOnPath(p.path, findings).length ? `, issues: ${findingsOnPath(p.path, findings).slice(0, 3).map((f) => f.id).join(", ")}` : ""}`).join("; ")}.`);
   const low = lowEngagement(d, 5);

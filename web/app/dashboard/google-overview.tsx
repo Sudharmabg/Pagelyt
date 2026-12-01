@@ -5,7 +5,7 @@ import { ArrowRight, ChartColumn, Eye, Megaphone, MousePointerClick, Plug, Searc
 import { findingKey } from "@/lib/scan/score";
 import { MODULE_NAMES, type Finding } from "@/lib/scan/types";
 import { trafficMap } from "@/lib/google/gsc-insights";
-import { visitsMap } from "@/lib/google/ga4-insights";
+import { conversionsMap, visitsMap } from "@/lib/google/ga4-insights";
 import { money, spendMap } from "@/lib/google/ads-insights";
 import type { GoogleState } from "./use-google";
 import { Skeleton, type GoogleTab } from "./google-data";
@@ -257,13 +257,14 @@ function Trend({ g, scannedAt }: { g: GoogleState; scannedAt?: string }) {
 
 /* ---------- Fix first: every issue by all the traffic it touches ---------- */
 
-type Row = { f: Finding; clicks: number; visits: number; adClicks: number; spend: number; reach: number; cover: string };
+type Row = { f: Finding; clicks: number; visits: number; conv: number; adClicks: number; spend: number; reach: number; cover: string };
 
 function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; findings: Finding[] }) {
   const gsc = g.inRange.gsc?.data, ga4 = g.inRange.ga4?.data, ads = g.inRange.ads?.data;
   const rows = useMemo(() => {
     const t = gsc ? trafficMap(findings, gsc, scanUrl, findingKey) : null;
     const v = ga4 ? visitsMap(findings, ga4, findingKey) : null;
+    const cv = ga4 ? conversionsMap(findings, ga4, findingKey) : null;
     const sp = ads ? spendMap(findings, ads, scanUrl, findingKey) : null;
     return findings
       .map((f): Row => {
@@ -272,7 +273,7 @@ function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; f
         const scope = a?.scope ?? b?.scope ?? c?.scope;
         const pages = Math.max(a?.pages ?? 0, b?.pages ?? 0, c?.pages ?? 0);
         const clicks = a?.clicks ?? 0, visits = b?.sessions ?? 0, adClicks = c?.clicks ?? 0;
-        return { f, clicks, visits, adClicks, spend: c?.cost ?? 0, reach: clicks + visits + adClicks, cover: scope === "site" ? "whole site" : scope === "homepage" ? "homepage" : `${pages} page${pages === 1 ? "" : "s"}` };
+        return { f, clicks, visits, conv: cv?.get(k) ?? 0, adClicks, spend: c?.cost ?? 0, reach: clicks + visits + adClicks, cover: scope === "site" ? "whole site" : scope === "homepage" ? "homepage" : `${pages} page${pages === 1 ? "" : "s"}` };
       })
       .filter((r) => r.reach > 0);
   }, [gsc, ga4, ads, findings, scanUrl]);
@@ -282,13 +283,14 @@ function FixFirst({ g, scanUrl, findings }: { g: GoogleState; scanUrl: string; f
     { label: "Traffic touched", get: (r) => r.reach, cell: (r) => <b>{n0(r.reach)}</b> },
     ...(gsc ? [{ label: "Search clicks", get: (r: Row) => r.clicks, cell: (r: Row) => n0(r.clicks) }] : []),
     ...(ga4 ? [{ label: "Visits", get: (r: Row) => r.visits, cell: (r: Row) => n0(r.visits) }] : []),
+    ...(ga4?.landings ? [{ label: "Key events", get: (r: Row) => r.conv, cell: (r: Row) => n0(r.conv) }] : []),
     ...(ads ? [{ label: "Ad spend", get: (r: Row) => +r.spend.toFixed(2), cell: (r: Row) => money(r.spend, ads.currency) }] : []),
     { label: "Covers", get: (r) => r.cover },
   ];
   return (
     <section className="panel" aria-label="Fix first">
       <h2>Fix first</h2>
-      <p className="panel-note">Open issues ranked by all the Google traffic on their pages over {g.days} days: search clicks, visits and paid clicks together. Click one to jump straight to it.</p>
+      <p className="panel-note">Open issues ranked by all the Google traffic on their pages over {g.days} days: search clicks, visits and paid clicks together{ga4?.landings ? ", with the key events from visits that started on those pages" : ""}. Click one to jump straight to it.</p>
       <DataTable rows={rows} cols={cols} file={`fix-first-${g.days}d`} sort={{ col: 2 }} limit={8} rowKey={(r) => findingKey(r.f)} empty={<p className="panel-note">None of this report&rsquo;s open issues are on pages with Google traffic in this window.</p>} />
     </section>
   );
