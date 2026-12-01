@@ -24,7 +24,7 @@ function snippet(c: Client, key: string): { where: string; code: string } {
   const auth = `Bearer ${key}`;
   switch (c) {
     case "claude-code":
-      return { where: "Run this in a terminal:", code: `claude mcp add --transport http pagelyt ${MCP_URL} --header "Authorization: ${auth}"` };
+      return { where: "Run this in a terminal (--scope user makes it work in every project):", code: `claude mcp add --transport http --scope user pagelyt ${MCP_URL} --header "Authorization: ${auth}"` };
     case "cursor":
       return { where: "Add this to ~/.cursor/mcp.json:", code: JSON.stringify({ mcpServers: { pagelyt: { url: MCP_URL, headers: { Authorization: auth } } } }, null, 2) };
     case "vscode":
