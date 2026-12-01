@@ -54,6 +54,6 @@ test("rendered scripts add containers and gtag IDs; no analytics only when nothi
   assert.equal(noAnalyticsFinding(r), null);
   // With Tag Manager on the page, a gtag.js URL is the container's own Google tag, not page code.
   const g = addRendered(empty, ["https://www.googletagmanager.com/gtm.js?id=GTM-ZZ99YY", "https://www.googletagmanager.com/gtag/js?id=G-ABCDE12345"]);
-  assert.deepEqual([g.gtm.map((c) => c.id), g.ga4], [["GTM-ZZ99YY"], []]);
+  assert.deepEqual([g.gtm.map((c) => c.id), g.ga4, g.gtagSeen], [["GTM-ZZ99YY"], [], ["G-ABCDE12345"]]);
   assert.equal(noAnalyticsFinding(addRendered(empty, ["https://static.cloudflareinsights.com/beacon.min.js"])), null);
 });

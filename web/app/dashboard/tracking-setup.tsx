@@ -32,7 +32,7 @@ export function TrackingSetup({ g, scan, notice }: { g: GoogleState; scan: Scan;
     <section className="panel" aria-labelledby="gd-track-h">
       <PanelHead id="gd-track-h" icon={Tags} title={<>Tracking setup</>} note={<>What your homepage loads to measure visitors, and{s.gtm && s.gtmContainer ? " what your Tag Manager container does" : " (with Tag Manager connected) what each tag in your container does"}, checked against your Analytics and Ads numbers.</>} />
       {note && <p className={`panel gd-note${note.bad ? " bad" : ""}`} role="status"><span>{note.text}</span></p>}
-      <OnPage t={scan.tracking} />
+      <OnPage t={scan.tracking} gtm={g.gtm} />
 
       {!s.gtm ? (
         <div className="gd-track-cta">
@@ -66,16 +66,20 @@ const CONSENT: Record<NonNullable<TrackingSummary["consent"]>, string> = {
 };
 
 /** What the scan saw on the homepage. */
-function OnPage({ t }: { t?: TrackingSummary | null }) {
+function OnPage({ t, gtm }: { t?: TrackingSummary | null; gtm: GtmData | null }) {
   if (!t) return <p className="panel-note">Scan the site again to see what it loads: this report was made before Pagelyt checked the tracking setup.</p>;
+  const seenGa4 = (t.gtagSeen ?? []).filter((x) => x.startsWith("G-"));
+  // The connected container's live version has no Google tag, so a gtag.js load can only be the page's own code.
+  const noGoogleTag = !!gtm?.version && gtmTotals(gtm).google === 0;
   const ids = (xs: string[]) => (xs.length ? xs.map((x, i) => <span key={x}>{i ? ", " : ""}<code>{x}</code></span>) : "None found");
   const rows: [string, React.ReactNode][] = [
     ["Google Tag Manager", t.gtm.length ? t.gtm.map((c, i) => (
       <span key={c.id}>{i ? "; " : ""}<code>{c.id}</code>{c.read ? (c.ga4.length || c.ads.length ? <> sends to {[...c.ga4, ...c.ads].map((x, j) => <span key={x}>{j ? ", " : ""}<code>{x}</code></span>)}</> : " (no GA4 or Ads tag in it)") : ""}</span>
     )) : "None found"],
-    ["GA4 in the page code", t.ga4.length ? ids(t.ga4) : t.gtag ? "gtag.js loads, no GA4 ID set in the page" : "None found"],
+    ["GA4 in the page code", t.ga4.length ? ids(t.ga4) : seenGa4.length ? <>{ids(seenGa4)} {noGoogleTag ? "(your container has no Google tag, so the page code loads it)" : "(loaded by Tag Manager or the page code)"}</> : t.gtag ? "gtag.js loads, no GA4 ID set in the page" : "None found"],
     ...(t.ads.length ? [["Google Ads in the page code", ids(t.ads)] as [string, React.ReactNode]] : []),
-    ["Consent Mode", t.consent ? CONSENT[t.consent] : t.gtm.some((c) => c.consent) ? CONSENT.container : <span className="bad-text">Not found</span>],
+    // Red only when every container was read: a default set by a script or an unread container can't be seen.
+    ["Consent Mode", t.consent ? CONSENT[t.consent] : t.gtm.some((c) => c.consent) ? CONSENT.container : t.gtm.every((c) => c.read) && !t.gtagSeen?.length ? <span className="bad-text">Not found</span> : "Not in the page HTML (a script or your container may set it)"],
     ...(t.ua.length ? [["Old Universal Analytics", <span key="ua" className="bad-text">{t.ua.join(", ")} (collects nothing since July 2024)</span>] as [string, React.ReactNode]] : []),
     ["Other analytics", t.other.length ? t.other.join(", ") : "None found"],
   ];

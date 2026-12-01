@@ -96,6 +96,8 @@ export function addRendered(t: TrackingSummary, scripts: string[]): TrackingSumm
   for (const id of urls.filter((x) => x.startsWith("GTM-")))
     if (!gtm.some((c) => c.id === id)) gtm.push({ id, read: false, ga4: [], ads: [], consent: false });
   // A container's Google tag loads gtag.js itself, so with Tag Manager present a gtag.js URL isn't proof of page code.
+  // Those IDs are kept apart (gtagSeen) so the dashboard can settle it with the container's own tag list.
+  const seen = gtm.length ? urls.filter((id) => /^(G-[A-Z0-9]{8,12}|AW-\d+)$/.test(id)) : [];
   for (const id of gtm.length ? [] : urls) {
     gtag = true;
     if (/^G-[A-Z0-9]{8,12}$/.test(id)) ga4.add(id);
@@ -103,7 +105,7 @@ export function addRendered(t: TrackingSummary, scripts: string[]): TrackingSumm
   }
   const all = scripts.join("\n");
   const other = [...new Set([...t.other, ...OTHER.filter(([, re]) => re.test(all)).map(([n]) => n)])];
-  return { ...t, gtm, ga4: [...ga4], ads: [...ads], gtag, other };
+  return { ...t, gtm, ga4: [...ga4], ads: [...ads], gtag, other, ...(seen.length ? { gtagSeen: [...new Set(seen)] } : {}) };
 }
 
 /** Every Google tag ID in the setup: the page's own and each container's. */

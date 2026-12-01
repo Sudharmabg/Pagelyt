@@ -73,6 +73,8 @@ export type TrackingSummary = {
   consent: "page" | "container" | "tool" | null;
   dataLayer: boolean;
   other: string[];
+  /** GA4 / Ads IDs whose gtag.js loaded while Tag Manager was on the page: could be the container or the page code. */
+  gtagSeen?: string[];
 };
 
 /** `rendered`: the file list came from the real browser (Lighthouse); `scripts`: script files the page loaded; `files`: the ones we read. */
