@@ -24,6 +24,9 @@ type SiteRow = { id: string; host: string; url: string; cadence: Cadence; uptime
 type ScanRow = { id: string; host: string; created_at: string; status: string; overall: string | null };
 type Check = { site_id: string; ok: boolean };
 
+/** Account tabs that ?tab= can open. */
+const TAB_IDS = ["sites", "reports", "plan", "google", "ai-apps", "security"];
+
 export function Account() {
   const sb = supabaseBrowser();
   const router = useRouter();
@@ -34,6 +37,21 @@ export function Account() {
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState("");
   const [newUrl, setNewUrl] = useState("");
+  // Open tab: the one picked here, else ?tab= (e.g. /account?tab=ai-apps from the dashboard card). The URL is read
+  // when the tabs render, which is only after the session check on the client, so it is current even after a
+  // client-side navigation and never differs from the server render.
+  const [picked, setPicked] = useState<string | null>(null);
+  const urlTab = () => {
+    const t = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("tab");
+    return t && TAB_IDS.includes(t) ? t : "sites";
+  };
+  const openTab = (id: string) => {
+    setPicked(id);
+    const u = new URL(window.location.href);
+    if (id === "sites") u.searchParams.delete("tab");
+    else u.searchParams.set("tab", id);
+    window.history.replaceState(window.history.state, "", u);
+  };
   const [acct, setAcct] = useAccount(!!email);
   const user = useSignedInUser();
 
@@ -171,6 +189,8 @@ export function Account() {
         variant="segmented"
         plain
         ariaLabel="Account sections"
+        activeId={picked ?? urlTab()}
+        onActiveChange={openTab}
         className="acct-vtabs gap-6"
         railClassName="md:w-56 lg:w-60 self-start md:sticky md:top-24"
         contentClassName="p-0 md:p-0 border-0 rounded-none"

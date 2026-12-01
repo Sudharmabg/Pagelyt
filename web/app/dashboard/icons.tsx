@@ -113,6 +113,7 @@ const X = {
     </>
   ),
   chat: <path d="M4 19.5 5.3 16A8 8 0 1 1 8 18.7z" />,
+  plug: <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5" />,
   pdf: (
     <>
       <path d="M7 3h7l4 4v14H7z" />

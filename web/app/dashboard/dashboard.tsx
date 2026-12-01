@@ -23,6 +23,7 @@ import { BreadcrumbBlock, type BreadcrumbItem } from "@/components/avara/Breadcr
 import { ActionModal, ArtCard, OrbitArt, Tile } from "./action-modal";
 import { AGENCY_UPSELL, AgencyModal, useAccount } from "./agency-modal";
 import { Assistant } from "./assistant";
+import { McpCard } from "./mcp-card";
 import { GoogleData, type GoogleTab } from "./google-data";
 import type { AiTab } from "./ai-insights";
 import { AiOverviewCard } from "./analytics-data";
@@ -920,6 +921,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
                   </li>
                 );
               })}
+              {owner && me && <McpCard host={scan.host} index={pitches.length} />}
             </ul>
           </section>
         )}
