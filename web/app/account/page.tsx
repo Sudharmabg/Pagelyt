@@ -12,10 +12,8 @@ export default function AccountPage() {
     <>
       <SiteNav />
       <main>
-        <section className="sec acct" aria-label="Your account">
-          <div className="container">
-            <Account />
-          </div>
+        <section className="sec acct rail-sec" aria-label="Your account">
+          <Account />
         </section>
       </main>
       <SiteFooter />

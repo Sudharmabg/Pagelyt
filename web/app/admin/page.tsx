@@ -13,10 +13,8 @@ export default function AdminPage() {
     <>
       <SiteNav />
       <main>
-        <section className="sec acct" aria-label="Admin">
-          <div className="container">
-            <AdminPanel />
-          </div>
+        <section className="sec acct rail-sec" aria-label="Admin">
+          <AdminPanel />
         </section>
       </main>
       <SiteFooter />

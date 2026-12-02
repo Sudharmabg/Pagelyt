@@ -2,9 +2,9 @@
 
 import { PageLoader } from "@/app/page-loader";
 import Link from "next/link";
-import { FileText, Globe, Link2, Mail, Plug, ShieldCheck, UserRound } from "lucide-react";
+import { FileText, Globe, LayoutDashboard, Link2, Mail, Palette, Plug, ShieldCheck, UserRound } from "lucide-react";
 import { AiApps } from "./ai-apps";
-import { VerticalTabs } from "@/components/avara/VerticalTabs";
+import { RailLayout } from "../side-rail";
 import { PRICING_ON } from "../site-config";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -136,20 +136,20 @@ export function Account() {
 
   if (!sb) {
     return (
-      <div className="panel auth-card">
+      <div className="container rail-solo"><div className="panel auth-card">
         <h1>Accounts aren’t switched on yet</h1>
         <p className="panel-note">Add your Supabase URL and anon key to enable accounts. See DEPLOY.md.</p>
-      </div>
+      </div></div>
     );
   }
-  if (email === undefined) return <PageLoader text="Loading…" />;
+  if (email === undefined) return <div className="container rail-solo"><PageLoader text="Loading…" /></div>;
   if (email === null) {
     return (
-      <div className="panel auth-card">
+      <div className="container rail-solo"><div className="panel auth-card">
         <h1>Sign in to see your sites</h1>
         <p className="panel-note">Save sites, rescan them on a schedule and keep your report history.</p>
         <SignInLink className="btn" next="/account" stay>Sign in</SignInLink>
-      </div>
+      </div></div>
     );
   }
 
@@ -158,43 +158,7 @@ export function Account() {
   const planName = acct ? acct.plan.charAt(0).toUpperCase() + acct.plan.slice(1) : "";
   const display = user?.name ?? email.split("@")[0];
 
-  return (
-    <div className="acct-wrap">
-      <header className="acct-hero">
-        <span className="acct-av lg" aria-hidden="true">{display.charAt(0).toUpperCase()}</span>
-        <div className="acct-id">
-          <h1>{firstName(display)}&rsquo;s account</h1>
-          <p>
-            {email}
-            {acct && <span className={`acct-plan${acct.paid ? " paid" : ""}`}>{planName} plan</span>}
-          </p>
-        </div>
-        <div className="acct-hero-act">
-          <Link className="dash-btn primary" href="/dashboard">Open dashboard</Link>
-          {acct?.accountType === "agency" && <Link className="dash-btn" href={acct.paid ? "/account/sites" : AGENCY_UPSELL}>Agency dashboard</Link>}
-        </div>
-      </header>
-
-      <ul className="acct-kpis" aria-label="At a glance">
-        <li><b>{sites.length}</b><span>saved site{sites.length === 1 ? "" : "s"}</span></li>
-        <li><b>{scans.length}</b><span>recent report{scans.length === 1 ? "" : "s"}</span></li>
-        <li><b>{sites.filter((x) => x.cadence !== "none").length}</b><span>on a rescan schedule</span></li>
-        <li><b>{sites.filter((x) => x.uptime).length}</b><span>with uptime checks</span></li>
-      </ul>
-
-      <p className="acct-msg" role="status" aria-live="polite">{msg}</p>
-
-      <VerticalTabs
-        orientation="vertical"
-        variant="segmented"
-        plain
-        ariaLabel="Account sections"
-        activeId={picked ?? urlTab()}
-        onActiveChange={openTab}
-        className="acct-vtabs gap-6"
-        railClassName="md:w-56 lg:w-60 self-start md:sticky md:top-24"
-        contentClassName="p-0 md:p-0 border-0 rounded-none"
-        tabs={[
+  const tabs = [
           {
             id: "sites",
             label: "Sites",
@@ -327,9 +291,51 @@ export function Account() {
           { id: "google", label: "Google", hint: "Connected Google account", icon: Link2, content: <div className="acct-pane"><GoogleAccount /></div> },
           { id: "ai-apps", label: "AI apps", hint: "Connect Claude, Cursor and other MCP apps", icon: Plug, content: <div className="acct-pane"><AiApps /></div> },
           { id: "security", label: "Security", hint: "Sign-in methods, password and sign out", icon: ShieldCheck, content: <div className="acct-pane"><Security email={email} onSignOut={() => void sb.auth.signOut()} /></div> },
-        ]}
-      />
+  ];
+  const active = picked ?? urlTab();
+  const open = tabs.find((t) => t.id === active) ?? tabs[0];
+  const ico = (C: typeof Globe) => <C size={18} strokeWidth={2} />;
+
+  return (
+    <RailLayout
+      label="Account sections"
+      title="Your account"
+      items={tabs.map((t) => ({ id: t.id, label: t.label, hint: t.hint, icon: ico(t.icon) }))}
+      active={open.id}
+      onPick={openTab}
+      links={[
+        { href: "/dashboard", label: "Open dashboard", icon: ico(LayoutDashboard) },
+        { href: "/account/brand", label: "Brand settings", icon: ico(Palette) },
+      ]}
+    >
+    <div className="acct-wrap">
+      <header className="acct-hero">
+        <span className="acct-av lg" aria-hidden="true">{display.charAt(0).toUpperCase()}</span>
+        <div className="acct-id">
+          <h1>{firstName(display)}&rsquo;s account</h1>
+          <p>
+            {email}
+            {acct && <span className={`acct-plan${acct.paid ? " paid" : ""}`}>{planName} plan</span>}
+          </p>
+        </div>
+        <div className="acct-hero-act">
+          <Link className="dash-btn primary" href="/dashboard">Open dashboard</Link>
+          {acct?.accountType === "agency" && <Link className="dash-btn" href={acct.paid ? "/account/sites" : AGENCY_UPSELL}>Agency dashboard</Link>}
+        </div>
+      </header>
+
+      <ul className="acct-kpis" aria-label="At a glance">
+        <li><b>{sites.length}</b><span>saved site{sites.length === 1 ? "" : "s"}</span></li>
+        <li><b>{scans.length}</b><span>recent report{scans.length === 1 ? "" : "s"}</span></li>
+        <li><b>{sites.filter((x) => x.cadence !== "none").length}</b><span>on a rescan schedule</span></li>
+        <li><b>{sites.filter((x) => x.uptime).length}</b><span>with uptime checks</span></li>
+      </ul>
+
+      <p className="acct-msg" role="status" aria-live="polite">{msg}</p>
+
+      <section className="acct-open" aria-label={open.label}>{open.content}</section>
     </div>
+    </RailLayout>
   );
 }
 

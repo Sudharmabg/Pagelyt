@@ -13,6 +13,8 @@ import { AdminBookings } from "./bookings";
 import { AdminScan } from "./scan";
 import { AdminWebsites } from "./websites";
 import { SignInLink } from "@/app/sign-in-modal";
+import { RailLayout } from "../side-rail";
+import { BarChart3, CalendarDays, Globe, Inbox, ScanSearch, UserRound, Wrench } from "lucide-react";
 
 /* Admin panel: run scheduled rescans, AI visibility checks and uptime pings by hand while the cron Worker is off.
    Rescans run one site at a time from this tab (each scan is a series of short requests), so keep it open until
@@ -20,7 +22,7 @@ import { SignInLink } from "@/app/sign-in-modal";
 
 type View = "due" | "all";
 type Tab = "ops" | "scan" | "websites" | "bookings" | "requests" | "analytics";
-const TABS: [Tab, string][] = [["ops", "Operations"], ["scan", "Scan"], ["websites", "Websites"], ["bookings", "Bookings"], ["requests", "Requests"], ["analytics", "Analytics"]];
+const TABS: [Tab, string, typeof Wrench][] = [["ops", "Operations", Wrench], ["scan", "Scan", ScanSearch], ["websites", "Websites", Globe], ["bookings", "Bookings", CalendarDays], ["requests", "Requests", Inbox], ["analytics", "Analytics", BarChart3]];
 type Job = { state: "queued" | "running" | "done" | "failed"; label?: string; error?: string };
 
 const when = (iso: string | null) => {
@@ -158,28 +160,36 @@ export function AdminPanel() {
     setMsg(`Pinged ${r.json.checked ?? 0} site${r.json.checked === 1 ? "" : "s"}. ${down.length ? `Down: ${down.join(", ")}` : "All up."}`);
   };
 
-  if (!sb) return <div className="panel auth-card"><h1>Accounts aren’t switched on yet</h1><p className="panel-note">Add your Supabase URL and anon key to use the admin panel. See DEPLOY.md.</p></div>;
-  if (state === "loading") return <PageLoader text="Loading…" />;
+  if (!sb) return <div className="container rail-solo"><div className="panel auth-card"><h1>Accounts aren’t switched on yet</h1><p className="panel-note">Add your Supabase URL and anon key to use the admin panel. See DEPLOY.md.</p></div></div>;
+  if (state === "loading") return <div className="container rail-solo"><PageLoader text="Loading…" /></div>;
   if (state === "signin") {
     return (
-      <div className="panel auth-card">
+      <div className="container rail-solo"><div className="panel auth-card">
         <h1>Sign in to open the admin panel</h1>
         <SignInLink className="btn" next="/admin" stay>Sign in</SignInLink>
-      </div>
+      </div></div>
     );
   }
   if (state === "forbidden") {
     return (
-      <div className="panel auth-card">
+      <div className="container rail-solo"><div className="panel auth-card">
         <h1>This page is for admins</h1>
         <p className="panel-note">Your account isn’t on the admin list.</p>
         <Link className="dash-btn" href="/account">Back to your account</Link>
-      </div>
+      </div></div>
     );
   }
-  if (state === "error") return <div className="panel auth-card"><h1>Something went wrong</h1><p className="panel-note">{msg || "We couldn’t load the admin data. Please refresh the page."}</p></div>;
+  if (state === "error") return <div className="container rail-solo"><div className="panel auth-card"><h1>Something went wrong</h1><p className="panel-note">{msg || "We couldn’t load the admin data. Please refresh the page."}</p></div></div>;
 
   return (
+    <RailLayout
+      label="Admin sections"
+      title="Admin"
+      items={TABS.map(([t, label, I]) => ({ id: t, label, icon: <I size={18} strokeWidth={2} /> }))}
+      active={tab}
+      onPick={(id) => setTab(id as Tab)}
+      links={[{ href: "/account", label: "Your account", icon: <UserRound size={18} strokeWidth={2} /> }]}
+    >
     <div className="acct-grid ag adm">
       <header className="acct-head">
         <div>
@@ -191,14 +201,6 @@ export function AdminPanel() {
           <button type="button" className="dash-btn" disabled={running} onClick={() => void load()}>Refresh</button>
         </div>
       </header>
-
-      <div className="adm-tabs" role="tablist" aria-label="Admin sections">
-        {TABS.map(([t, label]) => (
-          <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? "on" : undefined} onClick={(e) => { setTab(t); e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" }); }}>
-            {label}
-          </button>
-        ))}
-      </div>
 
       {tab === "analytics" ? <AdminAnalytics call={call} /> : tab === "scan" ? <AdminScan call={call} /> : tab === "websites" ? <AdminWebsites call={call} /> : tab === "bookings" ? <AdminBookings call={call} /> : tab === "requests" ? <AdminRequests call={call} /> : <>
       <ul className="ag-stats" aria-label="Summary">
@@ -292,5 +294,6 @@ export function AdminPanel() {
       </section>
       </>}
     </div>
+    </RailLayout>
   );
 }
