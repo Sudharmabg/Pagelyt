@@ -1,5 +1,6 @@
 "use client";
 
+import { useHeadHeight } from "../side-rail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -22,6 +23,7 @@ import { AreaIcon } from "./icons";
 type State = "checking" | "signin" | "opening" | "admin";
 
 export function InviteGate({ id, host, teaser }: { id: string; host: string; teaser: Teaser }) {
+  useHeadHeight();
   const router = useRouter();
   const user = useSignedInUser();
   const uid = user === undefined ? undefined : (user?.id ?? null);

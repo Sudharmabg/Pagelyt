@@ -12259,19 +12259,24 @@ html:has(.hn-modal[open]) { overflow: hidden; }
    Phones keep their own layouts: the dashboard bottom bar, and a sticky scrolling strip for the rail.
    ===================================================================== */
 @media (min-width: 901px) {
-  .dash { --rail-w: 256px; padding-left: var(--rail-w); }
+  .dash { --rail-w: 256px; --head-h: var(--dash-head-h, 80px); }
+  /* The header spans the whole screen; under it, the rail sits flush to the left edge and the content fills the rest. */
+  .dash .dash-body { grid-template-columns: var(--rail-w) minmax(0, 1fr); max-width: none; margin: 0; padding: 0; gap: 0; }
   .dash .dash-nav {
-    position: fixed; inset: 0 auto 0 0; z-index: 26; width: var(--rail-w); height: 100dvh; max-height: none;
+    position: sticky; top: var(--head-h); align-self: start; z-index: 4; height: calc(100dvh - var(--head-h)); max-height: none;
     padding: 1rem .7rem 1.5rem; border: 0; border-right: 1px solid rgba(124, 92, 214, .35); border-radius: 0;
     box-shadow: 8px 0 32px -24px rgba(29, 17, 64, .55); overflow-y: auto; overscroll-behavior: contain;
     background: radial-gradient(140% 40% at 0% 0%, #2c1966 0%, transparent 70%), var(--sb-bg);
   }
   .dash.dark .dash-nav { background: radial-gradient(140% 40% at 0% 0%, #241552 0%, transparent 70%), var(--sb-bg); }
-  .dash .dash-body { grid-template-columns: minmax(0, 1fr); max-width: 1320px; gap: 0; }
-  .dash .dash-pin { left: var(--rail-w); }
+  .dash .dash-main { width: 100%; max-width: 1320px; margin-inline: auto; padding: 1.75rem clamp(1rem, 3vw, 2.5rem) 4rem; }
+  /* Group headings are plain labels now: every group stays open. */
+  .dash .dash-nav p.nav-gh { margin: 0; cursor: default; }
+  .dash .dash-nav p.nav-gh:hover { background: none; color: var(--sb-mute); }
+  .dash .nav-star p.nav-gh:hover { color: var(--sb-accent); }
+  .dash.dark .dash-nav p.nav-gh:hover:not(:disabled) { background: none; color: var(--sb-mute); }
 }
 @media (min-width: 901px) and (max-width: 1100px) { .dash { --rail-w: 232px; } }
-@media print { .dash { padding-left: 0 !important; } }
 
 /* Shared rail for admin and account */
 .rail-sec.acct { padding-top: 88px; padding-bottom: 0; }

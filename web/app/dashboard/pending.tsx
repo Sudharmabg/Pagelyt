@@ -1,5 +1,6 @@
 "use client";
 
+import { useHeadHeight } from "../side-rail";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -45,6 +46,7 @@ const KEYS = Object.keys(MODULE_NAMES) as ModuleKey[];
    email code. The server never sends the findings until the owner is verified; only the area scores show here.
    `claim`: a signed-in visitor's new scan, saved to their account once it finishes (as the homepage used to do). */
 export function PendingDashboard({ id, host, status, locked, error, stage: stage0, areas: areas0, claim }: { id: string; host: string; status: "running" | "done" | "failed"; locked: boolean; error: string | null; stage: number; areas: Area[]; claim?: boolean }) {
+  useHeadHeight();
   const router = useRouter();
   const email = useVerifyEmail();
   const [stage, setStage] = useState(stage0);

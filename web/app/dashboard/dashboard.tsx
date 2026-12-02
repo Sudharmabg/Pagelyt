@@ -1,5 +1,6 @@
 "use client";
 
+import { useHeadHeight } from "../side-rail";
 import { ActivityBell } from "./activity";
 import { FlapNum } from "../flap-num";
 import { toast } from "../toast";
@@ -364,6 +365,7 @@ function sectionStats(id: Extra, scan: StoredScan, prev: Snap | null, scans: num
 }
 
 export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan: StoredScan; history?: Snap[]; savedFixed?: string[] | null; shots?: { now: string | null; prev: string | null }; canEmail?: boolean }) {
+  useHeadHeight();
   const params = useSearchParams();
   const [intro, setIntro] = useState(true); // staged reveal on first open only
   const access = useAccess(scan.id);
@@ -601,7 +603,6 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const topTool = tools[0]?.n ? tools[0].t : null;
 
   const [pdfBusy, setPdfBusy] = useState(false);
-  const { shut: navShut, toggle: toggleNav } = useNavGroups();
   // Paid owners: start the PDF as soon as the Export menu opens, so it is usually ready by the click.
   const paidOwner = access === "owner" && !!acct?.paid;
   useEffect(() => {
@@ -642,20 +643,14 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
     </button>
   );
 
-  /* A sidebar group with a heading that folds it away. The group holding the page on screen always stays open.
-     On phones the groups flatten into the bottom bar (see .nav-grp in globals.css). */
-  const navGroup = (id: NavGroup, title: React.ReactNode, items: React.ReactNode, current: boolean, cls = "") => {
-    const open = current || !navShut.has(id);
-    return (
-      <div key={id} className={`nav-grp nav-grp-${id} ${cls}`.trim()}>
-        <button type="button" className="nav-gh" aria-expanded={open} aria-controls={`nav-${id}`} disabled={current} onClick={() => toggleNav(id)}>
-          <span>{title}</span>
-          <span className="nav-chev" aria-hidden="true" />
-        </button>
-        <div id={`nav-${id}`} className="nav-items" hidden={!open}>{items}</div>
-      </div>
-    );
-  };
+  /* A sidebar group: a small heading over its items, always open. On phones the groups flatten into the bottom bar
+     (see .nav-grp in globals.css). The `current` flag is kept so callers read the same. */
+  const navGroup = (id: NavGroup, title: React.ReactNode, items: React.ReactNode, _current: boolean, cls = "") => (
+    <div key={id} className={`nav-grp nav-grp-${id} ${cls}`.trim()}>
+      <p className="nav-gh" id={`nav-${id}-h`}><span>{title}</span></p>
+      <div className="nav-items" role="group" aria-labelledby={`nav-${id}-h`}>{items}</div>
+    </div>
+  );
   const statsOf = (id: Extra) => sectionStats(id, scan, prev, points.length);
   /* A detail page's banner (Speed & vitals, Pages crawled, Images, Domain & tech, Changes): animated, in the page's
      own colour, with this scan's key numbers as chips and an orbit of related icons. */
@@ -1422,48 +1417,8 @@ function useSiteId(host: string, enabled: boolean) {
   return id;
 }
 
-/* Which sidebar groups are folded away, remembered on this device. "From this scan" starts folded. */
+/* The sidebar groups. */
 type NavGroup = "scan" | "star" | "tools";
-const NAV_KEY = "pagelyt-nav-shut";
-function useNavGroups() {
-  const raw = useSyncExternalStore(
-    (cb) => {
-      window.addEventListener("pagelyt-nav", cb);
-      window.addEventListener("storage", cb);
-      return () => {
-        window.removeEventListener("pagelyt-nav", cb);
-        window.removeEventListener("storage", cb);
-      };
-    },
-    () => {
-      try {
-        return window.localStorage.getItem(NAV_KEY) ?? '["scan"]';
-      } catch {
-        return '["scan"]';
-      }
-    },
-    () => '["scan"]'
-  );
-  const shut = useMemo(() => {
-    try {
-      return new Set<NavGroup>(JSON.parse(raw));
-    } catch {
-      return new Set<NavGroup>(["scan"]);
-    }
-  }, [raw]);
-  const toggle = (id: NavGroup) => {
-    const next = new Set(shut);
-    if (next.has(id)) next.delete(id);
-    else next.add(id);
-    try {
-      window.localStorage.setItem(NAV_KEY, JSON.stringify([...next]));
-    } catch {
-      /* storage blocked */
-    }
-    window.dispatchEvent(new Event("pagelyt-nav"));
-  };
-  return { shut, toggle };
-}
 
 
 /* The free tools, as a banner: on the Overview and as the heading of the All tools page. Tool icons circle the

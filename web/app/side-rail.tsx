@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 export type RailItem = { id: string; label: string; hint?: string; icon?: ReactNode; badge?: ReactNode };
 
@@ -65,4 +65,22 @@ export function RailLayout({
       <div className="rail-main">{children}</div>
     </div>
   );
+}
+
+/** Keeps --dash-head-h on <html> equal to the dashboard header's height, so the rail can sit right under it (the
+    header wraps to two rows on laptop widths, so its height is measured rather than guessed). */
+export function useHeadHeight() {
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".dash-top");
+    if (!el) return;
+    const root = document.documentElement;
+    const set = () => root.style.setProperty("--dash-head-h", `${el.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      root.style.removeProperty("--dash-head-h");
+    };
+  }, []);
 }
