@@ -15,15 +15,16 @@
   .flip { position:relative; width:960px; height:206px; }
   .flip h1 { position:absolute; left:0; right:0; top:0; font-size:108px; }
   .orbbox { position:relative; width:960px; height:620px; }
-  .orb { position:absolute; left:405px; top:10px; width:150px; height:150px; border-radius:50%; display:grid; place-items:center;
-         background:radial-gradient(circle at 35% 30%, #fff 0 6%, #ba8aff 30%, #6a30bd 70%); color:#fff; font:900 54px/1 Archivo; letter-spacing:.02em; }
-  .orb::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:4px solid rgba(186,138,255,.5); }
+  .orb { --a:0deg; position:absolute; left:405px; top:10px; width:150px; height:150px; border-radius:50%; display:grid; place-items:center;
+         background:radial-gradient(circle, #1b1426 0 55%, transparent 56%), conic-gradient(from var(--a), #ba8aff, #fe79a2, #febc77, #68cea7, #ba8aff);
+         color:#fff; font:900 54px/1 Archivo; letter-spacing:.02em; }
+  .orb::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:4px solid rgba(254,121,162,.45); }
   .site { position:absolute; width:455px; height:120px; border-radius:28px; background:#fff; box-shadow:0 20px 50px rgba(18,48,63,.1), 0 0 0 2px rgba(18,48,63,.05);
           display:flex; align-items:center; justify-content:space-between; padding:0 30px; font:700 32px/1 Inter; color:var(--ink); }
   .site b { font:800 38px/1 Archivo; font-variation-settings:"wdth" 90; color:var(--muted); } .site small { font:600 24px/1 Inter; color:var(--muted); margin-left:6px; }
   .site.lit { box-shadow:0 20px 50px rgba(106,48,189,.18), 0 0 0 4px #ba8aff; } .site.lit b { color:var(--purple); }
   .site.me { background:#f3efea; color:#9aa3a8; } .site.me b { color:var(--red); }
-  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; background:#6a30bd; box-shadow:0 0 0 6px rgba(186,138,255,.35); opacity:0; }
+  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; opacity:0; }
   /* 2 · clicks split */
   .newb { display:inline-flex; align-items:center; gap:14px; padding:16px 28px; border-radius:99px; background:var(--red); color:#fff; font:800 30px/1 Inter; letter-spacing:.06em; box-shadow:0 16px 36px rgba(210,59,59,.3); }
   .bars .lbl { display:flex; justify-content:space-between; font:700 34px/1 Inter; margin-top:30px; } .bars .lbl:first-of-type { margin-top:6px; }
@@ -214,10 +215,13 @@ if (!LI) $("pillSmall").textContent = "Free AI checks";
 // 1 · orb → click dots → three sites light up, yours stays at 0
 const ORB = { x: 480, y: 85 }, SITES = [...$("orbbox").querySelectorAll(".site:not(.me)")];
 const CENTERS = [[227, 390], [732, 390], [227, 540]], FINAL = [418, 276, 191];
-const box = $("orbbox"), DOTS = Array.from({ length: 15 }, () => { const d = document.createElement("div"); d.className = "dot"; box.appendChild(d); return d; });
+const DOTC = ["#ba8aff", "#fe79a2", "#febc77", "#68cea7"];
+const box = $("orbbox"), DOTS = Array.from({ length: 15 }, (_, i) => { const d = document.createElement("div"); d.className = "dot"; const c = DOTC[i % 4];
+  d.style.background = c; d.style.boxShadow = `0 0 0 6px ${c}55, 0 0 18px ${c}`; box.appendChild(d); return d; });
 R.on("sc1", (u, len) => { const k = K(0, len), thumb = u === 0;
   const op = thumb ? 1 : back(ramp(u, 0, .45)); $("orb").style.transform = `scale(${lerp(.3, 1, op) * (1 + Math.sin(u * 7) * .04)})`;
-  $("orb").style.boxShadow = `0 0 ${50 + Math.sin(u * 7) * 20}px rgba(186,138,255,.8), 0 20px 50px rgba(106,48,189,.4)`;
+  $("orb").style.setProperty("--a", (u * 120) + "deg"); // the rainbow ring spins
+  $("orb").style.boxShadow = `0 0 ${46 + Math.sin(u * 7) * 18}px rgba(254,121,162,.65), 0 0 ${80 + Math.cos(u * 5) * 20}px rgba(104,206,167,.45), 0 20px 50px rgba(18,48,63,.3)`;
   const flow0 = .45 * k;
   DOTS.forEach((d, i) => { const tgt = i % 3, start = flow0 + i * .16 * k, p = ramp(u, start, start + .55);
     if (thumb || p <= 0 || p >= 1) { d.style.opacity = 0; return; }
@@ -227,7 +231,7 @@ R.on("sc1", (u, len) => { const k = K(0, len), thumb = u === 0;
   SITES.forEach((s, i) => { const got = thumb ? 1 : ramp(u, flow0 + .5 + i * .16 * k, flow0 + 2.6 * k); s.querySelector(".cnt").textContent = fmt(FINAL[i] * got);
     s.classList.toggle("lit", got > 0); s.style.transform = `scale(${got > 0 && got < 1 ? 1 + Math.sin(u * 30) * .01 : 1})`; });
   const sh = 1.6 * k; $("mine").style.transform = `translateX(${thumb ? 0 : wobble(u, sh, .6, 12)}px)`;
-  const f = thumb ? (LI ? 0 : 1) : ramp(u, 1.85 * k, 2.15 * k); // headline flips like a slot machine; thumbnail shows the hook question
+  const f = LI ? 0 : thumb ? 1 : ramp(u, 1.85 * k, 2.15 * k); // LinkedIn keeps its hook question up for the whole (short) scene // headline flips like a slot machine; thumbnail shows the hook question
   $("h1a").style.opacity = 1 - f; $("h1a").style.transform = `translateY(${-f * 70}px) rotateX(${f * 60}deg)`;
   $("h1b").style.opacity = f; $("h1b").style.transform = `translateY(${(1 - f) * 70}px) rotateX(${(f - 1) * 60}deg)`;
 });

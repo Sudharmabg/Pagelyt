@@ -9,7 +9,7 @@ One `reel.html`, two variants:
 **Files:**
 - `reel-silent.mp4` (22 s): **main Instagram post** (add a trending song by hand)
 - `reel-voice.mp4` (37 s): Instagram with Neerja voice (`post.json`)
-- `reel-linkedin.mp4` (46.5 s): LinkedIn, voice plus word-by-word captions
+- `reel-linkedin.mp4` (28.9 s): LinkedIn, voice plus word-by-word captions (kept under 30 s)
 - `peerlist-16x9.mp4` (37 s): Peerlist, the Instagram cut with captions inside the branded 16:9 frame (`peerlist-frame.html`)
 - `cover.png` (Instagram, the question) and `cover-linkedin.png` (the business-customers question)
 
@@ -37,6 +37,11 @@ One `reel.html`, two variants:
 - "I can't see it in my Search Console": "It's rolling out now. Look under Performance for the generative AI report. If it's not there yet, give it a few days."
 - "Can I see AI Mode separately?": "Not yet. Google combines AI Overviews and AI Mode into one AI number for now."
 - "Does Pagelyt show AI clicks?": "Not the new AI number. That's in Search Console. Pagelyt checks whether AI can read your site, and shows your Search Console clicks next to every fix."
+
+## Revision (2 Dec)
+
+- **AI orb recoloured:** from plain purple to the Pagelyt rainbow (a spinning conic ring in purple, pink, orange and teal around a dark centre with white "AI", with a pink and teal glow). The click-dots cycle through the same four colours. Applies to every cut and both covers.
+- **LinkedIn under 30 s:** a new, much shorter `voice-li.txt` (26 s of speech) takes it from 46.5 s to 28.9 s. The LinkedIn hook question now stays on screen for all of scene 1 (no flip).
 
 ## Critic pass (2 Dec)
 
