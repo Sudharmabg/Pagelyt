@@ -70,9 +70,10 @@ export function newId(): string {
 const validId = (id: string) => /^[A-Za-z0-9_-]{6,32}$/.test(id);
 
 /* ---------- scans ---------- */
-export async function createScan(init: { url: string; host: string; userId?: string | null; siteId?: string | null; invitedBy?: string }): Promise<string> {
-  // The invite columns are only sent for an admin's shared scan, so ordinary scans work before migration 0014 has run.
-  const invite = init.invitedBy ? { invite: true, invited_by: init.invitedBy } : {};
+export async function createScan(init: { url: string; host: string; userId?: string | null; siteId?: string | null; invitedBy?: string; rescanBy?: string }): Promise<string> {
+  // The invite columns are only sent for an admin's shared scan or rescan, so ordinary scans work before migration 0014 has run.
+  // `rescanBy`: an admin rescanned a saved site (invited_by set, invite false), so the alert email can say so.
+  const invite = init.invitedBy ? { invite: true, invited_by: init.invitedBy } : init.rescanBy ? { invited_by: init.rescanBy } : {};
   const row: ScanRow = { id: newId(), url: init.url, host: init.host, status: "running", stage: 0, state: {}, result: null, error: null, user_id: init.userId ?? null, site_id: init.siteId ?? null, created_at: new Date().toISOString(), ...invite };
   if (live()) await rest("scans", { method: "POST", body: JSON.stringify(row), prefer: "return=minimal" });
   else mem().scans.set(row.id, row);

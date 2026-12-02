@@ -29,5 +29,5 @@ export async function POST(req: Request) {
 
   const site = siteId ? await getSite(siteId) : null;
   if (!site) return Response.json({ error: "Site not found." }, { status: 404 });
-  return Response.json(await startSiteRescan(site));
+  return Response.json(await startSiteRescan(site, a.user.id));
 }

@@ -8,9 +8,12 @@ import type { ScanResult } from "./types";
 /* Operator actions shared by the admin panel and the internal (cron) endpoints, plus the admin overview.
    Server only. Callers must have checked CRON_SECRET or adminFromRequest first: these act on any user's sites. */
 
-/** Starts a scheduled-style rescan of a saved site. The caller then runs /api/scan/:id/step until done. */
-export async function startSiteRescan(site: Site): Promise<{ id: string; total: number }> {
-  const id = await createScan({ url: site.url, host: site.host, userId: site.user_id, siteId: site.id });
+/** Starts a scheduled-style rescan of a saved site. The caller then runs /api/scan/:id/step until done.
+    `adminId`: an admin started it from the panel, so the owner's alert email says we rescanned the site. */
+export async function startSiteRescan(site: Site, adminId?: string): Promise<{ id: string; total: number }> {
+  const init = { url: site.url, host: site.host, userId: site.user_id, siteId: site.id };
+  // Before migration 0014 there is no invited_by column: rescan without the marker rather than fail.
+  const id = adminId ? await createScan({ ...init, rescanBy: adminId }).catch(() => createScan(init)) : await createScan(init);
   await scheduleSiteScan(site, id); // moves next_run_at forward first, so a failed run is not retried every minute
   return { id, total: TOTAL_STAGES };
 }

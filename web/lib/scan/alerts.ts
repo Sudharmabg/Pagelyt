@@ -1,11 +1,12 @@
-import { emailsOn, sendEmail } from "../email";
+import { emailsOn, scoreAlertMail, sendEmail } from "../email";
 import { previousSnap, toSnap } from "./history";
 import { live, rest, type ScanRow } from "./store";
 import type { ScanResult } from "./types";
 import { isBigChange } from "./visual";
 
-/* Email the site owner after a scheduled rescan when the score dropped or a new high-severity
-   issue appeared. Needs emails switched on (lib/email.ts); otherwise this does nothing. Alerts are sent only for
+/* Email the site owner after a scheduled or admin rescan when the score dropped, a new high-severity
+   issue appeared or the homepage changed a lot. The email (scoreAlertMail) also lists area score changes and fixed issues,
+   and says "we ran a fresh scan" when an admin started it. Needs emails switched on (lib/email.ts); otherwise this does nothing. Alerts are sent only for
    saved sites with a schedule and alerts switched on, never for one-off scans. */
 
 const DROP_POINTS = 5;
@@ -38,24 +39,29 @@ export async function alertAfterScan(row: ScanRow, result: ScanResult): Promise<
   const to = await ownerEmail(site.user_id);
   if (!to) return;
   const origin = process.env.NEXT_PUBLIC_SITE_URL || "https://pagelyt.dev";
-  const lines = [
-    drop > 0 ? `Your score for ${result.host} went from ${prev.overall} to ${now.overall} (${-drop}).` : `Your score for ${result.host} is ${now.overall}.`,
-    ...(newHigh.length ? ["", `New high-priority issue${newHigh.length > 1 ? "s" : ""}:`, ...newHigh.slice(0, 5).map((f) => `• ${f.title}`)] : []),
-    ...(changed
-      ? [
-          "",
-          "Your homepage changed since the last scan:",
-          ...(changed.visual != null ? [`• About ${changed.visual}% of the page looks different`] : []),
-          ...(changed.text != null ? [`• About ${changed.text}% of the text changed`] : []),
-          ...(changed.title ? [`• Title changed from “${changed.title.from}” to “${changed.title.to}”`] : []),
-          "If you did not make this change, check the site now: it may have been hacked.",
-        ]
-      : []),
-    "",
-    `See the full report: ${origin}/dashboard/${row.id}`,
-    "",
-    "You get these emails because scheduled scans and alerts are on for this site. Change this under Account on Pagelyt.",
-  ];
+  const nowKeys = new Set(now.keys);
+  const fixed = prev.keys.filter((k) => !nowKeys.has(k)).map((k) => k.split(":").slice(2).join(":"));
+  const areas = result.modules
+    .filter((m) => typeof prev.mods[m.key] === "number" && prev.mods[m.key] !== m.score)
+    .map((m) => ({ name: m.name, from: prev.mods[m.key], to: m.score }))
+    .sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from));
   const subject = newHigh.length ? `${result.host}: new high-priority issue found` : drop >= DROP_POINTS ? `${result.host}: score dropped ${drop} points` : `${result.host}: your homepage changed`;
-  await sendEmail({ from: process.env.ALERT_FROM ?? "Pagelyt <alerts@pagelyt.dev>", to, subject, text: lines.join("\n") });
+  await sendEmail(
+    scoreAlertMail({
+      to,
+      subject,
+      host: result.host,
+      link: `${origin}/dashboard/${row.id}`,
+      accountLink: `${origin}/account`,
+      byAdmin: !!row.invited_by && !row.invite, // an admin rescan from the panel (lib/scan/admin.ts)
+      score: now.overall,
+      prevScore: prev.overall,
+      prevAt: prev.at || null,
+      areas,
+      newHigh: newHigh.slice(0, 5).map((f) => f.title),
+      fixed: fixed.slice(0, 5),
+      fixedCount: fixed.length,
+      change: changed,
+    })
+  );
 }

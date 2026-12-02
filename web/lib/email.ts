@@ -91,6 +91,119 @@ ${o.note ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.5;white-space
   return { from: `Pagelyt <${addr}>`, to: o.to, subject, text, html, replyTo: addr };
 }
 
+/* ---------- Score alerts after a rescan ---------- */
+
+export type ScoreAlert = {
+  to: string;
+  subject: string;
+  host: string;
+  link: string; // the new report
+  accountLink: string;
+  byAdmin: boolean; // an admin started this rescan from the panel
+  score: number;
+  prevScore: number;
+  prevAt: string | null; // ISO date of the scan compared with
+  areas: { name: string; from: number; to: number }[]; // areas whose score moved, biggest change first
+  newHigh: string[];
+  fixed: string[];
+  fixedCount: number;
+  change: { visual?: number | null; text?: number | null; title?: { from: string; to: string } | null } | null;
+};
+
+const dayText = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+/** The owner's alert after a scheduled or admin rescan: score, area changes, new and fixed issues, homepage change. */
+export function scoreAlertMail(o: ScoreAlert): Mail {
+  const drop = o.prevScore - o.score;
+  const since = o.prevAt ? ` since your scan on ${dayText(o.prevAt)}` : " since your last scan";
+  const intro = o.byAdmin ? `We ran a fresh scan of ${o.host} for you. Here is what changed${since}.` : `Your scheduled scan of ${o.host} is done. Here is what changed${since}.`;
+  const introHtml = o.byAdmin ? `We ran a fresh scan of ${o.host} for you. Here is what changed.` : `Your scheduled scan of ${o.host} is done. Here is what changed.`; // the date is in the header
+  const scoreLine = drop !== 0 ? `Overall score: ${o.prevScore} → ${o.score} (${signed(-drop)})` : `Overall score: ${o.score} / 100 (no change)`;
+  const ch = o.change;
+  const changeLines = ch
+    ? [
+        ...(ch.visual != null ? [`About ${ch.visual}% of the page looks different`] : []),
+        ...(ch.text != null ? [`About ${ch.text}% of the text changed`] : []),
+        ...(ch.title ? [`Title changed from “${ch.title.from}” to “${ch.title.to}”`] : []),
+      ]
+    : [];
+  const moreFixed = o.fixedCount - o.fixed.length;
+  const footer = "You get these emails because scheduled scans and alerts are on for this site. You can change this under Account on Pagelyt.";
+
+  const text = [
+    "Hello,",
+    "",
+    intro,
+    "",
+    scoreLine,
+    ...(o.areas.length ? ["", "Area scores:", ...o.areas.map((a) => `• ${a.name}: ${a.from} → ${a.to} (${signed(a.to - a.from)})`)] : []),
+    ...(o.newHigh.length ? ["", `New high-priority issue${o.newHigh.length > 1 ? "s" : ""}:`, ...o.newHigh.map((t) => `• ${t}`)] : []),
+    ...(o.fixedCount ? ["", `Fixed since last scan (${o.fixedCount}):`, ...o.fixed.map((t) => `• ${t}`), ...(moreFixed > 0 ? [`• and ${moreFixed} more`] : [])] : []),
+    ...(ch ? ["", "Your homepage changed since the last scan:", ...changeLines.map((t) => `• ${t}`), "If you did not make this change, check the site now: it may have been hacked."] : []),
+    "",
+    `See the full report: ${o.link}`,
+    "",
+    "Questions? Just reply to this email.",
+    "",
+    "Pagelyt",
+    "",
+    `${footer} ${o.accountLink}`,
+  ].join("\n");
+
+  // Dashboard palette (app/globals.css): purple brand, lilac surfaces, good / ok / bad tones at 80 and 50.
+  const h = escapeHtml;
+  const C = { brand: "#7a3fd0", brandDark: "#4f2394", lilac: "#f7f1ff", lilac2: "#efe4ff", line: "#e8e1f2", ink: "#1d1020", muted: "#5c4752" };
+  const TONE = { good: { fg: "#2f9e72", bg: "#dff4ec", ink: "#135a3f" }, ok: { fg: "#d98a0b", bg: "#fff2d9", ink: "#6b4300" }, bad: { fg: "#d6453d", bg: "#fde6e4", ink: "#8a1f19" } };
+  const toneOf = (n: number) => TONE[n >= 80 ? "good" : n >= 50 ? "ok" : "bad"];
+  const deltaPill = (d: number) => {
+    const t = d > 0 ? TONE.good : d < 0 ? TONE.bad : { bg: C.lilac2, ink: C.muted };
+    return `<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:${t.bg};color:${t.ink};font-size:12px;font-weight:bold;white-space:nowrap">${d > 0 ? "▲" : d < 0 ? "▼" : "•"} ${d === 0 ? "no change" : signed(d)}</span>`;
+  };
+  const badge = (n: number, size = 13) => {
+    const t = toneOf(n);
+    return `<span style="display:inline-block;min-width:30px;padding:3px 7px;border-radius:8px;background:${t.bg};color:${t.ink};font-size:${size}px;font-weight:bold;text-align:center">${n}</span>`;
+  };
+  const card = (tone: { fg: string; bg: string; ink: string }, icon: string, title: string, body: string) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 0;background:${tone.bg};border-left:4px solid ${tone.fg};border-radius:10px"><tr><td style="padding:12px 14px">
+<p style="margin:0 0 6px;font-size:13px;font-weight:bold;color:${tone.ink}">${icon}&nbsp; ${h(title)}</p>${body}</td></tr></table>`;
+  const list = (items: string[], color: string) => `<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:${color}">${items.map((t) => `<li>${h(t)}</li>`).join("")}</ul>`;
+  const t = toneOf(o.score);
+  const areaRows = o.areas
+    .map((a) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line};font-size:14px;color:${C.ink}">${h(a.name)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid ${C.line};white-space:nowrap;font-size:13px;color:${C.muted}">${a.from} → ${badge(a.to)} ${deltaPill(a.to - a.from)}</td></tr>`)
+    .join("");
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${C.line}">
+<tr><td bgcolor="${C.brand}" style="padding:20px 22px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark});color:#fff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="font-size:18px;font-weight:bold;color:#fff">Pagelyt</td>
+<td align="right"><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">${o.byAdmin ? "Fresh scan" : "Scan alert"}</span></td>
+</tr></table>
+<p style="margin:16px 0 0;font-size:24px;font-weight:bold;color:#fff">${h(o.host)}</p>
+<p style="margin:4px 0 0;font-size:13px;color:#e2cfff">${o.prevAt ? `Compared with your scan on ${dayText(o.prevAt)}` : "Compared with your last scan"}</p>
+</td></tr>
+<tr><td style="padding:22px">
+<p style="margin:0 0 16px;font-size:15px;line-height:1.55">Hello,<br>${h(introHtml)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.lilac};border:1px solid ${C.line};border-radius:12px"><tr>
+<td width="86" style="padding:16px 0 16px 16px"><div style="width:68px;height:68px;line-height:68px;border-radius:50%;background:${t.bg};border:4px solid ${t.fg};text-align:center;font-size:24px;font-weight:bold;color:${t.ink}">${o.score}</div></td>
+<td style="padding:16px">
+<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:${C.muted}">Overall score</p>
+<p style="margin:0 0 6px;font-size:15px;color:${C.ink}">${drop !== 0 ? `${o.prevScore} → <b>${o.score}</b> / 100` : `<b>${o.score}</b> / 100`}</p>
+${deltaPill(-drop)}
+</td></tr></table>
+${o.areas.length ? `<p style="margin:20px 0 4px;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:${C.brand}">Area scores</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${areaRows}</table>` : ""}
+${o.newHigh.length ? card(TONE.bad, "⚠", `New high-priority issue${o.newHigh.length > 1 ? "s" : ""}`, list(o.newHigh, TONE.bad.ink)) : ""}
+${o.fixedCount ? card(TONE.good, "✓", `Fixed since last scan (${o.fixedCount})`, list([...o.fixed, ...(moreFixed > 0 ? [`and ${moreFixed} more`] : [])], TONE.good.ink)) : ""}
+${ch ? card(TONE.ok, "◐", "Your homepage changed", `${list(changeLines, TONE.ok.ink)}<p style="margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:bold;color:${TONE.bad.ink}">If you did not make this change, check the site now: it may have been hacked.</p>`) : ""}
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td bgcolor="${C.brand}" style="border-radius:999px;background:${C.brand}"><a href="${h(o.link)}" style="display:inline-block;padding:12px 24px;border-radius:999px;color:#fff;text-decoration:none;font-weight:bold;font-size:15px">View full report →</a></td></tr></table>
+<p style="margin:22px 0 0;font-size:14px;line-height:1.55;color:${C.muted}">Questions? Just reply to this email.<br><b style="color:${C.brand}">Pagelyt</b></p>
+</td></tr></table>
+<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:540px">You get these emails because scheduled scans and alerts are on for this site. You can change this under <a href="${h(o.accountLink)}" style="color:${C.brand}">Account</a> on Pagelyt.</p>
+</td></tr></table></body></html>`;
+  return { from: bookingFrom(), to: o.to, subject: o.subject, text, html, replyTo: contact() };
+}
+
 /* ---------- Consultation bookings ---------- */
 
 type BookingMail = { id: string; starts_at: string; ends_at: string; session: string; name: string; email: string; website: string | null; message: string | null; timezone: string | null; meet_url: string | null };
