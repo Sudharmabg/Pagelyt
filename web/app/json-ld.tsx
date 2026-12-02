@@ -1,4 +1,27 @@
-import { SITE_URL } from "./site-config";
+import { FOUNDER, FOUNDER_ID, ORG_ID, SITE_NAME, SITE_URL, WEBSITE_ID } from "./site-config";
+
+/** The one Pagelyt Organization, by id plus the basics, so any page's structured data names the same brand. */
+export const orgRef = () => ({
+  "@type": "Organization",
+  "@id": ORG_ID,
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+});
+
+/** The Pagelyt WebSite, by id. */
+export const siteRef = () => ({ "@type": "WebSite", "@id": WEBSITE_ID, name: SITE_NAME, url: SITE_URL });
+
+/** The founder and blog author. */
+export const founderLd = () => ({
+  "@type": "Person",
+  "@id": FOUNDER_ID,
+  name: FOUNDER.name,
+  jobTitle: FOUNDER.role,
+  url: `${SITE_URL}/about#founder`,
+  sameAs: FOUNDER.profiles,
+  worksFor: { "@id": ORG_ID },
+});
 
 export function JsonLd({ data }: { data: object }) {
   return (

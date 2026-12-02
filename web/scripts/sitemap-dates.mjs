@@ -2,7 +2,7 @@
 // files that hold its content. The sitemap used to say every page changed "now", which makes Google ignore lastmod.
 // Run `npm run sitemap:dates` before a deploy when content has changed, and commit the result.
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 const today = new Date().toISOString().slice(0, 10);
 const day = (files) => {
@@ -35,6 +35,36 @@ const groups = {
 const out = { "": day(["app/page.tsx", "app/home-parts.tsx", "app/content.ts"]) };
 for (const r of statics) out[r] = day([page(r)]);
 for (const [k, files] of Object.entries(groups)) out[k] = day(files);
+/* Each blog post gets its own dates: published = the first commit that added its slug, updated = the newest line in
+   its block (git blame, so uncommitted edits count as today). They feed the post's byline, BlogPosting schema and
+   its sitemap lastmod. */
+const POST_FILES = ["app/blog-data.ts", "app/blog-posts-more.ts", "app/blog-posts-google.ts"];
+const postDates = {};
+const git = (args) => {
+  try {
+    return execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 << 20 });
+  } catch {
+    return "";
+  }
+};
+for (const file of POST_FILES) {
+  const lines = readFileSync(file, "utf8").split("\n");
+  const starts = [];
+  lines.forEach((l, i) => {
+    const m = /^\s{4}slug: "([^"]+)"/.exec(l);
+    if (m) starts.push([m[1], i + 1]);
+  });
+  starts.forEach(([slug, from], k) => {
+    const to = k + 1 < starts.length ? starts[k + 1][1] - 1 : lines.length;
+    const times = [...git(["blame", "--line-porcelain", "-L", `${from},${to}`, "--", file]).matchAll(/^committer-time (\d+)$/gm)].map((m) => +m[1]);
+    const updated = times.length ? new Date(Math.max(...times) * 1000).toISOString().slice(0, 10) : today;
+    const first = git(["log", "--reverse", "--format=%cs", "-S", `slug: "${slug}"`, "--", ...POST_FILES]).trim().split("\n")[0];
+    const published = first || today;
+    postDates[slug] = { published, updated: updated < published ? published : updated };
+    out[`/blog/${slug}`] = postDates[slug].updated;
+  });
+}
+
 const fallback = day(["."]) || new Date().toISOString().slice(0, 10);
 
 const rows = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v || fallback)},`).join("\n");
@@ -46,6 +76,8 @@ export const SITEMAP_DATES: Record<string, string> = {
 ${rows}
 };
 export const SITEMAP_DEFAULT_DATE = ${JSON.stringify(fallback)};
+/** Per blog post: first published and last updated (YYYY-MM-DD). */
+export const POST_DATES: Record<string, { published: string; updated: string }> = ${JSON.stringify(postDates, null, 2)};
 `
 );
 console.log(`wrote app/sitemap-dates.ts (${Object.keys(out).length} entries)`);

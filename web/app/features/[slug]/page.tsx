@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FEATURES, featureBySlug } from "../../features-data";
-import { JsonLd, crumbLd, faqLd } from "../../json-ld";
+import { JsonLd, crumbLd, faqLd, orgRef, siteRef } from "../../json-ld";
 import { CtaBand, PageHero } from "../../page-shell";
 import { MainCta } from "../../main-cta";
 import { SiteFooter, SiteNav } from "../../site-chrome";
@@ -59,13 +59,13 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
           name: f.title,
           description: f.description,
           url: `${SITE_URL}/features/${f.slug}`,
-          isPartOf: { "@type": "WebSite", name: "Pagelyt", url: SITE_URL },
+          isPartOf: siteRef(),
           mainEntity: {
             "@type": "Service",
             name: f.name,
             description: answer ?? f.description,
             serviceType: f.area ? "Website audit" : "Website analysis",
-            provider: { "@type": "Organization", name: "Pagelyt", url: SITE_URL },
+            provider: orgRef(),
             areaServed: "Worldwide",
           },
           relatedLink: [...posts.map((p) => `${SITE_URL}/blog/${p}`), ...tools.map((t) => `${SITE_URL}/tools/${t}`)],

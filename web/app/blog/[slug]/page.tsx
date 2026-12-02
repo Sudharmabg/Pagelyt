@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AUTHOR, POSTS, postBySlug, readMins } from "../../blog-data";
-import { JsonLd, crumbLd, faqLd } from "../../json-ld";
+import { JsonLd, crumbLd, faqLd, founderLd, orgRef } from "../../json-ld";
+import { POST_DATES, SITEMAP_DEFAULT_DATE } from "../../sitemap-dates";
 import { CtaBand, PageHero } from "../../page-shell";
 import { SiteFooter, SiteNav } from "../../site-chrome";
 import { SITE_URL } from "../../site-config";
@@ -24,6 +25,10 @@ const keywordsFor = (slug: string, kw: string[]) => {
   return all.filter((k, i) => all.findIndex((x) => x.toLowerCase() === k.toLowerCase()) === i);
 };
 
+/** Published and last-updated dates (from git, see scripts/sitemap-dates.mjs). */
+const datesFor = (slug: string) => POST_DATES[slug] ?? { published: SITEMAP_DEFAULT_DATE, updated: SITEMAP_DEFAULT_DATE };
+const longDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));
 }
@@ -38,7 +43,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     keywords: keywordsFor(p.slug, p.keywords),
     authors: [{ name: AUTHOR }],
     alternates: { canonical: `/blog/${p.slug}` },
-    openGraph: { type: "article", title: p.title, description: p.description, url: `/blog/${p.slug}`, authors: [AUTHOR] },
+    openGraph: {
+      type: "article",
+      title: p.title,
+      description: p.description,
+      url: `/blog/${p.slug}`,
+      authors: [`${SITE_URL}/about#founder`],
+      publishedTime: datesFor(p.slug).published,
+      modifiedTime: datesFor(p.slug).updated,
+    },
   };
 }
 
@@ -57,6 +70,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
     .map(postBySlug)
     .filter((x): x is NonNullable<typeof x> => !!x);
   const tools = toolsForPost(p.slug);
+  const dates = datesFor(p.slug);
 
   return (
     <>
@@ -81,8 +95,10 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           ],
           relatedLink: related.map((r) => `${SITE_URL}/blog/${r.slug}`),
           articleSection: p.tag,
-          author: { "@type": "Person", name: AUTHOR },
-          publisher: { "@type": "Organization", name: "Pagelyt", logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` } },
+          datePublished: dates.published,
+          dateModified: dates.updated,
+          author: founderLd(),
+          publisher: orgRef(),
           mainEntityOfPage: `${SITE_URL}/blog/${p.slug}`,
           image: `${SITE_URL}/blog/${p.slug}/opengraph-image`,
         }}
@@ -92,7 +108,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <main>
         <PageHero h1={p.h1} lead={p.lead}>
           <p className="post-byline">
-            <span className="post-tag">{p.tag}</span> By {AUTHOR} · {readMins(p)} min read
+            <span className="post-tag">{p.tag}</span> By <Link href="/about#founder">{AUTHOR}</Link> ·{" "}
+            {dates.updated > dates.published ? "Updated " : ""}
+            <time dateTime={dates.updated}>{longDate(dates.updated)}</time> · {readMins(p)} min read
           </p>
           <QuickAnswer text={answer} label="The short answer" />
         </PageHero>
@@ -115,7 +133,8 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
                 ))}
               </div>
               <p className="post-author">
-                Written by <strong>{AUTHOR}</strong> at Pagelyt.
+                Written by <Link href="/about#founder"><strong>{AUTHOR}</strong></Link>, founder of Pagelyt. First published{" "}
+                <time dateTime={dates.published}>{longDate(dates.published)}</time>.
               </p>
             </article>
           </div>

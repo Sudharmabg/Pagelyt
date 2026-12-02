@@ -37,7 +37,7 @@ const BASE: ModScore[] = [
 
 const AUDIENCE = {
   biz: {
-    sub: `One clear score across ${inWords(AREA_COUNT)} areas, with every fix explained in plain English and ranked by impact. Nothing to install.`,
+    sub: `Pagelyt gives you one clear score across ${inWords(AREA_COUNT)} areas, with every fix explained in plain English and ranked by impact. Nothing to install.`,
     cta: "Analyse My Website",
     adv: [
       "Free to start, nothing to install",

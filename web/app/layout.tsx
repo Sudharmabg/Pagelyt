@@ -24,24 +24,24 @@ const body = Inter({
   subsets: ["latin"],
 });
 
-const TITLE = "Free SEO, GEO, Speed & Accessibility Audit + Google Data";
+const TITLE = "Free SEO, GEO, Speed & Accessibility Audit";
 const DESCRIPTION =
   "Free AI website audit: SEO, GEO for AI search, speed, accessibility and security, with Search Console, GA4 and Google Ads data on every fix.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${TITLE} | ${SITE_NAME}`, template: `%s | ${SITE_NAME}` },
+  title: { default: `${SITE_NAME}: ${TITLE}`, template: `%s | ${SITE_NAME}` },
   description: DESCRIPTION,
   applicationName: SITE_NAME,
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
-    title: `${TITLE} | ${SITE_NAME}`,
+    title: `${SITE_NAME}: ${TITLE}`,
     description: DESCRIPTION,
     url: "/",
   },
-  twitter: { card: "summary_large_image", title: `${TITLE} | ${SITE_NAME}`, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME}: ${TITLE}`, description: DESCRIPTION },
   robots: { index: true, follow: true },
 };
 

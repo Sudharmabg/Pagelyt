@@ -305,7 +305,7 @@ export const MORE_POSTS: Post[] = [
         ],
       },
       {
-        p: "Pagelyt's GEO check reads your robots.txt and flags AI crawlers that are blocked. See [how to unblock AI crawlers](/fix/ai-blocked), or [run a free scan](/) to check yours now.",
+        p: "Pagelyt's [GEO check](/features/geo) reads your robots.txt and flags AI crawlers that are blocked. Test a single rule with the free [robots.txt tester](/tools/robots-txt-tester), see which bots can reach you with the [AI bot checker](/tools/ai-bot-checker), read [how to unblock AI crawlers](/fix/ai-blocked), or [run a free Pagelyt scan](/) to check the whole site.",
       },
     ],
     faq: [
@@ -403,7 +403,7 @@ export const MORE_POSTS: Post[] = [
         p: "llms-full.txt is an optional companion file that contains the full text of your key pages in one Markdown document, so an AI tool can read everything in one request. It's mostly used by documentation sites. Most small business websites don't need one.",
       },
       {
-        p: "Pagelyt checks whether your site has an llms.txt file as part of its GEO score. [Run a free scan](/) to see where you stand.",
+        p: "Pagelyt checks whether your site has an llms.txt file as part of its [GEO score](/features/geo). Make one in a minute with the free [llms.txt generator](/tools/llms-txt-generator), make sure AI crawlers can reach it with the [robots.txt guide for AI crawlers](/blog/robots-txt-for-ai-crawlers), or [run a free Pagelyt scan](/) to see where you stand.",
       },
     ],
     faq: [
@@ -434,7 +434,7 @@ export const MORE_POSTS: Post[] = [
   {
     slug: "schema-markup-guide",
     tag: "SEO",
-    title: "Schema Markup Explained: A Beginner's Guide to JSON-LD",
+    title: "What Is Schema Markup? A Beginner's Guide to JSON-LD",
     description:
       "What is schema markup? A beginner's guide to structured data: how JSON-LD works, which types most sites need, rich results and how to test your markup.",
     h1: "Schema markup explained: a beginner's guide to structured data.",
@@ -511,7 +511,7 @@ export const MORE_POSTS: Post[] = [
         ],
       },
       {
-        p: "Pagelyt checks every page it scans for structured data. [Run a free audit](/) to see what your site is missing.",
+        p: "Pagelyt checks every page it scans for structured data. Write your first block with the free [schema markup generator](/tools/schema-markup-generator), check many pages at once with the [bulk schema checker](/tools/bulk-schema-checker), follow the fix guide for [missing structured data](/fix/no-structured-data), or [run a free Pagelyt audit](/) to see what your site is missing.",
       },
     ],
     faq: [
@@ -624,7 +624,7 @@ export const MORE_POSTS: Post[] = [
         ],
       },
       {
-        tip: "Chasing 100 is rarely worth it. Aim to pass Core Web Vitals in field data, and get the lab score into the green or high orange.",
+        tip: "Chasing 100 is rarely worth it. Aim to pass Core Web Vitals in field data, and get the lab score into the green or high orange. Pagelyt's [speed check](/features/performance) runs the same Lighthouse tests and ranks each fix by impact, so you know what to do first.",
       },
     ],
     faq: [
@@ -869,7 +869,7 @@ export const MORE_POSTS: Post[] = [
   {
     slug: "meta-title-and-description-guide",
     tag: "SEO",
-    title: "How to Write Title Tags and Meta Descriptions for Clicks",
+    title: "How to Write a Meta Description (and Title Tag) for Clicks",
     description:
       "How to write a meta description and title tag that get clicks: ideal lengths, examples, what to include and why Google sometimes rewrites them.",
     h1: "How to write title tags and meta descriptions that get clicks.",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRICING_ON } from "../site-config";
-import { JsonLd, crumbLd } from "../json-ld";
+import { FOUNDER, ORG_ID, PRICING_ON, SITE_URL } from "../site-config";
+import { JsonLd, crumbLd, founderLd, orgRef } from "../json-ld";
 import { CtaBand, PageHero } from "../page-shell";
 import { SiteFooter, SiteNav } from "../site-chrome";
 import { AREA_COUNT } from "../counts";
@@ -27,6 +27,16 @@ export default function AboutPage() {
           ["Home", "/"],
           ["About", "/about"],
         ])}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          url: `${SITE_URL}/about`,
+          name: "About Pagelyt",
+          about: { "@id": ORG_ID },
+          mainEntity: { ...orgRef(), founder: founderLd() },
+        }}
       />
       <SiteNav />
       <main>
@@ -60,6 +70,32 @@ export default function AboutPage() {
                   <p>{d}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="sec" id="founder" aria-labelledby="founder-h">
+          <div className="container">
+            <div className="prose" style={{ maxWidth: 760 }}>
+              <h2 id="founder-h">Who builds Pagelyt.</h2>
+              <p>
+                Pagelyt is built by <strong>{FOUNDER.name}</strong>, its founder. {FOUNDER.name} designs the checks, writes
+                the fix guides and every post on the <Link href="/blog">Pagelyt blog</Link>, and runs the one-to-one{" "}
+                <Link href="/consultation">website consultations</Link>.
+              </p>
+              <p>
+                The aim is simple: explain what is wrong with a website, and how to fix it, in words anyone can act on.
+                Find {FOUNDER.name} on{" "}
+                {FOUNDER.profiles.map((u, i) => (
+                  <span key={u}>
+                    {i > 0 && ", "}
+                    <a href={u} rel="me noopener" target="_blank">
+                      {new URL(u).hostname.replace(/^www\./, "").split(".")[0].replace(/^./, (c) => c.toUpperCase())}
+                    </a>
+                  </span>
+                ))}
+                .
+              </p>
             </div>
           </div>
         </section>

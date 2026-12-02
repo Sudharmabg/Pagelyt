@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { JsonLd, crumbLd, faqLd } from "../../json-ld";
+import { JsonLd, crumbLd, faqLd, orgRef } from "../../json-ld";
 import { CtaBand, PageHero } from "../../page-shell";
 import { GoogleStrip, hasGoogleNote } from "../google-strip";
 import { SiteFooter, SiteNav } from "../../site-chrome";
@@ -88,7 +88,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           browserRequirements: "Requires JavaScript",
           isAccessibleForFree: true,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-          provider: { "@type": "Organization", name: "Pagelyt", url: SITE_URL },
+          provider: orgRef(),
         }}
       />
       <SiteNav />

@@ -1,8 +1,8 @@
 import Home from "./home";
 import { POSTS } from "./blog-data";
 import { PLANS } from "./content";
-import { JsonLd } from "./json-ld";
-import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SOCIAL_PROFILES } from "./site-config";
+import { JsonLd, founderLd } from "./json-ld";
+import { CONTACT_EMAIL, FOUNDER_ID, ORG_ID, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SOCIAL_PROFILES, WEBSITE_ID } from "./site-config";
 
 export default function Page() {
   return (
@@ -13,18 +13,23 @@ export default function Page() {
           "@graph": [
             {
               "@type": "Organization",
+              "@id": ORG_ID,
               name: SITE_NAME,
-              alternateName: "Pagelyt.dev",
+              alternateName: SITE_ALT_NAMES,
               url: SITE_URL,
+              description: SITE_DESCRIPTION,
               sameAs: SOCIAL_PROFILES,
               slogan: SITE_TAGLINE,
-              logo: `${SITE_URL}/logo.png`,
+              logo: { "@type": "ImageObject", url: `${SITE_URL}/logo.png` },
+              founder: { "@id": FOUNDER_ID },
               contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: CONTACT_EMAIL, url: `${SITE_URL}/contact` },
             },
-            { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
+            { "@type": "WebSite", "@id": WEBSITE_ID, name: SITE_NAME, alternateName: SITE_ALT_NAMES, url: SITE_URL, publisher: { "@id": ORG_ID }, inLanguage: "en" },
+            founderLd(),
             {
               "@type": "SoftwareApplication",
               name: SITE_NAME,
+              publisher: { "@id": ORG_ID },
               applicationCategory: "BusinessApplication",
               operatingSystem: "Web",
               description: SITE_DESCRIPTION,

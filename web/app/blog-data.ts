@@ -212,7 +212,7 @@ export const POSTS: Post[] = [
         p: "Tools such as Lighthouse produce lab data: a simulated load on a set device and network. Google's rankings use field data from real Chrome users (the Chrome UX Report). Lab scores are great for diagnosing problems; field data tells you what visitors actually experience. Small or new sites often don't have enough traffic for field data, so lab data is the best guide.",
       },
       {
-        tip: "Pagelyt's Performance Intelligence check measures LCP, CLS and Total Blocking Time (a lab stand-in for INP) and lists the specific images, scripts and requests slowing the page down.",
+        tip: "Pagelyt's [speed check](/features/performance) measures LCP, CLS and Total Blocking Time (a lab stand-in for INP) and lists the specific images, scripts and requests slowing the page down. If your score is low, start with [why your website is slow](/blog/why-is-my-website-slow) and [what your PageSpeed Insights score means](/blog/pagespeed-insights-score-explained).",
       },
       {
         p: "Want the full list of speed problems, not just the scores? Read [why your website is slow](/blog/why-is-my-website-slow), or [run a free speed test](/) on your own site.",
@@ -600,7 +600,7 @@ export const POSTS: Post[] = [
         p: "Yes. Many accessibility fixes are also SEO fixes: descriptive alt text helps image search, clear heading structure helps search engines and AI tools understand your content, and meaningful link text improves internal linking signals.",
       },
       {
-        tip: "Pagelyt's Accessibility Intelligence check runs Google Lighthouse accessibility audits plus its own WCAG-oriented checks, and explains each issue in plain English with how to fix it.",
+        tip: "Pagelyt's [accessibility check](/features/accessibility) runs Google Lighthouse accessibility audits plus its own WCAG-oriented checks, and explains each issue in plain English with how to fix it. Use the [WCAG checklist](/features/wcag-checklist) to see every A and AA criterion, and the guide to [labelling form fields](/fix/form-labels) for one of the most common failures.",
       },
     ],
     faq: [
