@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagelyt reel: Google now shows your AI clicks</title>
+<!-- Search Console's new AI click data (1 Dec 2026). One file, two variants, on marketing/tools/reel-base.
+       (none)   Instagram, hook A: "Google's AI is sending people to websites. Is it sending them to yours?"   voice/
+       ?li      LinkedIn, hook D: "Is AI sending your business customers?" (owners, company teams, agencies)   voice-li/
+     Add ?silent (Instagram trending-audio cut) or ?captions (word captions), and &play to watch.
+     The click chart is an ILLUSTRATION (no Google UI or logo); the bot checker card, GEO area card and Fix first table are real Pagelyt UI. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../tools/reel-base.css">
+<style>
+  /* 1 · AI orb sending clicks */
+  .flip { position:relative; width:960px; height:206px; }
+  .flip h1 { position:absolute; left:0; right:0; top:0; font-size:108px; }
+  .orbbox { position:relative; width:960px; height:620px; }
+  .orb { position:absolute; left:405px; top:10px; width:150px; height:150px; border-radius:50%; display:grid; place-items:center;
+         background:radial-gradient(circle at 35% 30%, #fff 0 6%, #ba8aff 30%, #6a30bd 70%); color:#fff; font:900 54px/1 Archivo; letter-spacing:.02em; }
+  .orb::after { content:""; position:absolute; inset:-14px; border-radius:50%; border:4px solid rgba(186,138,255,.5); }
+  .site { position:absolute; width:455px; height:120px; border-radius:28px; background:#fff; box-shadow:0 20px 50px rgba(18,48,63,.1), 0 0 0 2px rgba(18,48,63,.05);
+          display:flex; align-items:center; justify-content:space-between; padding:0 30px; font:700 32px/1 Inter; color:var(--ink); }
+  .site b { font:800 38px/1 Archivo; font-variation-settings:"wdth" 90; color:var(--muted); } .site small { font:600 24px/1 Inter; color:var(--muted); margin-left:6px; }
+  .site.lit { box-shadow:0 20px 50px rgba(106,48,189,.18), 0 0 0 4px #ba8aff; } .site.lit b { color:var(--purple); }
+  .site.me { background:#f3efea; color:#9aa3a8; } .site.me b { color:var(--red); }
+  .dot { position:absolute; width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:50%; background:#6a30bd; box-shadow:0 0 0 6px rgba(186,138,255,.35); opacity:0; }
+  /* 2 · clicks split */
+  .newb { display:inline-flex; align-items:center; gap:14px; padding:16px 28px; border-radius:99px; background:var(--red); color:#fff; font:800 30px/1 Inter; letter-spacing:.06em; box-shadow:0 16px 36px rgba(210,59,59,.3); }
+  .bars .lbl { display:flex; justify-content:space-between; font:700 34px/1 Inter; margin-top:30px; } .bars .lbl:first-of-type { margin-top:6px; }
+  .bars .lbl b { font:800 44px/1 Archivo; font-variation-settings:"wdth" 90; }
+  .bars .track { margin-top:16px; height:56px; border-radius:18px; background:#f3ede6; overflow:hidden; }
+  .bars .track i { display:block; height:100%; border-radius:18px; }
+  .bars .web i { background:#9fb3c8; } .bars .aib i { background:linear-gradient(90deg,#ba8aff,#6a30bd); }
+  .bars .note { margin-top:26px; font:500 24px/1 Inter; color:var(--muted); }
+  /* 3 · where to find it (cursor clicks) */
+  .path { position:relative; width:760px; display:flex; flex-direction:column; align-items:center; gap:46px; }
+  .path .step { position:relative; z-index:1; width:640px; padding:34px 36px; border-radius:30px; background:#fff; box-shadow:0 20px 50px rgba(18,48,63,.1), 0 0 0 2px rgba(18,48,63,.05);
+                display:flex; align-items:center; gap:24px; font:700 44px/1 Inter; text-align:left; }
+  .path .step i { flex:none; width:66px; height:66px; border-radius:20px; background:#efe4fb; color:var(--purple); display:grid; place-items:center; font:800 34px/1 Archivo; font-style:normal; }
+  .path .step.on { background:var(--purple); color:#fff; } .path .step.on i { background:#fff; }
+  .path .line { position:absolute; left:50%; top:60px; bottom:60px; width:6px; margin-left:-3px; background:repeating-linear-gradient(#d9c8f2 0 14px, transparent 14px 26px); }
+  .path .ripple { position:absolute; width:40px; height:40px; margin:-20px 0 0 -20px; border-radius:50%; border:5px solid var(--purple); opacity:0; z-index:3; }
+  .path .cursor { z-index:4; }
+  /* 4 · 1 in 3 */
+  .big13 { font:900 210px/.9 Archivo; font-variation-settings:"wdth" 80; letter-spacing:-.03em; color:var(--purple); } .big13 small { display:block; font:800 64px/1 Archivo; color:var(--ink); letter-spacing:-.02em; }
+  .people { display:flex; gap:46px; }
+  .person { position:relative; width:170px; height:200px; }
+  .person svg { width:170px; height:200px; } .person svg * { fill:#d9cfc5; }
+  .person.new svg * { fill:var(--purple); }
+  .person .tag { position:absolute; left:50%; top:-58px; transform:translateX(-50%); padding:10px 18px; border-radius:99px; background:var(--green); color:#fff; font:700 24px/1 Inter; white-space:nowrap; opacity:0; }
+  /* 5 · gauge */
+  .gauge { position:relative; width:640px; height:430px; }
+  .gauge svg { width:640px; height:360px; overflow:visible; }
+  .gauge .val { position:absolute; left:0; right:0; bottom:0; font:800 46px/1 Archivo; }
+  .chips { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+  .chips span { display:flex; align-items:center; gap:12px; padding:20px 28px; border-radius:99px; background:#fff; font:700 32px/1 Inter; box-shadow:0 0 0 2px rgba(18,48,63,.08); }
+  .chips span i { width:38px; height:38px; border-radius:50%; border:4px solid #e6dcd2; display:grid; place-items:center; font:800 20px/1 Inter; font-style:normal; color:transparent; }
+  .chips span.done i { border-color:transparent; background:var(--green); color:#fff; }
+  /* 6 · flip card */
+  .flipwrap { perspective:1400px; }
+  .botcard { width:640px; position:relative; border-radius:34px; overflow:hidden; box-shadow:0 40px 90px rgba(18,48,63,.18); backface-visibility:hidden; }
+  .botcard img { width:100%; display:block; }
+  .duo { display:flex; flex-direction:column; gap:26px; align-items:center; }
+  .duo .area { width:500px; border-radius:26px; overflow:hidden; box-shadow:0 30px 70px rgba(18,48,63,.14); } .duo .area img { width:100%; display:block; }
+  .duo .shot { width:960px; }
+  /* LinkedIn: deck */
+  .deck .row { transform-origin:50% 50%; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ba8aff"/><stop offset=".5" stop-color="#fe79a2"/><stop offset=".78" stop-color="#febc77"/><stop offset="1" stop-color="#68cea7"/></linearGradient>
+    <linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#d23b3b"/><stop offset=".5" stop-color="#febc77"/><stop offset="1" stop-color="#1f9d6b"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="url(#gb)" stroke-width="26" stroke-linecap="round"/><path d="M100 108 L146 62" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="108" r="14" fill="#2a1f3d"/></symbol>
+  <symbol id="ribbons" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice">
+    <path d="M -160 460 C 280 420, 940 20, 1600 30" stroke="#ba8aff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 342, 940 54, 1600 126" stroke="#d3b6ff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 264, 940 88, 1600 222" stroke="#68cea7" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 186, 940 122, 1600 318" stroke="#febc77" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 108, 940 156, 1600 414" stroke="#fe79a2" stroke-width="48" fill="none"/>
+  </symbol>
+  <symbol id="cur" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15 L12.5 22 L15.5 20.6 L12 13.8 L19 13.8 Z" fill="#12303f" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+  <symbol id="person" viewBox="0 0 170 200"><circle cx="85" cy="52" r="44"/><path d="M8 196 C 8 128, 162 128, 162 196 Z"/></symbol>
+</svg>
+
+<div id="stage">
+  <svg class="arcs" id="arcs"><use href="#ribbons"/></svg>
+
+  <!-- 1 · hook: AI sends clicks to other sites, not yours (cover) -->
+  <section class="scene" id="sc1"><div class="block">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <div class="flip" data-own><h1 id="h1a"></h1><h1 id="h1b"></h1></div>
+    <div class="orbbox" id="orbbox" data-own>
+      <div class="orb" id="orb">AI</div>
+      <div class="site" style="left:0;top:330px"><span>storeone.com</span><b><span class="cnt">0</span><small>clicks</small></b></div>
+      <div class="site" style="left:505px;top:330px"><span>bestpicks.com</span><b><span class="cnt">0</span><small>clicks</small></b></div>
+      <div class="site" style="left:0;top:480px"><span>shopnow.com</span><b><span class="cnt">0</span><small>clicks</small></b></div>
+      <div class="site me" id="mine" style="left:505px;top:480px"><span>yoursite.com</span><b><span>0</span><small>clicks</small></b></div>
+    </div>
+  </div></section>
+
+  <!-- 2 · the news: clicks split into web vs AI -->
+  <section class="scene" id="sc2"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="newb" id="newb" data-own>NEW · SEARCH CONSOLE</span>
+    <h2>Your clicks from<br><em>Google's AI</em></h2>
+    <div class="card bars">
+      <div class="lbl"><span id="webLbl">All Google clicks</span><b id="webN">1,240</b></div><div class="track web"><i id="webBar" style="width:100%"></i></div>
+      <div class="lbl" id="aiRow" style="opacity:0"><span>AI features <span style="color:var(--muted); font-weight:600">(AI Overviews + AI Mode)</span></span><b id="aiN" style="color:var(--purple)">0</b></div>
+      <div class="track aib" id="aiTrack" style="opacity:0"><i id="aiBar" style="width:0"></i></div>
+      <p class="note">Illustration · last 28 days</p>
+    </div>
+  </div></section>
+
+  <!-- 3 · where (Instagram) -->
+  <section class="scene" id="sc3"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="kicker">Where to find it</span>
+    <h2>3 clicks <em>away</em></h2>
+    <div class="path" id="path" data-own><div class="line"></div>
+      <div class="step"><i>1</i>Search Console</div>
+      <div class="step"><i>2</i>Performance</div>
+      <div class="step"><i>3</i>Generative AI report</div>
+      <div class="ripple" id="rip"></div><svg class="cursor" id="cur3"><use href="#cur"/></svg>
+    </div>
+  </div></section>
+
+  <!-- 3L · what to look at (LinkedIn) -->
+  <section class="scene" id="sc3L"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2>What to <em>look at</em></h2>
+    <div class="rows deck" id="deck" data-own>
+      <div class="row"><span class="n">1</span><div><b>The generative AI report</b><span>Search Console → Performance</span></div></div>
+      <div class="row"><span class="n">2</span><div><b>AI clicks vs web clicks</b><span>How much of your traffic AI sends</span></div></div>
+      <div class="row"><span class="n">3</span><div><b>Which topics AI sends</b><span>The new AI query groups</span></div></div>
+    </div>
+  </div></section>
+
+  <!-- 4 · nearly 1 in 3 -->
+  <section class="scene" id="sc4"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <div class="big13" id="big13" data-own><small>Nearly</small>1 in 3</div>
+    <div class="people" id="people" data-own>
+      <div class="person new"><span class="tag" id="newTag">new visitor</span><svg><use href="#person"/></svg></div>
+      <div class="person"><svg><use href="#person"/></svg></div>
+      <div class="person"><svg><use href="#person"/></svg></div>
+    </div>
+    <p class="lead" id="lead4">clicks from Google's AI features go to sites people <b>hadn't visited</b> from Search in the past year</p>
+    <p class="src">Source: Google (December 2026)</p>
+  </div></section>
+
+  <!-- 5 · low? gauge -->
+  <section class="scene" id="sc5"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2>AI clicks <span class="red">low?</span></h2>
+    <div class="gauge" data-own id="gaugeBox">
+      <svg viewBox="0 0 640 360"><path d="M60 330 A260 260 0 0 1 580 330" fill="none" stroke="#eadfd4" stroke-width="46" stroke-linecap="round"/>
+        <path d="M60 330 A260 260 0 0 1 580 330" fill="none" stroke="url(#gg)" stroke-width="46" stroke-linecap="round" opacity=".9"/>
+        <g id="needle" transform="rotate(-80 320 330)"><path d="M314 330 L320 110 L326 330 Z" fill="#12303f"/><circle cx="320" cy="330" r="26" fill="#12303f"/></g></svg>
+      <div class="val" id="gVal" style="color:var(--red)">Can AI read it?</div>
+    </div>
+    <div class="chips" id="chips" data-own><span><i>✓</i>AI bots allowed</span><span><i>✓</i>llms.txt</span><span><i>✓</i>Schema</span></div>
+  </div></section>
+
+  <!-- 6 · Pagelyt checks it (Instagram) -->
+  <section class="scene" id="sc6"><div class="block">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2><em>Pagelyt</em> checks it,<br>free</h2>
+    <div class="flipwrap" data-own id="flipwrap"><div class="botcard" id="bot"><img src="../../../assets/instagram/shots/peerlist/card-aibot.png" alt=""><div class="ring" id="ring6"></div></div></div>
+    <p class="src">AI bot checker · llms.txt generator · bulk schema checker</p>
+  </div></section>
+
+  <!-- 6L · Pagelyt checks it (LinkedIn) -->
+  <section class="scene" id="sc6L"><div class="block">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2>Check yours <em>free</em></h2>
+    <div class="duo" id="duo" data-own>
+      <div class="area"><img src="../../../assets/instagram/shots/reel4/area-4.png" alt=""></div>
+      <div class="shot" style="height:330px"><img src="../../../assets/instagram/shots/google-fix.png" alt="" style="width:1400px; margin:-196px 0 0 -54px"></div>
+    </div>
+    <p class="src">AI readiness + your Google clicks next to every fix</p>
+  </div></section>
+
+  <!-- 7 · close -->
+  <section class="scene" id="sc7"><div class="block">
+    <div class="brand big" id="endBrand" data-own><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h1 id="endH" data-own><span>Get found</span><br><em>by AI.</em></h1>
+    <div class="pill" id="pill" data-own><small id="pillSmall">Free website audit</small><b>pagelyt.dev</b></div>
+    <p class="endp" id="endP" data-own></p>
+  </div></section>
+</div>
+
+<script>
+  const LI = location.search.includes("li");
+  document.write(`<script src="${LI ? "voice-li" : "voice"}/words.js"><\/script>`);
+</script>
+<script src="../../tools/captions.js"></script>
+<script src="../../tools/reel-base.js"></script>
+<script>
+const { $, ramp, out, back, ease, lerp, clamp } = Reel;
+const IDS = LI ? ["sc1", "sc2", "sc3L", "sc4", "sc5", "sc6L", "sc7"] : ["sc1", "sc2", "sc3", "sc4", "sc5", "sc6", "sc7"];
+const SL = [3.6, 3.2, 3.2, 3.0, 3.2, 2.8, 2.8];
+const R = Reel.setup({ scenes: IDS, silent: SL, autoIn: true, voiceDir: LI ? "voice-li" : "voice", lead: .15, gap: .2, endHold: .6 });
+const K = (i, len) => len / (SL[i] + .2);
+const wobble = (u, a, d = .6, amp = 6) => (u > a && u < a + d) ? Math.sin((u - a) * 40) * amp * (1 - (u - a) / d) : 0;
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+
+// copy per variant
+$("h1a").innerHTML = LI ? "Is AI sending your<br>business <em>customers?</em>" : "Google's AI is sending<br>people to <em>websites.</em>";
+$("h1b").innerHTML = LI ? "Until now, you<br><em>couldn't tell.</em>" : "Is it sending them<br>to <em>yours?</em>";
+$("endP").innerHTML = LI ? "Share it with your team in <b>one link</b>" : "Comment <b>CLICKS</b> for our free guide";
+if (!LI) $("pillSmall").textContent = "Free AI checks";
+
+// 1 · orb → click dots → three sites light up, yours stays at 0
+const ORB = { x: 480, y: 85 }, SITES = [...$("orbbox").querySelectorAll(".site:not(.me)")];
+const CENTERS = [[227, 390], [732, 390], [227, 540]], FINAL = [418, 276, 191];
+const box = $("orbbox"), DOTS = Array.from({ length: 15 }, () => { const d = document.createElement("div"); d.className = "dot"; box.appendChild(d); return d; });
+R.on("sc1", (u, len) => { const k = K(0, len), thumb = u === 0;
+  const op = thumb ? 1 : back(ramp(u, 0, .45)); $("orb").style.transform = `scale(${lerp(.3, 1, op) * (1 + Math.sin(u * 7) * .04)})`;
+  $("orb").style.boxShadow = `0 0 ${50 + Math.sin(u * 7) * 20}px rgba(186,138,255,.8), 0 20px 50px rgba(106,48,189,.4)`;
+  const flow0 = .45 * k;
+  DOTS.forEach((d, i) => { const tgt = i % 3, start = flow0 + i * .16 * k, p = ramp(u, start, start + .55);
+    if (thumb || p <= 0 || p >= 1) { d.style.opacity = 0; return; }
+    const [cx, cy] = CENTERS[tgt], mx = (ORB.x + cx) / 2 + (tgt === 1 ? 120 : -120), my = ORB.y - 40, e = ease(p);
+    const x = (1 - e) ** 2 * ORB.x + 2 * (1 - e) * e * mx + e * e * cx, y = (1 - e) ** 2 * ORB.y + 2 * (1 - e) * e * my + e * e * cy;
+    d.style.left = x + "px"; d.style.top = y + "px"; d.style.opacity = p < .9 ? 1 : (1 - p) * 10; });
+  SITES.forEach((s, i) => { const got = thumb ? 1 : ramp(u, flow0 + .5 + i * .16 * k, flow0 + 2.6 * k); s.querySelector(".cnt").textContent = fmt(FINAL[i] * got);
+    s.classList.toggle("lit", got > 0); s.style.transform = `scale(${got > 0 && got < 1 ? 1 + Math.sin(u * 30) * .01 : 1})`; });
+  const sh = 1.6 * k; $("mine").style.transform = `translateX(${thumb ? 0 : wobble(u, sh, .6, 12)}px)`;
+  const f = thumb ? (LI ? 0 : 1) : ramp(u, 1.85 * k, 2.15 * k); // headline flips like a slot machine; thumbnail shows the hook question
+  $("h1a").style.opacity = 1 - f; $("h1a").style.transform = `translateY(${-f * 70}px) rotateX(${f * 60}deg)`;
+  $("h1b").style.opacity = f; $("h1b").style.transform = `translateY(${(1 - f) * 70}px) rotateX(${(f - 1) * 60}deg)`;
+});
+// 2 · NEW badge slams, the clicks bar splits into web + AI
+R.on("sc2", (u, len) => { const k = K(1, len);
+  const b = ramp(u, .1, .4); $("newb").style.opacity = clamp(b * 2); $("newb").style.transform = `scale(${lerp(2.2, 1, back(b))}) rotate(${wobble(u, .4, .4, 5)}deg)`;
+  const s = ease(ramp(u, 1.0 * k, 1.9 * k)), web = 1040, ai = 200;
+  $("webBar").style.width = lerp(100, 84, s) + "%"; $("webN").textContent = fmt(lerp(1240, web, s)); $("webLbl").textContent = s > .02 ? "Web search" : "All Google clicks";
+  $("aiRow").style.opacity = s; $("aiTrack").style.opacity = s > 0 ? 1 : 0; $("aiBar").style.width = (s * 16 / .84 * .84) + "%"; $("aiN").textContent = fmt(ai * s);
+  $("aiBar").style.boxShadow = s >= 1 ? `0 0 ${12 + 10 * Math.sin(u * 6)}px rgba(106,48,189,.6)` : "none";
+});
+// 3 · cursor clicks each step
+R.on("sc3", (u, len) => { const k = K(2, len), steps = [...$("path").querySelectorAll(".step")], c = $("cur3"), rip = $("rip");
+  const tt = [.5, 1.3, 2.1].map((x) => x * k);
+  steps.forEach((st, i) => { const q = out(ramp(u, .15 + i * .12, .5 + i * .12)); st.style.opacity = q; st.classList.toggle("on", u > tt[i] + .1);
+    st.style.transform = `translateY(${(1 - q) * 40}px) scale(${u > tt[i] + .1 && u < tt[i] + .35 ? .96 : 1})`; });
+  const pos = (i) => { const r = steps[i].offsetTop + steps[i].offsetHeight / 2; return [560, r]; };
+  let x = 700, y = 520; for (let i = 0; i < 3; i++) { const p = ease(ramp(u, tt[i] - .45 * k, tt[i])); if (p > 0) { const [tx, ty] = pos(i); x = lerp(x, tx, p); y = lerp(y, ty, p); } }
+  c.style.left = x + "px"; c.style.top = y + "px"; c.style.opacity = ramp(u, .2, .4);
+  const last = tt.filter((t) => u >= t).pop(); if (last !== undefined) { const rp = ramp(u, last, last + .45); rip.style.left = x + "px"; rip.style.top = y + "px"; rip.style.opacity = 1 - rp; rip.style.transform = `scale(${1 + rp * 2.4})`; } else rip.style.opacity = 0;
+});
+// 3L · cards deal out of a stack
+R.on("sc3L", (u, len) => { const k = K(2, len), rows = [...$("deck").children];
+  rows.forEach((r, i) => { const q = out(ramp(u, (.3 + i * .55) * k, (.75 + i * .55) * k)); r.style.opacity = clamp(q * 1.5);
+    r.style.transform = `translateY(${(1 - q) * -(i * 196)}px) rotate(${(1 - q) * (i - 1) * 8}deg) scale(${lerp(.9, 1, q)})`;
+    const n = r.querySelector(".n"), done = u > (.75 + i * .55) * k + .2; n.textContent = done ? "✓" : String(i + 1); n.classList.toggle("ok", done); });
+});
+// 4 · nearly 1 in 3: one of three visitors lights up as new
+R.on("sc4", (u, len) => { const k = K(3, len);
+  const b = ramp(u, .1, .45); $("big13").style.opacity = clamp(b * 2); $("big13").style.transform = `scale(${lerp(.6, 1, back(b))})`;
+  [...$("people").children].forEach((p, i) => { const q = ramp(u, (.4 + i * .18) * k, (.7 + i * .18) * k); p.style.opacity = clamp(q * 1.5); p.style.transform = `translateY(${(1 - out(q)) * 60}px)`; });
+  const lit = ramp(u, 1.3 * k, 1.6 * k), first = $("people").children[0];
+  first.querySelector("svg").style.filter = `saturate(${lit}) drop-shadow(0 0 ${lit * 24}px rgba(106,48,189,.5))`; first.classList.toggle("new", lit > 0);
+  $("newTag").style.opacity = lit; $("newTag").style.transform = `translateX(-50%) translateY(${(1 - out(lit)) * 20}px) scale(${1 + Math.sin(u * 6) * .03 * lit})`;
+});
+// 5 · gauge needle climbs as each check ticks
+R.on("sc5", (u, len) => { const k = K(4, len), chips = [...$("chips").children], tt = [.9, 1.5, 2.1].map((x) => x * k);
+  let ang = -80; chips.forEach((c, i) => { const d = u > tt[i]; c.classList.toggle("done", d); c.querySelector("i").style.transform = `scale(${d ? lerp(1.5, 1, ramp(u, tt[i], tt[i] + .25)) : 1})`;
+    ang += 50 * ease(ramp(u, tt[i], tt[i] + .4)); });
+  ang += Math.sin(u * 18) * (ang > 60 ? 1.5 : 3); $("needle").setAttribute("transform", `rotate(${ang} 320 330)`);
+  const ready = u > tt[2] + .3; $("gVal").textContent = ready ? "Ready for AI ✓" : "Can AI read it?"; $("gVal").style.color = ready ? "var(--green)" : "var(--red)";
+});
+// 6 · real bot checker card flips in, the blocked bot gets ringed
+R.on("sc6", (u, len) => { const k = K(5, len), s = 640 / 388;
+  const f = ease(ramp(u, .3 * k, .9 * k)); $("bot").style.transform = `rotateY(${(1 - f) * 90}deg)`; $("flipwrap").style.opacity = f > 0 ? 1 : 0;
+  Object.assign($("ring6").style, { left: (25 * s - 6) + "px", top: (160 * s - 6) + "px", width: (355 * s + 12) + "px", height: (46 * s + 12) + "px", borderColor: "#d23b3b" });
+  $("ring6").style.opacity = ramp(u, 1.3 * k, 1.6 * k); $("ring6").style.boxShadow = `0 0 0 ${8 + 8 * Math.sin(u * 5)}px rgba(210,59,59,.15)`;
+});
+R.on("sc6L", (u, len) => { const k = K(5, len);
+  [...$("duo").children].forEach((el, i) => { const q = ramp(u, (.3 + i * .4) * k, (.75 + i * .4) * k); el.style.opacity = clamp(q * 1.5); el.style.transform = `translateY(${(1 - out(q)) * 80}px) scale(${lerp(.9, 1, back(q))})`; });
+});
+R.on("sc7", (u) => {
+  $("endBrand").style.transform = `scale(${lerp(.7, 1, back(ramp(u, .05, .5)))})`;
+  [...$("endH").children].filter((c) => c.tagName !== "BR").forEach((el, i) => { const q = out(ramp(u, .3 + i * .3, .7 + i * .3)); el.style.opacity = q; el.style.display = "inline-block"; el.style.transform = `translateY(${(1 - q) * 30}px)`; });
+  const q = ramp(u, .9, 1.3), beat = u > 1.5 ? 1 + Math.sin((u - 1.5) * 5) * .02 : 1;
+  $("pill").style.opacity = clamp(q * 1.6); $("pill").style.transform = `scale(${lerp(.8, 1, back(q)) * beat})`;
+  $("endP").style.opacity = ramp(u, 1.3, 1.7);
+});
+R.start();
+</script>
+</body>
+</html>

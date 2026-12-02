@@ -1,0 +1,29 @@
+{
+  "slug": "2026-12-02-ai-clicks",
+  "instagram": {
+    "type": "reel",
+    "media": [
+      "reel-voice.mp4"
+    ],
+    "cover": "cover.png",
+    "caption": "Google's AI is sending people to websites. Is it sending them to yours? 🤖📈\n\nNew this week: Google Search Console now shows your clicks from AI features (AI Overviews and AI Mode), separate from normal web search.\n\n📍 Where to find it: Search Console → Performance → Generative AI report\n\n💡 Why it matters: Google says nearly 1 in 3 clicks from its AI features go to sites people hadn't visited from Search in the past year. That's new visitors.\n\nLow AI clicks? Make sure AI can actually read your site:\n✅ AI bots allowed (robots.txt and firewall)\n✅ An llms.txt file\n✅ Schema markup\n\nPagelyt checks all of that free, in seconds.\n\n💬 Comment CLICKS and we'll DM you our free Search Console guide + AI checker.\n\nSave this 🔖 and check your AI clicks this week.\n\n#searchconsole #googlesearchconsole #aisearch #aioverviews #seo #seotips #geo #smallbusinesstips #websitetips #digitalmarketing #googleupdate",
+    "firstComment": "Comment CLICKS below 👇 and we'll DM you our free Search Console guide + a free check that AI can read your site."
+  },
+  "linkedin": {
+    "type": "video",
+    "media": [
+      "reel-linkedin.mp4"
+    ],
+    "title": "Is AI sending your business customers?",
+    "caption": "Is AI sending your business customers? Until this week, you couldn't really tell.\n\nGoogle's Search Console now shows clicks from its AI features (AI Overviews and AI Mode), separate from normal web search. It also adds AI query groups and an AI impression share.\n\nThree things worth looking at:\n→ The generative AI report (Search Console → Performance)\n→ AI clicks vs web clicks: how much of your Google traffic AI already sends\n→ Which topics bring AI visitors (the new AI query groups)\n\nWhy it matters: Google says nearly a third of clicks from its AI features go to sites people hadn't visited from Search in the past year. That's new customers.\n\nIf your AI clicks are low, start by checking whether AI can read your website: bot access, llms.txt and schema. Pagelyt checks all of that for free, and puts your Google clicks next to every fix, in one report you can share with your team.\n\nFree audit and our Search Console guide in the first comment 👇\n\nHave you looked at your AI clicks yet?\n\n#AISearch #SearchConsole #SmallBusiness #DigitalMarketing #SEO",
+    "firstComment": "Free audit (AI readiness + your Search Console clicks next to every fix): https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=ai-clicks\n\nSearch Console setup guide: https://pagelyt.dev/blog/google-search-console-setup-guide?utm_source=linkedin&utm_medium=social&utm_campaign=ai-clicks\n\nThe announcement (Search Engine Land): https://searchengineland.com/google-search-console-adds-ai-click-data-query-groups-impression-share-more-503204"
+  },
+  "peerlist": {
+    "type": "video",
+    "media": [
+      "peerlist-16x9.mp4"
+    ],
+    "caption": "Google just shipped AI click data in Search Console (1 Dec) 📈\n\nYou can now see clicks from AI Overviews and AI Mode, separate from regular web search, plus AI query groups and an AI impression share. (AI Overviews and AI Mode are combined, not split.)\n\nWhere: Search Console → Performance → Generative AI report.\n\nGoogle also says nearly a third of clicks from its AI features go to sites people hadn't visited from Search in the past year.\n\nIf your AI number is low, check the plumbing first: AI crawler access (robots.txt and firewall), llms.txt, structured data. I built free checks for all three into Pagelyt 👉 https://pagelyt.dev/tools?utm_source=peerlist&utm_medium=social&utm_campaign=ai-clicks\n\nCurious what everyone's seeing: how big is your AI share so far?\n\n#buildinpublic #seo #aisearch #webdev #searchconsole",
+    "note": "No Peerlist API: post by hand."
+  }
+}

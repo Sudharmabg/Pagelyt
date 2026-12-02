@@ -1,0 +1,8 @@
+# Instagram: hook A. One line per scene, Neerja Expressive.
+Google's AI is sending people to websites. Is it sending them to yours?
+Search Console now shows it: your clicks from Google's AI, separate from normal search.
+Open Search Console, go to Performance, and find the generative AI report.
+And Google says nearly a third of those clicks go to sites people hadn't visited before.
+Low AI clicks? Make sure AI can actually read your site.
+Page-light checks all of that for free, in seconds.
+Get found by AI. Free at page light dot dev.

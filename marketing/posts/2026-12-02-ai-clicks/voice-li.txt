@@ -1,0 +1,8 @@
+# LinkedIn: hook D, for business owners, company teams and agencies. One line per scene, Neerja Expressive.
+Is AI sending your business customers? Until now, you couldn't tell.
+Google's Search Console now shows clicks from its AI features, separate from normal search.
+Find the generative AI report, compare AI with web clicks, and see which topics bring AI visitors.
+Google says nearly a third of AI clicks go to sites people hadn't visited from Search before. That's new customers.
+If yours is low, check whether AI can read your website: bot access, llms dot text, and schema.
+Page-light checks all of that for free, and shows your Google clicks next to every fix.
+Get found by AI. Run your free audit at page light dot dev.
