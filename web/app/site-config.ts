@@ -11,8 +11,13 @@ export const FOUNDER_ID = `${SITE_URL}/about#founder`;
 /** The founder and blog author, shown on /about#founder and linked from every post byline. */
 export const FOUNDER = {
   name: "Sudharma",
+  fullName: "Sudharma BG",
   role: "Founder of Pagelyt",
-  profiles: ["https://peerlist.io/sudharmabg"],
+  title: "Full Stack & AI Engineer",
+  location: "Bengaluru, India",
+  linkedin: "https://www.linkedin.com/in/sudharmabg",
+  portfolio: "https://sudharmabg.vercel.app",
+  profiles: ["https://peerlist.io/sudharmabg", "https://www.linkedin.com/in/sudharmabg", "https://sudharmabg.vercel.app"],
 };
 export const SITE_TAGLINE = "Illuminate Your Website.";
 export const SITE_DESCRIPTION =

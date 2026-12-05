@@ -21,6 +21,7 @@ export const founderLd = () => ({
   url: `${SITE_URL}/about#founder`,
   sameAs: FOUNDER.profiles,
   worksFor: { "@id": ORG_ID },
+  knowsAbout: ["Website performance", "Technical SEO", "Web accessibility", "Full stack development", "AI engineering"],
 });
 
 export function JsonLd({ data }: { data: object }) {
