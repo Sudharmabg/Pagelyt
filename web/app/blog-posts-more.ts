@@ -68,13 +68,13 @@ export const MORE_POSTS: Post[] = [
         ul: [
           "Give every page a unique title tag that contains the phrase people search for. See [how to write title tags](/blog/meta-title-and-description-guide).",
           "Create a dedicated page for each service and each area you serve, rather than listing everything on one page.",
-          "For local searches, set up and complete a Google Business Profile.",
+          "For local searches, set up and complete a Google Business Profile, then ask happy customers for reviews with a free [Google review link](/tools/google-review-link-generator).",
           "Earn links from local directories, suppliers, partners and press. Links are still one of the strongest signals Google uses.",
         ],
       },
       { h2: "Did your site suddenly disappear from Google?" },
       {
-        p: "If you used to rank and now don't, look at what changed recently. The usual suspects are a redesign or migration that added a noindex tag or changed URLs without redirects, a robots.txt change, an expired domain or SSL certificate, a manual action (check the Manual actions report in Search Console) or a Google core update that re-evaluated your content.",
+        p: "If you used to rank and now don't, look at what changed recently. The usual suspects are a redesign or migration that added a noindex tag or changed URLs without redirects, a robots.txt change, an [expired domain](/tools/domain-age-checker) or SSL certificate, a manual action (check the Manual actions report in Search Console) or a Google core update that re-evaluated your content.",
       },
       { h2: "How to get your website on Google, step by step" },
       {
@@ -198,7 +198,7 @@ export const MORE_POSTS: Post[] = [
         p: "Only with the same controls that limit normal snippets: the nosnippet rule, data-nosnippet on specific sections or a max-snippet limit. These also shrink your regular search listing, so for most businesses the cost is higher than the benefit.",
       },
       {
-        p: "Want to know if your site is ready for AI search? [Run a free audit](/) to check crawlability, structured data and AI crawler access in one go.",
+        p: "Want to know if your site is ready for AI search? [Run a free audit](/) to check crawlability, structured data and AI crawler access in one go. For ChatGPT, see [how to get your website on ChatGPT search](/blog/how-to-get-your-website-on-chatgpt).",
       },
     ],
     faq: [
@@ -258,7 +258,7 @@ export const MORE_POSTS: Post[] = [
       {
         ul: [
           "**GPTBot (OpenAI):** collects content that may be used to train OpenAI's models.",
-          "**OAI-SearchBot (OpenAI):** finds pages for ChatGPT search results. Block it and you're unlikely to be cited there.",
+          "**OAI-SearchBot (OpenAI):** finds pages for ChatGPT search results. Block it and you're unlikely to be cited there. See [how to get your website on ChatGPT search](/blog/how-to-get-your-website-on-chatgpt).",
           "**ChatGPT-User (OpenAI):** fetches a page when someone asks ChatGPT to look at it.",
           "**ClaudeBot (Anthropic):** collects content that may be used to train Claude models.",
           "**Claude-SearchBot and Claude-User (Anthropic):** search indexing and pages fetched at a user's request.",
@@ -292,6 +292,9 @@ export const MORE_POSTS: Post[] = [
       },
       {
         code: "User-agent: *\nAllow: /\n\nSitemap: https://yourdomain.com/sitemap.xml",
+      },
+      {
+        p: "To build your own file without writing it by hand, use the free [robots.txt generator](/tools/robots-txt-generator): choose which search and AI crawlers may visit, then download it.",
       },
       { h2: "How to check you're not blocking AI crawlers by accident" },
       {
@@ -383,7 +386,7 @@ export const MORE_POSTS: Post[] = [
         p: "Where it does help today is with AI tools and agents that are pointed at a site directly, such as coding assistants reading developer documentation, and tools that specifically look for the file. It's a small, low-risk bet on where AI browsing is heading.",
       },
       {
-        tip: "Do the basics first. Letting AI crawlers in, writing clear answers and adding structured data matter far more than llms.txt.",
+        tip: "Do the basics first. [Letting AI crawlers in](/blog/can-chatgpt-see-my-website), writing clear answers and adding structured data matter far more than llms.txt.",
       },
       { h2: "How to create an llms.txt file" },
       {
@@ -541,7 +544,7 @@ export const MORE_POSTS: Post[] = [
 
   {
     slug: "pagespeed-insights-score-explained",
-    tag: "Speed",
+    tag: "Performance",
     title: "PageSpeed Insights Score Explained: What Is a Good Score?",
     description:
       "What a PageSpeed Insights score means, what counts as good, why it changes between runs, and how lab data differs from the field data Google ranks on.",
@@ -755,7 +758,7 @@ export const MORE_POSTS: Post[] = [
 
   {
     slug: "image-optimisation-for-website-speed",
-    tag: "Speed",
+    tag: "Performance",
     title: "Image Optimisation for the Web: Formats, Sizes, Lazy Loading",
     description:
       "How to optimise images for the web: WebP vs AVIF, the right sizes, compression, responsive images, lazy loading and the LCP image. The biggest speed win.",
@@ -893,7 +896,7 @@ export const MORE_POSTS: Post[] = [
       },
       { h2: "How long should a title tag be?" },
       {
-        p: "Google cuts titles off by pixel width, at roughly 600 pixels on desktop. In practice that's about **50 to 60 characters**. There's no penalty for longer titles, but the end gets cut off and long titles are more likely to be rewritten.",
+        p: "Google cuts titles off by pixel width, at roughly 600 pixels on desktop. In practice that's about **50 to 60 characters**. There's no penalty for longer titles, but the end gets cut off and long titles are more likely to be rewritten. See how yours will look with the free [search preview tool](/tools/serp-preview).",
       },
       { h2: "How to write a good title tag" },
       {

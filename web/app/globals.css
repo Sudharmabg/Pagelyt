@@ -2744,7 +2744,7 @@ h4 {
   padding: 8px 10px;
 }
 .foot3 {
-  grid-template-columns: 1.3fr 1.2fr 0.9fr 1fr;
+  grid-template-columns: 1.3fr 1.2fr 1.1fr 0.9fr 1fr;
 }
 
 @media (max-width: 960px) {
@@ -5891,6 +5891,7 @@ button.fnd-link:disabled { opacity: .5; cursor: default; }
 .tb-chip:focus-visible { outline: 2px solid var(--i600); outline-offset: 2px; }
 .tb-empty { margin: 0; text-align: center; color: var(--n600); }
 .tb-empty button { all: unset; cursor: pointer; color: var(--i700); font-weight: 700; text-decoration: underline; }
+.tb-group { scroll-margin-top: 170px; }
 .tb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-bottom: 1.1rem; }
 .tb-head h2 { margin: 0; display: inline-flex; align-items: center; gap: .6rem; font-size: clamp(1.3rem, 2.2vw, 1.6rem); letter-spacing: -0.02em; color: var(--ink); }
 .tb-head p { margin: 0; color: var(--n600); font-size: .95rem; }

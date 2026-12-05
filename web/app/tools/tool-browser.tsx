@@ -10,7 +10,7 @@ type Card = Pick<ToolInfo, "slug" | "name" | "blurb" | "category" | "kind" | "pa
 
 /* The /tools directory: a big search box, sticky category chips, then each category's tool cards. Every card is in the server HTML;
    filtering only hides them, so search engines and no-JS visitors still see the full list. */
-export function ToolBrowser({ tools, categories }: { tools: Card[]; categories: { name: ToolCategory; text: string }[] }) {
+export function ToolBrowser({ tools, categories }: { tools: Card[]; categories: { name: ToolCategory; id: string; intro: string }[] }) {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState<ToolCategory | "All">("All");
   const query = q.trim().toLowerCase();
@@ -58,14 +58,14 @@ export function ToolBrowser({ tools, categories }: { tools: Card[]; categories: 
         const n = list.filter((t) => shown.has(t.slug)).length;
         if (!n) return null;
         return (
-          <section key={c.name} className={`tb-group ${TONE[c.name]}`} aria-labelledby={`cat-${i}`}>
+          <section key={c.name} id={c.id} className={`tb-group ${TONE[c.name]}`} aria-labelledby={`cat-${i}`}>
             <div className="tb-head">
               <span className="tb-head-ic" aria-hidden="true">
                 <ToolIcon slug={list[0].slug} size={22} />
               </span>
               <span className="tb-head-tx">
                 <h2 id={`cat-${i}`}>{c.name}</h2>
-                <p>{c.text}</p>
+                <p>{c.intro}</p>
               </span>
               <span className="tb-count">{n} {n === 1 ? "tool" : "tools"}</span>
             </div>

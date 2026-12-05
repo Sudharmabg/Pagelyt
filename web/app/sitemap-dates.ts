@@ -36,6 +36,10 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/blog/spf-dkim-dmarc-explained": "2026-11-22",
   "/blog/image-optimisation-for-website-speed": "2026-11-22",
   "/blog/meta-title-and-description-guide": "2026-12-02",
+  "/blog/can-chatgpt-see-my-website": "2026-12-05",
+  "/blog/javascript-ai-crawlers": "2026-12-05",
+  "/blog/hreflang-explained": "2026-12-05",
+  "/blog/how-to-get-your-website-on-chatgpt": "2026-12-05",
   "/blog/google-search-console-setup-guide": "2026-11-22",
   "/blog/google-analytics-4-setup-guide": "2026-11-22",
   "/blog/google-ads-setup-guide": "2026-11-22",
@@ -118,5 +122,21 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   "google-ads-setup-guide": {
     "published": "2026-11-14",
     "updated": "2026-11-22"
+  },
+  "can-chatgpt-see-my-website": {
+    "published": "2026-12-05",
+    "updated": "2026-12-05"
+  },
+  "javascript-ai-crawlers": {
+    "published": "2026-12-05",
+    "updated": "2026-12-05"
+  },
+  "hreflang-explained": {
+    "published": "2026-12-05",
+    "updated": "2026-12-05"
+  },
+  "how-to-get-your-website-on-chatgpt": {
+    "published": "2026-12-05",
+    "updated": "2026-12-05"
   }
 };

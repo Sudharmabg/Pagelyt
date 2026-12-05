@@ -16,7 +16,7 @@ import { QuickAnswer, TopicLinks } from "../../seo-bits";
 import { guidesForArea } from "@/lib/scan/guides-extra";
 
 /* Which area of fix guides each blog tag links to. */
-const TAG_AREA: Record<string, string> = { SEO: "seo", GEO: "geo", Security: "security", Accessibility: "accessibility", Performance: "performance", Speed: "performance", Guides: "health" };
+const TAG_AREA: Record<string, string> = { SEO: "seo", GEO: "geo", Security: "security", Accessibility: "accessibility", Performance: "performance", "Website audits": "health" };
 import { POST_FOCUS, featuresForPost, postsForFeature, toolsForPost } from "../../topics";
 
 /** The post's focus keyword first, then its other keywords without repeats. */

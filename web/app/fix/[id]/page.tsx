@@ -11,6 +11,8 @@ import { GUIDES, GUIDE_ORDER } from "@/lib/scan/guides";
 import { GUIDE_EXTRA } from "@/lib/scan/guides-extra";
 import { MODULE_NAMES } from "@/lib/scan/types";
 import { CopyCode } from "../copy-code";
+import { TopicLinks } from "../../seo-bits";
+import { topicsForGuide } from "../../topics";
 
 export const generateStaticParams = () => Object.keys(GUIDES).map((id) => ({ id }));
 
@@ -33,6 +35,7 @@ export default async function FixPage({ params }: { params: Promise<{ id: string
   // hand-picked guides first (across areas), then same-area ones, minus the previous and next cards
   const picked = (extra?.related ?? []).filter((x) => GUIDES[x] && x !== id);
   const related = [...new Set([...picked, ...GUIDE_ORDER.filter((x) => x !== id && GUIDES[x].module === g.module)])].filter((x) => x !== prev && x !== next).slice(0, 5);
+  const topics = topicsForGuide(id, g.module, g.tool?.href);
   const url = `${SITE_URL}/fix/${id}`;
   const howTo = {
     "@context": "https://schema.org",
@@ -149,6 +152,7 @@ export default async function FixPage({ params }: { params: Promise<{ id: string
             </Link>
           </div>
         </section>
+        <TopicLinks {...topics} title={`More on ${area}`} lead="Read the topic in depth, check it with a free tool, or see what Pagelyt checks in this area." />
         <CtaBand title="Not sure if this affects your site?" text="Run a free scan to see exactly which of these your website needs." />
       </main>
       <SiteFooter />

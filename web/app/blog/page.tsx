@@ -1,11 +1,14 @@
-import { Arrow } from "../arrow";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { AUTHOR, POSTS, readMins } from "../blog-data";
+import { AUTHOR, BLOG_TOPICS, POSTS, readMins } from "../blog-data";
 import { JsonLd, crumbLd } from "../json-ld";
 import { CtaBand, PageHero } from "../page-shell";
 import { SiteFooter, SiteNav } from "../site-chrome";
 import { SITE_URL } from "../site-config";
+import { TopicLinks } from "../seo-bits";
+import { BlogBrowser } from "./blog-browser";
+
+/** "Start here": the posts people search for most. Hand-picked; swap them when Search Console shows what gets impressions. */
+const START_HERE = ["why-is-my-website-not-showing-on-google", "what-is-llms-txt", "robots-txt-for-ai-crawlers", "technical-seo-checklist"];
 
 export const metadata: Metadata = {
   title: "Pagelyt Blog: Website Speed, SEO, GEO, Security and Accessibility Guides",
@@ -16,22 +19,26 @@ export const metadata: Metadata = {
 };
 
 export default function BlogIndex() {
-  const [lead, ...rest] = POSTS;
+  // Topic order first, newest-first inside each topic (POSTS order). A tag missing from BLOG_TOPICS is a bug: fail the build.
+  const missing = POSTS.filter((p) => !BLOG_TOPICS.some((t) => t.tag === p.tag));
+  if (missing.length) throw new Error(`Blog posts with no BLOG_TOPICS entry: ${missing.map((p) => `${p.slug} (${p.tag})`).join(", ")}`);
+  const ordered = BLOG_TOPICS.flatMap((t) => POSTS.filter((p) => p.tag === t.tag));
   return (
     <>
       <JsonLd data={crumbLd([["Home", "/"], ["Blog", "/blog"]])} />
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "Blog",
+          "@type": "CollectionPage",
           name: "Pagelyt Blog",
           url: `${SITE_URL}/blog`,
-          blogPost: POSTS.map((p) => ({
-            "@type": "BlogPosting",
-            headline: p.h1,
-            url: `${SITE_URL}/blog/${p.slug}`,
-            author: { "@type": "Person", name: AUTHOR },
-          })),
+          description: metadata.description,
+          mainEntity: {
+            "@type": "ItemList",
+            numberOfItems: ordered.length,
+            itemListElement: ordered.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.h1, url: `${SITE_URL}/blog/${p.slug}` })),
+          },
+          author: { "@type": "Person", name: AUTHOR },
         }}
       />
       <SiteNav />
@@ -40,34 +47,10 @@ export default function BlogIndex() {
           h1="The Pagelyt blog."
           lead="Plain-English guides to making your website faster, easier to find in search and AI answers, safer and more accessible."
         />
-        <section className="sec" aria-label="Posts">
+        <TopicLinks id="start-h" posts={START_HERE} title="Start here" lead="The questions we hear most: why a site isn't on Google, and how to get found by AI assistants." />
+        <section className="sec" aria-label="Posts by topic">
           <div className="container">
-            <Link className="post-feature" href={`/blog/${lead.slug}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/use-upcoming-blog-post.webp" alt="" width={1024} height={683} />
-              <div>
-                <span className="post-tag">{lead.tag}</span>
-                <h2>{lead.h1}</h2>
-                <p>{lead.lead}</p>
-                <span className="post-meta">
-                  By {AUTHOR} · {readMins(lead)} min read
-                </span>
-                <span className="go">Read the guide <Arrow /></span>
-              </div>
-            </Link>
-            <div className="post-grid">
-              {rest.map((p) => (
-                <Link className="ftile" href={`/blog/${p.slug}`} key={p.slug}>
-                  <span className="post-tag">{p.tag}</span>
-                  <h3>{p.h1}</h3>
-                  <p>{p.lead}</p>
-                  <span className="post-meta">
-                    By {AUTHOR} · {readMins(p)} min read
-                  </span>
-                  <span className="go">Read <Arrow /></span>
-                </Link>
-              ))}
-            </div>
+            <BlogBrowser posts={ordered.map((p) => ({ slug: p.slug, tag: p.tag, title: p.h1, lead: p.lead, mins: readMins(p) }))} topics={BLOG_TOPICS} />
           </div>
         </section>
         <CtaBand />

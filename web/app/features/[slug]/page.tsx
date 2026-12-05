@@ -150,7 +150,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
         <TopicLinks
           posts={posts}
           tools={tools}
-          fixes={f.area ? guidesForArea(f.area, f.slug, 4) : []}
+          fixes={f.area ? guidesForArea(f.area, f.slug, Infinity) : []}
           title={`Guides and free tools for ${f.name.toLowerCase()}`}
           lead="Read how it works in depth, or check one thing right now with a free tool."
         />

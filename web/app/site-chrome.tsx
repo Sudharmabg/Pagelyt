@@ -9,6 +9,10 @@ import { MainCta } from "./main-cta";
 import { CONTACT_EMAIL, PRICING_ON } from "./site-config";
 import { SignInLink } from "@/app/sign-in-modal";
 import { CookieSettingsLink } from "./cookie-consent";
+import { TOOLS_BY_SLUG, type ToolSlug } from "./tools/catalog";
+
+/** The footer's "Popular free tools" column: a link from every page to the tools people search for most. */
+const FOOTER_TOOLS: ToolSlug[] = ["ai-bot-checker", "llms-txt-generator", "robots-txt-tester", "sitemap-generator", "schema-markup-generator", "security-headers-generator"];
 
 const MENU: [string, string][] = [
   ["How it works", "/how-it-works"],
@@ -78,6 +82,14 @@ export function SiteFooter() {
             {FEATURES.map((f) => (
               <Link key={f.slug} href={`/features/${f.slug}`}>
                 {f.name}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label="Popular free tools">
+            <h4>Popular free tools</h4>
+            {FOOTER_TOOLS.map((s) => (
+              <Link key={s} href={`/tools/${s}`}>
+                {TOOLS_BY_SLUG.get(s)?.name}
               </Link>
             ))}
           </nav>

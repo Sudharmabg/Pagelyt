@@ -297,8 +297,8 @@ OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openi
 - `flap-num.tsx`: `FlapNum`, a split-flap number; the overview hero score flips when issues are marked fixed.
 - `home-motion.tsx`: `HeroCollage` (drifting columns of mini report tiles behind the home hero, wide screens only) and `ReportBento` (the "Inside every report" section: score ring, folder of pages that fans out on hover, a fix stack with Mark fixed, vitals bars, a typed AI answer).
 - `reveal.tsx`: `RevealList`, an `<ol>` that gets `.armed` then `.in` when it scrolls into view; each list's CSS sets the animation.
-- `blog-data.ts` + `blog-posts-more.ts` + `blog-posts-google.ts`: blog posts. `GOOGLE_POSTS` (tag `Google guides`) are the Search Console, GA4 and Google Ads setup guides (setup, connecting to Pagelyt, uses, tips); the assistant reads every post as a source.
-- `blog/`: blog pages, with `rich.tsx` and `toc.tsx`.
+- `blog-data.ts` + `blog-posts-more.ts` + `blog-posts-ai.ts` + `blog-posts-google.ts`: blog posts. `AI_POSTS` covers checking ChatGPT access, JavaScript and AI crawlers, hreflang, and getting into ChatGPT search. `GOOGLE_POSTS` (tag `Google guides`) are the Search Console, GA4 and Google Ads setup guides (setup, connecting to Pagelyt, uses, tips); the assistant reads every post as a source. `BLOG_TOPICS` lists the /blog topic sections (tag, anchor id, colour area, intro); every post's tag must be one of them or the /blog build fails.
+- `blog/`: blog pages, with `rich.tsx` and `toc.tsx`. `blog/page.tsx` shows a hand-picked "Start here" row, then `blog-browser.tsx` (`BlogBrowser`: search, topic chips, one section per topic with anchor `#<topic id>`), with CollectionPage + ItemList JSON-LD.
 - `tools-list.ts`: list of free tools for the Features page, built from `tools/catalog.ts`.
 - `.well-known/security.txt/route.ts`: serves /.well-known/security.txt (RFC 9116) with the contact email and page; Expires is always about six months ahead.
 - `skip-link.tsx`: `SkipLink`, the first element in the root layout. Focuses the first block in `<main>` after any nav, so pages need no id="main".
@@ -319,6 +319,7 @@ OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openi
 - `/tools` is the directory of free tools, grouped by category. `/tools?scan=<id>` redirects to that report's `?view=tools`.
 - `/tools/[slug]` is one page per tool: hero, the tool itself, "What you'll get" with an example result, a "How it works" timeline, "Why it matters" with icons, FAQ with FAQPage JSON-LD, then the scan CTA band (no related tools or all-tools banner). The pages are public; using a tool needs sign-in.
   - `tools/catalog.ts`: `TOOL_LIST`, `TOOLS_BY_SLUG`, `CATEGORIES`, `ToolSlug`. Every tool's slug, category, copy and FAQ. All tools are free (`paid` is unused). Add a tool here first.
+  - `tools/page.tsx`: the /tools directory page. Category anchors (`#<CATEGORIES id>`), CollectionPage + ItemList JSON-LD, and a FAQ shown on the page and sent as FAQPage from one `FAQ` list (counts from TOOL_LIST, AI_BOTS and limits.ts).
   - `tools/tool-browser.tsx`: `ToolBrowser`, the /tools directory: a big search box, sticky category chips, then a coloured header band and `ToolCard`s per category (filtering only hides cards).
   - `tools/icons.tsx`: `ToolIcon` (line icon per tool) and `TONE` (category colour class, `.tc-*`).
   - `tools/tool-view.tsx`: `VIEWS` (each tool's component by slug) and `ToolView`, which picks the tool by slug and always shows it live. Signed out, submitting the form or clicking a `data-gate` button (Copy, Download, Load) opens `LeadModal` with `tool`, then replays that action after sign-in. Signed in, it pre-fills from the latest report.
@@ -331,7 +332,7 @@ OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openi
   - `tools/checkers-bulk.tsx`: `BulkSchemaChecker` (paste URLs or load from sitemap), `SitemapGenerator` (browser-driven crawl with progress and Stop; if the raw HTML yields no links it switches to rendering pages in a real browser, `sitemap-render`), `RenderedChecker` (paid). The bulk ones send batches to `/api/tools` so each request stays inside the Worker subrequest limit.
 
 **Shared UI:**
-- `site-chrome.tsx`: nav and footer. The desktop nav's Features item is `FeaturesMenu`, and the phone menu gets the same feature list (`MENU_FEATURES`).
+- `site-chrome.tsx`: nav and footer. The desktop nav's Features item is `FeaturesMenu`, and the phone menu gets the same feature list (`MENU_FEATURES`). The footer's "Popular free tools" column lists `FOOTER_TOOLS`.
 - `features-menu.tsx`: `FeaturesMenu`, the desktop Features mega menu, centred on the header pill (the scan areas in a three-column grid with one-line hints from `AREA_HINT`, an "Also included" row of the other features, a Google data card with product pills, a free-tools card and All features; hover, click and keyboard; closes on Escape, outside click and page change). Also `FeatureIcon`, `MenuFeature` (with `area` and Google `pills`), `splitFeatures`, `areaLabel`, `areaHint` and `GooglePills`, shared with the phone menu.
 - `feature-icons.tsx`: `FEATURE_ICON` (lucide icon and colour pair per feature slug, used by both menus) and `NEW_FEATURES` (slugs that get a "New" badge).
 - `page-shell.tsx`: hero and CTA band. `PageHero` `words` adds a decorative rotating "Built for …" pill above the H1 (/tools, /features).
@@ -353,8 +354,8 @@ OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openi
 - `scroll-top.tsx`, `json-ld.tsx`, `use-turnstile.ts`, `request-form.tsx`.
 - `counts.ts`: shared numbers for copy, so every page agrees: `AREA_COUNT`, `AREA_NAMES`, `AREA_LIST` (from `MODULE_NAMES`), `TOOL_COUNT`, `inWords`/`capWords`, and `fitTitle` (adds " | Pagelyt" only when the title stays within 60 characters).
 - `answers.ts`: `FEATURE_ANSWERS`, `TOOL_ANSWERS`, `POST_ANSWERS`: the ~100-word "what it is and how it helps" answer under every feature, tool and blog title, keyed by slug.
-- `topics.ts`: topic map linking posts, tools and feature pages (`postsForFeature`, `toolsForFeature`, `featuresForTool`, `postsForTool`, `featuresForPost`, `toolsForPost`) and `POST_FOCUS`, the one focus keyword each post owns (no two pages target the same phrase).
-- `seo-bits.tsx`: `QuickAnswer` (the answer box inside `PageHero`) and `TopicLinks` ("On this topic" cards for guides, free tools and features). Styles `.qa-box`, `.tl-*`.
+- `topics.ts`: topic map linking posts, tools and feature pages (`postsForFeature`, `toolsForFeature`, `featuresForTool`, `postsForTool`, `featuresForPost`, `toolsForPost`, `topicsForGuide` for the "More on <area>" block on each fix guide) and `POST_FOCUS`, the one focus keyword each post owns (no two pages target the same phrase).
+- `seo-bits.tsx`: `QuickAnswer` (the answer box inside `PageHero`) and `TopicLinks` ("On this topic" cards for guides, free tools and features; also the "Start here" rows on /fix and /blog, via its `id` prop). Styles `.qa-box`, `.tl-*`.
 - `og-card.tsx`: `ogCard` and `OG_SIZE`, the shared 1200×630 Open Graph card (next/og). Used by `features/[slug]/opengraph-image.tsx`, `tools/[slug]/opengraph-image.tsx` and `blog/[slug]/opengraph-image.tsx`.
 - JSON-LD per page: features add `WebPage` with a `Service`, tools a free `WebApplication`, blog posts a `BlogPosting` with `about` (focus keyword), `abstract`, `mentions` and `relatedLink`.
 - `admin/bookings.tsx`: `AdminBookings`, the admin Bookings tab (upcoming bookings with call link, move, done and cancel; bookable hours, notice, horizon, buffer; days off).

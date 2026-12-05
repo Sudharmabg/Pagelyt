@@ -30,6 +30,7 @@ export function TopicLinks({
   fixes = [],
   title = "On this topic",
   lead,
+  id = "tl-h",
 }: {
   posts?: string[];
   tools?: string[];
@@ -38,6 +39,8 @@ export function TopicLinks({
   fixes?: string[];
   title?: string;
   lead?: string;
+  /** Heading id, when a page shows more than one of these. */
+  id?: string;
 }) {
   const items: Item[] = [
     ...features.flatMap((s) => {
@@ -59,9 +62,9 @@ export function TopicLinks({
   ];
   if (!items.length) return null;
   return (
-    <section className="sec tl-sec" aria-labelledby="tl-h">
+    <section className="sec tl-sec" aria-labelledby={id}>
       <div className="container">
-        <h2 className="title" id="tl-h">{title}</h2>
+        <h2 className="title" id={id}>{title}</h2>
         {lead && <p className="lead">{lead}</p>}
         <ul className="tl-list">
           {items.map((it) => (

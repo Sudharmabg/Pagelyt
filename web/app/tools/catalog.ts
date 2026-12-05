@@ -38,12 +38,37 @@ export type ToolInfo = {
   paid?: boolean;
 };
 
-export const CATEGORIES: { name: ToolCategory; text: string }[] = [
-  { name: "AI visibility", text: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site." },
-  { name: "Crawling & indexing", text: "Check what search engines are allowed to crawl, and in which language." },
-  { name: "Search appearance", text: "Control how your pages look in Google's results." },
-  { name: "Security & domain", text: "Protect visitors and keep your domain in good standing." },
-  { name: "Local business", text: "Small tools for businesses that serve customers in person." },
+export const CATEGORIES: { name: ToolCategory; id: string; text: string; intro: string }[] = [
+  {
+    name: "AI visibility",
+    id: "ai-visibility",
+    text: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site.",
+    intro: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site. Check which AI crawlers your robots.txt and firewall let in, and give AI assistants an llms.txt guide to your key pages.",
+  },
+  {
+    name: "Crawling & indexing",
+    id: "crawling-indexing",
+    text: "Check what search engines are allowed to crawl, and in which language.",
+    intro: "Free technical SEO checkers for what search engines can crawl and index. Test and generate robots.txt, build an XML sitemap, validate hreflang for each language, and see whether your content needs JavaScript to show up.",
+  },
+  {
+    name: "Search appearance",
+    id: "search-appearance",
+    text: "Control how your pages look in Google's results.",
+    intro: "Control how your pages look in Google's results. Preview your title and meta description, generate JSON-LD schema markup, and check structured data across many pages for missing fields.",
+  },
+  {
+    name: "Security & domain",
+    id: "security-domain",
+    text: "Protect visitors and keep your domain in good standing.",
+    intro: "Protect visitors and keep your domain in good standing. Generate HTTP security headers for your host, and look up a domain's age, expiry date and registrar.",
+  },
+  {
+    name: "Local business",
+    id: "local-business",
+    text: "Small tools for businesses that serve customers in person.",
+    intro: "Small tools for businesses that serve customers in person. Make it easy for happy customers to leave a Google review.",
+  },
 ];
 
 export const TOOL_LIST: ToolInfo[] = [
@@ -72,7 +97,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "llms.txt generator",
     category: "AI visibility",
     kind: "generator",
-    blurb: "A short guide that helps AI assistants understand your site.",
+    blurb: "Create an llms.txt file that tells ChatGPT, Claude and Perplexity what your site does and which pages matter.",
     title: "llms.txt Generator: Create llms.txt for AI Assistants",
     description: "Free llms.txt generator. Describe your site and key pages in plain language and download a ready-to-upload llms.txt file. Runs in your browser.",
     h1: "llms.txt generator",
@@ -91,7 +116,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "robots.txt tester",
     category: "Crawling & indexing",
     kind: "checker",
-    blurb: "Test whether a URL is allowed or blocked for Googlebot, Bingbot or any AI crawler.",
+    blurb: "Test whether robots.txt allows or blocks a URL for Googlebot, Bingbot, GPTBot or any other crawler.",
     title: "robots.txt Tester: Is a URL Blocked for Google or AI Bots?",
     description:
       "Free robots.txt tester. Load your live robots.txt, edit it and test any URL against Googlebot, Bingbot, GPTBot or any user agent, using RFC 9309 rules.",
@@ -111,7 +136,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Raw vs rendered HTML",
     category: "Crawling & indexing",
     kind: "checker",
-    blurb: "Compare what crawlers that skip JavaScript see with what a browser shows.",
+    blurb: "Compare raw HTML with the JavaScript-rendered page to see what Google and AI crawlers may miss.",
     title: "Raw vs Rendered HTML: What Crawlers Without JavaScript Miss",
     description:
       "Compare a page's raw HTML with what a browser renders. See which titles, headings, links and structured data only appear after JavaScript runs.",
@@ -134,7 +159,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "robots.txt generator",
     category: "Crawling & indexing",
     kind: "generator",
-    blurb: "Decide which search and AI crawlers may visit, and download the file.",
+    blurb: "Build a robots.txt file that allows or blocks Googlebot, GPTBot, ClaudeBot and other crawlers.",
     title: "robots.txt Generator: Allow or Block Search and AI Crawlers",
     description: "Free robots.txt generator. Choose which AI crawlers to block, keep private paths out of search, add your sitemap and download a valid robots.txt.",
     h1: "robots.txt generator",
@@ -153,7 +178,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "hreflang checker",
     category: "Crawling & indexing",
     kind: "checker",
-    blurb: "Validate language tags and confirm every alternate links back.",
+    blurb: "Check hreflang tags on multilingual sites: valid language codes and return links on every alternate.",
     title: "hreflang Checker: Validate Language Tags and Return Links",
     description:
       "Free hreflang checker. Validate language and region codes, find missing self-references and x-default, and confirm each alternate links back.",
@@ -173,7 +198,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "XML sitemap generator",
     category: "Crawling & indexing",
     kind: "checker",
-    blurb: "Crawl your site and download a clean sitemap.xml with only the pages that should be indexed.",
+    blurb: "Crawl your site and generate an XML sitemap with only the pages that should be indexed.",
     title: "XML Sitemap Generator: Crawl and Download sitemap.xml",
     description:
       "Free XML sitemap generator. Crawls your site, leaves out redirects, errors and noindex pages, and gives you a clean sitemap.xml. Up to 100 pages free.",
@@ -194,7 +219,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Search preview",
     category: "Search appearance",
     kind: "generator",
-    blurb: "See your title and description as Google shows them, on desktop and mobile.",
+    blurb: "Preview your title tag and meta description as Google shows them, on desktop and mobile.",
     title: "SERP Preview: See Your Title and Description in Google",
     description: "Free SERP preview. Type a page title and meta description and see how they look in Google's results on desktop and mobile, with length guides.",
     h1: "Search result preview",
@@ -213,7 +238,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Schema markup generator",
     category: "Search appearance",
     kind: "generator",
-    blurb: "JSON-LD structured data for your organisation, local business or FAQ.",
+    blurb: "Generate JSON-LD schema markup for an Organization, LocalBusiness or FAQPage, ready to paste.",
     title: "Schema Markup Generator: Free JSON-LD for Your Website",
     description: "Free schema markup generator. Create valid JSON-LD structured data for an Organization, LocalBusiness or FAQ page and paste it into your site.",
     h1: "Schema markup generator",
@@ -232,7 +257,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Bulk schema checker",
     category: "Search appearance",
     kind: "checker",
-    blurb: "Check the structured data on many pages at once and see which required fields are missing.",
+    blurb: "Check JSON-LD structured data on many pages at once and see which required fields are missing.",
     title: "Bulk Schema Checker: Test JSON-LD on Many Pages at Once",
     description:
       "Free bulk schema checker. Paste up to 10 URLs or load your sitemap, and see each page's JSON-LD types, invalid blocks and missing required fields.",
@@ -253,7 +278,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Security headers generator",
     category: "Security & domain",
     kind: "generator",
-    blurb: "Copy-paste security headers for Netlify, Vercel, Nginx or Apache.",
+    blurb: "Generate HSTS, Content-Security-Policy and other security headers for Netlify, Vercel, Nginx or Apache.",
     title: "Security Headers Generator: HSTS, CSP and More for Your Host",
     description: "Free security headers generator. Pick the headers you need and copy ready-made config for Netlify, Vercel, Nginx or Apache.",
     h1: "Security headers generator",
@@ -272,7 +297,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Domain age checker",
     category: "Security & domain",
     kind: "checker",
-    blurb: "Registration date, age, expiry and registrar for up to 10 domains.",
+    blurb: "Check domain age, registration and expiry dates and registrar for up to 10 domains at once.",
     title: "Domain Age Checker: Registration Date, Expiry and Registrar",
     description: "Free domain age checker. Look up when up to 10 domains were registered, when they expire, their registrar and status, using official RDAP registry data.",
     h1: "Domain age checker",
@@ -291,7 +316,7 @@ export const TOOL_LIST: ToolInfo[] = [
     name: "Google review link generator",
     category: "Local business",
     kind: "generator",
-    blurb: "A direct link that opens the review box for your Google business listing.",
+    blurb: "Create a Google review link that opens the review box for your business listing in one tap.",
     title: "Google Review Link Generator: Direct Link to Leave a Review",
     description: "Free Google review link generator. Turn your Place ID into a link that opens the review box for your business, ready for emails, receipts and QR codes.",
     h1: "Google review link generator",

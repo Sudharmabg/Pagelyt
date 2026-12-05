@@ -1,6 +1,7 @@
 // Blog posts live in the repo. Paragraphs support internal links written as [text](/path).
 import { MORE_POSTS } from "./blog-posts-more";
 import { GOOGLE_POSTS } from "./blog-posts-google";
+import { AI_POSTS } from "./blog-posts-ai";
 
 export type Block =
   | { h2: string }
@@ -100,7 +101,7 @@ export const POSTS: Post[] = [
       },
       { h2: "Where to start" },
       {
-        p: "Start with access, then structure, then content. If AI crawlers can't fetch your pages, nothing else matters. Once they can, structured data and clear question-and-answer sections give you the quickest wins. [Run a free GEO check](/) to see where your site stands today.",
+        p: "Start with access, then structure, then content. If AI crawlers [can't fetch your pages](/blog/can-chatgpt-see-my-website), nothing else matters. Once they can, structured data and clear question-and-answer sections give you the quickest wins. [Run a free GEO check](/) to see where your site stands today.",
       },
     ],
     faq: [
@@ -365,10 +366,12 @@ export const POSTS: Post[] = [
       { h2: "Crawling and indexing" },
       {
         ol: [
-          "**Robots.txt** exists at yoursite.com/robots.txt and isn't blocking pages you want in search results. One stray \"Disallow: /\" can remove a whole site from Google.",
-          "**XML sitemap** lists every important page, is referenced in robots.txt and is submitted in Google Search Console. See [creating a sitemap](/fix/no-sitemap).",
+          "**Robots.txt** exists at yoursite.com/robots.txt and isn't blocking pages you want in search results. One stray \"Disallow: /\" can remove a whole site from Google. Test any URL with the free [robots.txt tester](/tools/robots-txt-tester).",
+          "**XML sitemap** lists every important page, is referenced in robots.txt and is submitted in Google Search Console. See [creating a sitemap](/fix/no-sitemap), or build one with the free [XML sitemap generator](/tools/sitemap-generator).",
           "**No accidental noindex** tags on pages that should rank, which is a common leftover from a staging site.",
           "**Canonical tags** tell search engines which version of a page is the main one, so duplicate URLs don't split your rankings. See [adding canonical tags](/fix/no-canonical).",
+          "**Language versions linked with hreflang**, if your site has more than one language or country version. See [hreflang explained](/blog/hreflang-explained).",
+          "**Content in the HTML**, not only added by JavaScript, so every crawler can read it, including AI crawlers that don't run scripts. See [why AI crawlers miss JavaScript content](/blog/javascript-ai-crawlers).",
           "**No broken links.** Internal links that return 404 waste crawl budget and frustrate visitors. See [fixing broken links](/fix/broken-links).",
         ],
       },
@@ -630,7 +633,7 @@ export const POSTS: Post[] = [
 
   {
     slug: "free-website-audit-what-to-check",
-    tag: "Guides",
+    tag: "Website audits",
     title: "Free Website Audit: What to Check and What to Fix First",
     description:
       "How to run a free website audit: what to check in each of nine areas, from speed and SEO to security and email, and how to rank the fixes by impact.",
@@ -722,7 +725,19 @@ export const POSTS: Post[] = [
     related: ["technical-seo-checklist", "why-is-my-website-slow"],
   },
   ...MORE_POSTS,
+  ...AI_POSTS,
   ...GOOGLE_POSTS,
+];
+
+/** The /blog topic sections, in page order. Every post's tag must be one of these. `area` picks the colour (a scan area). */
+export const BLOG_TOPICS: { tag: string; id: string; area: string; intro: string }[] = [
+  { tag: "Website audits", id: "website-audits", area: "health", intro: "Where to begin: what a free website audit checks, and how to decide which problems to fix first." },
+  { tag: "SEO", id: "seo", area: "seo", intro: "Technical SEO guides: get your pages crawled, indexed and shown well in Google, from title tags and meta descriptions to schema markup." },
+  { tag: "GEO", id: "geo", area: "geo", intro: "Generative engine optimisation (GEO): how to get read, cited and recommended by ChatGPT, Claude, Perplexity and Google AI Overviews, including robots.txt for AI crawlers and llms.txt." },
+  { tag: "Performance", id: "performance", area: "performance", intro: "Website speed and Core Web Vitals in plain English: what your PageSpeed Insights score means, why a site is slow, and how to fix images and scripts." },
+  { tag: "Security", id: "security", area: "security", intro: "Website and email security: SSL and HTTPS, security headers such as HSTS and CSP, and SPF, DKIM and DMARC to stop people faking your email." },
+  { tag: "Accessibility", id: "accessibility", area: "accessibility", intro: "Website accessibility: a WCAG checklist covering alt text, colour contrast, form labels and keyboard access." },
+  { tag: "Google guides", id: "google", area: "domain", intro: "Step-by-step setup guides for Google Search Console, Google Analytics 4 and Google Ads, so you can see how people find your site and what they do there." },
 ];
 
 export const postBySlug = (slug: string) => POSTS.find((p) => p.slug === slug);

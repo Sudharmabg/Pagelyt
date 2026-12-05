@@ -3,6 +3,7 @@
    one, to avoid keyword cannibalisation. Plain data, keyed by slug. */
 import { FEATURES } from "./features-data";
 import { TOOL_LIST } from "./tools/catalog";
+import { POSTS } from "./blog-data";
 
 /** The one search phrase each post is written for. Feature and tool pages own the "checker" / "generator" phrases. */
 export const POST_FOCUS: Record<string, string> = {
@@ -25,6 +26,10 @@ export const POST_FOCUS: Record<string, string> = {
   "spf-dkim-dmarc-explained": "SPF DKIM DMARC explained",
   "image-optimisation-for-website-speed": "image optimisation for web",
   "meta-title-and-description-guide": "how to write a meta description",
+  "can-chatgpt-see-my-website": "can ChatGPT see my website",
+  "javascript-ai-crawlers": "do AI crawlers render JavaScript",
+  "hreflang-explained": "hreflang tags",
+  "how-to-get-your-website-on-chatgpt": "how to get your website on ChatGPT",
 };
 
 /** Post → the feature pages it supports (first one is the main topic). */
@@ -48,16 +53,20 @@ const POST_FEATURES: Record<string, string[]> = {
   "spf-dkim-dmarc-explained": ["domain-email"],
   "image-optimisation-for-website-speed": ["performance"],
   "meta-title-and-description-guide": ["seo"],
+  "can-chatgpt-see-my-website": ["geo"],
+  "javascript-ai-crawlers": ["geo", "seo"],
+  "hreflang-explained": ["seo"],
+  "how-to-get-your-website-on-chatgpt": ["geo"],
 };
 
 /** Tool → the feature pages (areas) it belongs to, and the posts that explain its topic. */
 const TOOL_TOPICS: Record<string, { features: string[]; posts: string[] }> = {
-  "ai-bot-checker": { features: ["geo"], posts: ["robots-txt-for-ai-crawlers", "what-is-geo-generative-engine-optimisation"] },
+  "ai-bot-checker": { features: ["geo"], posts: ["can-chatgpt-see-my-website", "robots-txt-for-ai-crawlers", "what-is-geo-generative-engine-optimisation"] },
   "llms-txt-generator": { features: ["geo"], posts: ["what-is-llms-txt"] },
-  "robots-txt-tester": { features: ["seo", "geo"], posts: ["robots-txt-for-ai-crawlers", "why-is-my-website-not-showing-on-google"] },
-  "raw-vs-rendered-html": { features: ["seo", "geo"], posts: ["how-to-get-cited-in-google-ai-overviews", "technical-seo-checklist"] },
+  "robots-txt-tester": { features: ["seo", "geo"], posts: ["robots-txt-for-ai-crawlers", "can-chatgpt-see-my-website", "why-is-my-website-not-showing-on-google"] },
+  "raw-vs-rendered-html": { features: ["seo", "geo"], posts: ["javascript-ai-crawlers", "how-to-get-cited-in-google-ai-overviews", "technical-seo-checklist"] },
   "robots-txt-generator": { features: ["seo"], posts: ["robots-txt-for-ai-crawlers"] },
-  "hreflang-checker": { features: ["seo"], posts: ["technical-seo-checklist"] },
+  "hreflang-checker": { features: ["seo"], posts: ["hreflang-explained", "technical-seo-checklist"] },
   "sitemap-generator": { features: ["seo"], posts: ["technical-seo-checklist", "why-is-my-website-not-showing-on-google"] },
   "serp-preview": { features: ["seo"], posts: ["meta-title-and-description-guide"] },
   "schema-markup-generator": { features: ["seo", "geo"], posts: ["schema-markup-guide"] },
@@ -89,4 +98,16 @@ export function toolsForPost(slug: string): string[] {
   const named = Object.keys(TOOL_TOPICS).filter((t) => TOOL_TOPICS[t].posts.includes(slug));
   const main = POST_FEATURES[slug]?.[0];
   return uniq([...named, ...(main ? toolsForFeature(main) : [])]).slice(0, 4);
+}
+
+/** Links for a fix guide page: its area's feature page, that area's free tools (minus the one the guide already offers),
+    and blog posts: first the ones whose text links to this guide, then the area's own posts. */
+export function topicsForGuide(id: string, area: string, ownTool?: string) {
+  const feature = FEATURES.find((f) => f.area === area)?.slug;
+  const linking = POSTS.filter((p) => JSON.stringify(p.body).includes(`](/fix/${id})`)).map((p) => p.slug);
+  return {
+    features: feature ? [feature] : [],
+    tools: feature ? toolsForFeature(feature).filter((t) => `/tools/${t}` !== ownTool).slice(0, 4) : [],
+    posts: uniq([...linking, ...(feature ? postsForFeature(feature) : [])]).slice(0, 3),
+  };
 }
