@@ -56,37 +56,116 @@ export async function notifyPasswordChanged(to: string, how: "reset" | "changed"
 
 /* ---------- Admin shared scans ---------- */
 
-/** The report link an admin scanned for someone: score teaser, optional note, and a button. From and reply-to are the support address. */
-export function scanReportMail(o: { to: string; link: string; host: string; score: number | null; note?: string }): Mail {
+export type ReportSection = { heading: string; body: string };
+export type ReportMailInput = {
+  to: string;
+  link: string;
+  host: string;
+  score: number | null;
+  note?: string;
+  /** Area scores, in report order. */
+  areas?: { name: string; score: number }[];
+  /** The biggest issues (titles only), highest severity first. At most 3 are shown. */
+  top?: { title: string; severity: "high" | "medium" | "low" }[];
+  /** Extra text blocks the admin added under the note. */
+  sections?: ReportSection[];
+  /** Replaces the default subject. */
+  subject?: string;
+  /** Replaces the closing "Pagelyt" (e.g. "Sudharma\nFounder, Pagelyt"). */
+  signoff?: string;
+};
+
+/** The report link an admin scanned for someone: score, area scores, top issues, the admin's note and extra sections,
+    and a button. Same palette as the score alert. From and reply-to are the support address. */
+export function scanReportMail(o: ReportMailInput): Mail {
   const addr = contact();
-  const subject = `Your website report for ${o.host}`;
+  const subject = o.subject?.trim() || `Your website report for ${o.host}`;
+  const areas = o.areas ?? [];
+  const top = (o.top ?? []).slice(0, 3);
+  const sections = (o.sections ?? []).filter((s) => s.body.trim() || s.heading.trim());
+  const signoff = o.signoff?.trim() || "Pagelyt";
+
   const text = [
     "Hello,",
     "",
     `We scanned ${o.host} with Pagelyt and your report is ready.`,
     ...(o.score != null ? [`Overall score: ${o.score} / 100.`] : []),
+    ...(areas.length ? ["", "Area scores:", ...areas.map((a) => `• ${a.name}: ${a.score}`)] : []),
+    ...(top.length ? ["", "Top issues to fix:", ...top.map((f) => `• ${f.title}`)] : []),
     ...(o.note ? ["", o.note] : []),
+    ...sections.flatMap((s) => ["", ...(s.heading.trim() ? [s.heading.trim()] : []), ...(s.body.trim() ? [s.body.trim()] : [])]),
     "",
     `Open your report: ${o.link}`,
     "Sign in or sign up with this email to see the full report. It is saved to your account.",
     "",
     "Questions? Just reply to this email.",
     "",
-    "Pagelyt",
+    signoff,
   ].join("\n");
-  const html = `<!doctype html><html><body style="margin:0;background:#f6f3ee;font-family:Arial,Helvetica,sans-serif;color:#14202b">
+
+  const h = escapeHtml;
+  const C = { brand: "#7a3fd0", brandDark: "#4f2394", lilac: "#f7f1ff", lilac2: "#efe4ff", line: "#e8e1f2", ink: "#1d1020", muted: "#5c4752" };
+  const TONE = { good: { fg: "#2f9e72", bg: "#dff4ec", ink: "#135a3f" }, ok: { fg: "#d98a0b", bg: "#fff2d9", ink: "#6b4300" }, bad: { fg: "#d6453d", bg: "#fde6e4", ink: "#8a1f19" } };
+  const toneOf = (n: number) => TONE[n >= 80 ? "good" : n >= 50 ? "ok" : "bad"];
+  const SEV = { high: { label: "High", t: TONE.bad }, medium: { label: "Medium", t: TONE.ok }, low: { label: "Low", t: { fg: C.brand, bg: C.lilac2, ink: C.brandDark } } };
+  const kicker = (s: string) => `<p style="margin:24px 0 8px;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:${C.brand}">${h(s)}</p>`;
+  const para = (s: string, extra = "") => `<p style="margin:0 0 14px;font-size:15px;line-height:1.6;color:${C.ink};white-space:pre-line${extra}">${h(s)}</p>`;
+
+  // Two area scores per row: a coloured number tile and the area name. Tables keep it intact in Outlook and on phones.
+  const areaCell = (a: { name: string; score: number }, left: boolean) => {
+    const t = toneOf(a.score);
+    return `<td width="50%" valign="top" style="padding:${left ? "0 4px 8px 0" : "0 0 8px 4px"}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid ${C.line};border-radius:10px"><tr>
+<td width="44" style="padding:9px 0 9px 10px"><div style="width:38px;height:30px;line-height:30px;border-radius:8px;background:${t.bg};color:${t.ink};font-size:15px;font-weight:bold;text-align:center">${a.score}</div></td>
+<td style="padding:9px 10px;font-size:13px;line-height:1.3;color:${C.ink}">${h(a.name)}</td></tr></table></td>`;
+  };
+  const areaRows: string[] = [];
+  for (let i = 0; i < areas.length; i += 2) areaRows.push(`<tr>${areaCell(areas[i], true)}${areas[i + 1] ? areaCell(areas[i + 1], false) : `<td width="50%"></td>`}</tr>`);
+
+  const issueRows = top
+    .map((f, i) => {
+      const s = SEV[f.severity];
+      return `<tr><td style="padding:10px 12px;${i ? `border-top:1px solid ${C.line};` : ""}font-size:14px;line-height:1.45;color:${C.ink}">
+<span style="display:inline-block;margin:0 8px 2px 0;padding:2px 8px;border-radius:999px;background:${s.t.bg};color:${s.t.ink};font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em">${s.label}</span>${h(f.title)}</td></tr>`;
+    })
+    .join("");
+
+  const sectionHtml = sections
+    .map((s) => `${s.heading.trim() ? `<p style="margin:22px 0 6px;font-size:17px;font-weight:bold;color:${C.ink}">${h(s.heading.trim())}</p>` : `<div style="height:8px"></div>`}${s.body.trim() ? para(s.body.trim()) : ""}`)
+    .join("");
+
+  const sc = o.score;
+  const t = sc != null ? toneOf(sc) : null;
+  const verdict = sc == null ? "" : sc >= 80 ? "Strong, with a few things to polish" : sc >= 50 ? "Good base, with clear wins available" : "Several issues worth fixing soon";
+
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(subject)}</title></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fff;border-radius:14px;overflow:hidden">
-<tr><td style="padding:16px 20px;border-bottom:4px solid #14202b"><b style="font-size:18px">Pagelyt</b></td></tr>
-<tr><td style="padding:22px 20px">
-<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#55616d">Your website report</p>
-<p style="margin:0 0 14px;font-size:22px;font-weight:bold">${escapeHtml(o.host)}</p>
-${o.score != null ? `<p style="margin:0 0 16px;font-size:15px">Overall score: <b>${o.score}</b> / 100</p>` : ""}
-${o.note ? `<p style="margin:0 0 18px;font-size:15px;line-height:1.5;white-space:pre-line">${escapeHtml(o.note)}</p>` : ""}
-<p style="margin:0 0 18px;font-size:15px;line-height:1.5">Sign in or sign up with this email to see the full report. It is saved to your account.</p>
-<a href="${escapeHtml(o.link)}" style="display:inline-block;background:#14202b;color:#fff;text-decoration:none;font-weight:bold;padding:11px 20px;border-radius:999px">Open your report</a>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${C.line}">
+<tr><td bgcolor="${C.brand}" style="padding:22px 24px 24px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark});color:#fff">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td style="font-size:19px;font-weight:bold;color:#fff;letter-spacing:-.01em">Pagelyt</td>
+<td align="right"><span style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">Website report</span></td>
+</tr></table>
+<p style="margin:18px 0 0;font-size:13px;color:#e2cfff">Your report is ready for</p>
+<p style="margin:2px 0 0;font-size:26px;font-weight:bold;color:#fff;word-break:break-word">${h(o.host)}</p>
+</td></tr>
+<tr><td style="padding:24px">
+${sc != null && t ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.lilac};border:1px solid ${C.line};border-radius:14px"><tr>
+<td width="96" style="padding:16px 0 16px 16px"><div style="width:74px;height:74px;line-height:74px;border-radius:50%;background:#fff;border:6px solid ${t.fg};text-align:center;font-size:28px;font-weight:bold;color:${t.ink}">${sc}</div></td>
+<td style="padding:16px">
+<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:${C.muted}">Overall score</p>
+<p style="margin:0 0 4px;font-size:16px;color:${C.ink}"><b style="font-size:20px">${sc}</b> / 100</p>
+<p style="margin:0;font-size:13px;color:${C.muted}">${verdict}</p>
+</td></tr></table>` : ""}
+${areas.length ? `${kicker("Scores by area")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${areaRows.join("")}</table>` : ""}
+${top.length ? `${kicker("Top issues to fix")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.line};border-radius:12px">${issueRows}</table>` : ""}
+${o.note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td style="padding:14px 16px;background:${C.lilac};border-left:4px solid ${C.brand};border-radius:10px;font-size:15px;line-height:1.6;color:${C.ink};white-space:pre-line">${h(o.note)}</td></tr></table>` : ""}
+${sectionHtml ? `<div style="margin-top:8px">${sectionHtml}</div>` : ""}
+<p style="margin:22px 0 0;font-size:14px;line-height:1.55;color:${C.muted}">Sign in or sign up with this email to see the full report with every issue and how to fix it. It is saved to your account.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 0"><tr><td align="center" bgcolor="${C.brand}" style="border-radius:999px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark})"><a href="${h(o.link)}" style="display:block;padding:14px 24px;border-radius:999px;color:#fff;text-decoration:none;font-weight:bold;font-size:16px">Open your full report →</a></td></tr></table>
+<p style="margin:24px 0 0;padding-top:18px;border-top:1px solid ${C.line};font-size:14px;line-height:1.55;color:${C.muted}">Questions? Just reply to this email.</p>
+<p style="margin:6px 0 0;font-size:15px;line-height:1.5;color:${C.ink}">${signoff.split(/\r?\n/).map((l, i) => (i === 0 ? `<b style="color:${C.brand}">${h(l)}</b>` : `<span style="font-size:13px;color:${C.muted}">${h(l)}</span>`)).join("<br>")}</p>
 </td></tr></table>
-<p style="margin:14px 0 0;font-size:12px;color:#55616d">Sent by Pagelyt. Reply to this email to reach us.</p>
+<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:560px">Sent by Pagelyt, website health, SEO and security checks. Reply to this email to reach us.</p>
 </td></tr></table></body></html>`;
   return { from: `Pagelyt <${addr}>`, to: o.to, subject, text, html, replyTo: addr };
 }

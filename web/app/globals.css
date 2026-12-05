@@ -5184,6 +5184,29 @@ button.fnd-link:disabled { opacity: .5; cursor: default; }
 .adm-scan-mail { display: grid; gap: .5rem; }
 .adm-scan-mail .adm-scan-form { margin: 0; }
 .adm-scan-mail textarea { resize: vertical; border-radius: 14px; padding: .6rem 1rem; font: inherit; }
+.adm-scan-mail input.fnd-search { padding: .6rem 1rem; font-size: 1rem; }
+.adm-mail-wrap { display: grid; gap: 1.25rem; margin-top: .9rem; }
+.adm-mail-wrap.has-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+.adm-mail-lab { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-top: .35rem; font-size: .85rem; font-weight: 700; }
+.adm-mail-sec { display: grid; gap: .5rem; margin: .35rem 0 0; padding: .7rem .8rem .8rem; border: 1px solid #ddd3f5; border-radius: 14px; background: #faf8fe; min-width: 0; }
+.adm-mail-sec legend { padding: 0 .35rem; font-size: .8rem; font-weight: 700; color: #6b4fb3; }
+.adm-mail-sec-tools { display: flex; justify-content: flex-end; gap: .75rem; margin-top: -.25rem; }
+.adm-mail-sec-tools button:disabled { opacity: .35; cursor: default; }
+.adm-mail-del { color: #b3261e; }
+.adm-mail-add { justify-self: start; border-style: dashed; }
+.adm-mail-actions { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: flex-end; margin-top: .5rem; }
+.adm-mail-preview { position: sticky; top: 1rem; display: grid; gap: .5rem; padding: .75rem; border-radius: 16px; background: #f7f1ff; border: 1px solid #e8e1f2; min-width: 0; }
+.adm-mail-subj { margin: 0; font-size: .9rem; font-weight: 700; overflow-wrap: anywhere; }
+.adm-mail-subj .ag-sub { margin-right: .35rem; font-weight: 400; }
+.adm-mail-preview iframe { width: 100%; min-height: 420px; border: 0; border-radius: 12px; background: #f7f1ff; display: block; }
+@media (max-width: 960px) {
+  .adm-mail-wrap.has-preview { grid-template-columns: minmax(0, 1fr); }
+  .adm-mail-preview { position: static; }
+}
+@media (max-width: 480px) {
+  .adm-mail-actions .dash-btn { flex: 1; justify-content: center; }
+  .adm-mail-preview { padding: .4rem; }
+}
 .adm-scores { width: min(720px, calc(100vw - 2rem)); max-width: none; }
 .adm-scores h2 { overflow-wrap: anywhere; margin-right: 2rem; }
 .adm-scores h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
@@ -5523,10 +5546,20 @@ button.fnd-link:disabled { opacity: .5; cursor: default; }
 @media (max-width: 960px) {
   .post-feature,
   .post-wrap {
-    grid-template-columns: 1fr;
+    /* minmax(0, …) so a long code line scrolls inside its block instead of widening the page */
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .post-body {
+    min-width: 0;
   }
   .post-toc {
     position: static;
+  }
+}
+@media (max-width: 640px) {
+  .post-code {
+    padding: 14px 16px;
+    font-size: 13px;
   }
   .post-feature > div {
     padding: 0 8px 8px;
@@ -7026,7 +7059,7 @@ html:not(.js) .pv-fix li { opacity: 1; transform: none; }
   .tb > .tb-search { height: 56px; border-radius: 16px; }
   .tb > .tb-search input { font-size: 16px; }
   .tb > .tb-bar { position: sticky; top: 68px; justify-self: stretch; margin-top: -12px; border-radius: 16px; }
-  .tb-group .tb-head { padding: 12px 14px; gap: 12px; }
+  .tb-group .tb-head { padding: 12px 14px; gap: 12px; align-items: flex-start; }
   .tb-head-ic { width: 40px; height: 40px; }
   .tb-group .tb-head p { font-size: 14px; }
   .tb-count { display: none; }

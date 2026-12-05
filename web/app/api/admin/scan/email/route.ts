@@ -1,31 +1,81 @@
 import { adminFromRequest } from "@/lib/auth";
 import { isDisposable } from "@/lib/disposable";
-import { emailsOn, scanReportMail, sendEmail } from "@/lib/email";
+import { emailsOn, scanReportMail, sendEmail, type ReportSection } from "@/lib/email";
 import { digest, guard } from "@/lib/ratelimit";
 import { overallScore } from "@/lib/scan/score";
 import { getScanRow, live, rest } from "@/lib/scan/store";
+import type { ScanResult } from "@/lib/scan/types";
 import { checkEmail } from "@/lib/validate";
 
 const NOTE_MAX = 500;
+const SUBJECT_MAX = 120;
+const SIGNOFF_MAX = 160;
+const SECTIONS_MAX = 5;
+const HEADING_MAX = 80;
+const BODY_MAX = 1000;
+const SEV_RANK = { high: 0, medium: 1, low: 2 } as const;
+
+type Body = { id?: string; email?: string; note?: string; subject?: string; signoff?: string; sections?: unknown; preview?: boolean };
+
+const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+
+/** Checks the admin's text fields. Returns the cleaned values or an error message. */
+function readText(b: Body): { note: string; subject: string; signoff: string; sections: ReportSection[] } | { error: string } {
+  const note = str(b.note);
+  if (note.length > NOTE_MAX) return { error: `Keep the note under ${NOTE_MAX} characters.` };
+  const subject = str(b.subject).replace(/[\r\n]+/g, " ");
+  if (subject.length > SUBJECT_MAX) return { error: `Keep the subject under ${SUBJECT_MAX} characters.` };
+  const signoff = str(b.signoff);
+  if (signoff.length > SIGNOFF_MAX) return { error: `Keep the sign-off under ${SIGNOFF_MAX} characters.` };
+  const raw = Array.isArray(b.sections) ? b.sections : [];
+  if (raw.length > SECTIONS_MAX) return { error: `Add at most ${SECTIONS_MAX} extra sections.` };
+  const sections: ReportSection[] = [];
+  for (const s of raw) {
+    const o = (s && typeof s === "object" ? s : {}) as { heading?: unknown; body?: unknown };
+    const heading = str(o.heading).replace(/[\r\n]+/g, " ");
+    const body = str(o.body);
+    if (heading.length > HEADING_MAX) return { error: `Keep section headings under ${HEADING_MAX} characters.` };
+    if (body.length > BODY_MAX) return { error: `Keep each section under ${BODY_MAX} characters.` };
+    if (heading || body) sections.push({ heading, body });
+  }
+  return { note, subject, signoff, sections };
+}
+
+/** Area scores and the three most severe issues, for the email teaser. */
+function teaser(r: ScanResult) {
+  const areas = r.modules.map((m) => ({ name: m.name, score: m.score }));
+  const top = [...r.findings].sort((a, b) => SEV_RANK[a.severity] - SEV_RANK[b.severity]).slice(0, 3).map((f) => ({ title: f.title, severity: f.severity }));
+  return { areas, top };
+}
 
 /* Admin Scan tab: email a shared scan's report link to one address. The link is the same /dashboard/:id one the tab
-   copies; whoever signs in through it first owns the report. Records who it went to (migration 0020, optional). */
+   copies; whoever signs in through it first owns the report. Records who it went to (migration 0020, optional).
+   `preview: true` returns the rendered email instead of sending it (no address needed, no rate limit). */
 export async function POST(req: Request) {
   const a = await adminFromRequest(req);
   if ("error" in a) return a.error;
   if (!live()) return Response.json({ error: "Emailing needs Supabase to be configured." }, { status: 501 });
-  if (!emailsOn()) return Response.json({ error: "Emails aren't switched on yet (EMAILS_ON and RESEND_API_KEY). Copy the link instead." }, { status: 501 });
 
-  const b = (await req.json().catch(() => ({}))) as { id?: string; email?: string; note?: string };
+  const b = (await req.json().catch(() => ({}))) as Body;
   const row = await getScanRow(String(b.id || "")).catch(() => null);
   if (!row || !row.invite) return Response.json({ error: "Shared scan not found." }, { status: 404 });
   if (row.status !== "done" || !row.result) return Response.json({ error: "That scan hasn't finished." }, { status: 409 });
 
+  const txt = readText(b);
+  if ("error" in txt) return Response.json({ error: txt.error }, { status: 400 });
+
+  const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
+  const build = (to: string) => scanReportMail({ to, link: `${origin}/dashboard/${row.id}`, host: row.host, score: overallScore(row.result!.modules), ...teaser(row.result!), ...txt });
+
+  if (b.preview) {
+    const m = build(str(b.email) || "name@company.com");
+    return Response.json({ subject: m.subject, html: m.html });
+  }
+
+  if (!emailsOn()) return Response.json({ error: "Emails aren't switched on yet (EMAILS_ON and RESEND_API_KEY). Copy the link instead." }, { status: 501 });
   const em = checkEmail(String(b.email || ""));
   if (!em.ok) return Response.json({ error: em.error }, { status: 400 });
   if (isDisposable(em.value)) return Response.json({ error: "Please use the person's real email address." }, { status: 400 });
-  const note = typeof b.note === "string" ? b.note.trim() : "";
-  if (note.length > NOTE_MAX) return Response.json({ error: `Keep the note under ${NOTE_MAX} characters.` }, { status: 400 });
 
   const limited = await guard([
     { key: `scan-mail:u:${a.user.id}`, limit: 100, windowSec: 86_400 },
@@ -33,8 +83,7 @@ export async function POST(req: Request) {
   ]);
   if (limited) return Response.json({ error: "Email limit reached (100 a day, 5 to the same address). Copy the link instead." }, { status: 429 });
 
-  const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
-  const sent = await sendEmail(scanReportMail({ to: em.value, link: `${origin}/dashboard/${row.id}`, host: row.host, score: overallScore(row.result.modules), note }));
+  const sent = await sendEmail(build(em.value));
   if (!sent) return Response.json({ error: "The email could not be sent. Check the Resend domain, or copy the link instead." }, { status: 502 });
 
   // Best effort: before migration 0020 these columns don't exist and the email has still gone out.

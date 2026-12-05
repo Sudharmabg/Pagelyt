@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CopyButton, CopyField } from "@/components/avara/CopyButtonBlock";
 import { stepScan } from "@/lib/run-scan";
 import type { AdminInvite } from "@/lib/scan/admin-data";
@@ -12,39 +12,141 @@ import { DataTable, Score, ScoresDialog, fmtDate, type Caller, type Col } from "
 
 const linkOf = (id: string) => `${window.location.origin}/dashboard/${id}`;
 
-/** Email box for one finished scan: address, optional note, Send. Calls onSent so the table can refresh its Sent column. */
+type Section = { key: number; heading: string; body: string };
+const MAX_SECTIONS = 5;
+const SIGNOFF_KEY = "pl-admin-signoff";
+
+/** Email box for one finished scan: address, subject, note, extra sections, sign-off, live preview, Send. Calls onSent
+    so the table can refresh its Sent column. The sign-off is remembered in this browser. */
 function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host: string; onSent: () => void }) {
   const [email, setEmail] = useState("");
+  const [subject, setSubject] = useState("");
   const [note, setNote] = useState("");
+  const [sections, setSections] = useState<Section[]>([]);
+  const [signoff, setSignoff] = useState(() => {
+    try {
+      return localStorage.getItem(SIGNOFF_KEY) ?? "";
+    } catch {
+      return "";
+    }
+  });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
+  const [preview, setPreview] = useState<{ subject: string; html: string } | null>(null);
+  const [previewErr, setPreviewErr] = useState("");
+  const nextKey = useRef(1);
+  const frame = useRef<HTMLIFrameElement>(null);
+
+  const payload = useCallback(
+    () => ({ id, email: email.trim(), subject: subject.trim(), note: note.trim(), signoff: signoff.trim(), sections: sections.map(({ heading, body }) => ({ heading: heading.trim(), body: body.trim() })) }),
+    [id, email, subject, note, signoff, sections],
+  );
+
+  // Live preview: re-render a moment after typing stops, only while the preview is open.
+  useEffect(() => {
+    if (!showPreview) return;
+    let stale = false;
+    const t = setTimeout(async () => {
+      const r = await call<{ subject?: string; html?: string }>("/api/admin/scan/email", { ...payload(), preview: true });
+      if (stale) return;
+      if (r.ok && r.json.html) {
+        setPreview({ subject: r.json.subject ?? "", html: r.json.html });
+        setPreviewErr("");
+      } else setPreviewErr(r.json.error ?? "Could not build the preview.");
+    }, 400);
+    return () => {
+      stale = true;
+      clearTimeout(t);
+    };
+  }, [showPreview, payload, call]);
+
+  const fitFrame = () => {
+    const d = frame.current?.contentDocument;
+    if (frame.current && d) frame.current.style.height = `${d.documentElement.scrollHeight}px`;
+  };
+
+  const addSection = () => setSections((s) => (s.length >= MAX_SECTIONS ? s : [...s, { key: nextKey.current++, heading: "", body: "" }]));
+  const editSection = (key: number, patch: Partial<Section>) => setSections((s) => s.map((x) => (x.key === key ? { ...x, ...patch } : x)));
+  const removeSection = (key: number) => setSections((s) => s.filter((x) => x.key !== key));
+  const moveSection = (i: number, d: -1 | 1) =>
+    setSections((s) => {
+      const j = i + d;
+      if (j < 0 || j >= s.length) return s;
+      const c = [...s];
+      [c[i], c[j]] = [c[j], c[i]];
+      return c;
+    });
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy || !email.trim()) return;
     setBusy(true);
     setMsg(null);
-    const r = await call<{ sentTo?: string }>("/api/admin/scan/email", { id, email: email.trim(), note: note.trim() });
+    const r = await call<{ sentTo?: string }>("/api/admin/scan/email", payload());
     setBusy(false);
     if (r.ok && r.json.sentTo) {
       setMsg({ ok: true, text: `Sent to ${r.json.sentTo}.` });
+      try {
+        localStorage.setItem(SIGNOFF_KEY, signoff.trim());
+      } catch {}
       setEmail("");
+      setSubject("");
       setNote("");
+      setSections([]);
       onSent();
     } else setMsg({ ok: false, text: r.json.error ?? "Could not send the email." });
   };
 
   return (
-    <form className="adm-scan-mail" onSubmit={send} aria-label={`Email the report for ${host}`}>
-      <label className="sr-only" htmlFor={`adm-mail-${id}`}>Email address</label>
-      <div className="adm-scan-form">
-        <input id={`adm-mail-${id}`} type="email" className="fnd-search" autoComplete="off" placeholder="Send the report to: name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
-        <button type="submit" className="dash-btn primary" disabled={busy || !email.trim()}>{busy ? "Sending…" : "Send report"}</button>
-      </div>
-      <label className="sr-only" htmlFor={`adm-note-${id}`}>Note (optional)</label>
-      <textarea id={`adm-note-${id}`} className="fnd-search" rows={2} maxLength={500} placeholder="Add a short note (optional)" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
-      {msg && <p className={msg.ok ? "ag-sub" : "lm-err"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
-    </form>
+    <div className={`adm-mail-wrap${showPreview ? " has-preview" : ""}`}>
+      <form className="adm-scan-mail" onSubmit={send} aria-label={`Email the report for ${host}`}>
+        <label className="adm-mail-lab" htmlFor={`adm-mail-${id}`}>To</label>
+        <input id={`adm-mail-${id}`} type="email" className="fnd-search" autoComplete="off" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
+
+        <label className="adm-mail-lab" htmlFor={`adm-subj-${id}`}>Subject <span className="ag-sub">optional</span></label>
+        <input id={`adm-subj-${id}`} type="text" className="fnd-search" maxLength={120} placeholder={`Your website report for ${host}`} value={subject} onChange={(e) => setSubject(e.target.value)} disabled={busy} />
+
+        <label className="adm-mail-lab" htmlFor={`adm-note-${id}`}>Short note <span className="ag-sub">{note.length}/500</span></label>
+        <textarea id={`adm-note-${id}`} className="fnd-search" rows={3} maxLength={500} placeholder="Hi Alex, I ran a quick check on your site and spotted a few easy wins…" value={note} onChange={(e) => setNote(e.target.value)} disabled={busy} />
+
+        {sections.map((s, i) => (
+          <fieldset key={s.key} className="adm-mail-sec">
+            <legend>Section {i + 1}</legend>
+            <div className="adm-mail-sec-tools">
+              <button type="button" className="fnd-link" onClick={() => moveSection(i, -1)} disabled={busy || i === 0} aria-label={`Move section ${i + 1} up`}>↑</button>
+              <button type="button" className="fnd-link" onClick={() => moveSection(i, 1)} disabled={busy || i === sections.length - 1} aria-label={`Move section ${i + 1} down`}>↓</button>
+              <button type="button" className="fnd-link adm-mail-del" onClick={() => removeSection(s.key)} disabled={busy}>Remove</button>
+            </div>
+            <label className="sr-only" htmlFor={`adm-sh-${id}-${s.key}`}>Section {i + 1} heading</label>
+            <input id={`adm-sh-${id}-${s.key}`} type="text" className="fnd-search" maxLength={80} placeholder="Heading (optional), e.g. Quick wins I'd start with" value={s.heading} onChange={(e) => editSection(s.key, { heading: e.target.value })} disabled={busy} />
+            <label className="sr-only" htmlFor={`adm-sb-${id}-${s.key}`}>Section {i + 1} text</label>
+            <textarea id={`adm-sb-${id}-${s.key}`} className="fnd-search" rows={3} maxLength={1000} placeholder="Text" value={s.body} onChange={(e) => editSection(s.key, { body: e.target.value })} disabled={busy} />
+          </fieldset>
+        ))}
+        {sections.length < MAX_SECTIONS && (
+          <button type="button" className="dash-btn adm-mail-add" onClick={addSection} disabled={busy}>+ Add more text</button>
+        )}
+
+        <label className="adm-mail-lab" htmlFor={`adm-sign-${id}`}>Sign-off <span className="ag-sub">remembered</span></label>
+        <textarea id={`adm-sign-${id}`} className="fnd-search" rows={2} maxLength={160} placeholder={"Sudharma\nFounder, Pagelyt"} value={signoff} onChange={(e) => setSignoff(e.target.value)} disabled={busy} />
+
+        <div className="adm-mail-actions">
+          <button type="button" className="dash-btn" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>{showPreview ? "Hide preview" : "Preview email"}</button>
+          <button type="submit" className="dash-btn primary" disabled={busy || !email.trim()}>{busy ? "Sending…" : "Send report"}</button>
+        </div>
+        {msg && <p className={msg.ok ? "ag-sub" : "lm-err"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+      </form>
+
+      {showPreview && (
+        <div className="adm-mail-preview" aria-label="Email preview">
+          <p className="adm-mail-subj"><span className="ag-sub">Subject</span> {preview?.subject ?? "…"}</p>
+          {previewErr ? <p className="lm-err" role="alert">{previewErr}</p> : !preview ? <p className="panel-note">Building preview…</p> : (
+            <iframe ref={frame} title="Email preview" sandbox="allow-same-origin" srcDoc={preview.html} onLoad={fitFrame} />
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
