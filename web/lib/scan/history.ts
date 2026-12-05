@@ -10,7 +10,7 @@ export const toSnap = (id: string, r: ScanResult): Snap => ({
   id,
   at: r.scannedAt,
   overall: overallScore(r.modules),
-  mods: Object.fromEntries(r.modules.map((m) => [m.key, m.score])),
+  mods: Object.fromEntries(r.modules.filter((m) => !m.unmeasured).map((m) => [m.key, m.score])),
   keys: r.findings.map(findingKey),
   highs: r.findings.filter((f) => f.severity === "high").map(findingKey),
 });

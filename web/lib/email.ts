@@ -114,12 +114,12 @@ export function scanReportMail(o: ReportMailInput): Mail {
   // Two area scores per row: a coloured number tile and the area name. Tables keep it intact in Outlook and on phones.
   const areaCell = (a: { name: string; score: number }, left: boolean) => {
     const t = toneOf(a.score);
-    return `<td width="50%" valign="top" style="padding:${left ? "0 4px 8px 0" : "0 0 8px 4px"}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid ${C.line};border-radius:10px"><tr>
+    return `<td width="50%" valign="top" class="pl-ac" style="padding:${left ? "0 4px 8px 0" : "0 0 8px 4px"}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid ${C.line};border-radius:10px"><tr>
 <td width="44" style="padding:9px 0 9px 10px"><div style="width:38px;height:30px;line-height:30px;border-radius:8px;background:${t.bg};color:${t.ink};font-size:15px;font-weight:bold;text-align:center">${a.score}</div></td>
 <td style="padding:9px 10px;font-size:13px;line-height:1.3;color:${C.ink}">${h(a.name)}</td></tr></table></td>`;
   };
   const areaRows: string[] = [];
-  for (let i = 0; i < areas.length; i += 2) areaRows.push(`<tr>${areaCell(areas[i], true)}${areas[i + 1] ? areaCell(areas[i + 1], false) : `<td width="50%"></td>`}</tr>`);
+  for (let i = 0; i < areas.length; i += 2) areaRows.push(`<tr>${areaCell(areas[i], true)}${areas[i + 1] ? areaCell(areas[i + 1], false) : `<td width="50%" class="pl-ac"></td>`}</tr>`);
 
   const issueRows = top
     .map((f, i) => {
@@ -137,8 +137,8 @@ export function scanReportMail(o: ReportMailInput): Mail {
   const t = sc != null ? toneOf(sc) : null;
   const verdict = sc == null ? "" : sc >= 80 ? "Strong, with a few things to polish" : sc >= 50 ? "Good base, with clear wins available" : "Several issues worth fixing soon";
 
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(subject)}</title></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(subject)}</title><style>@media (max-width:440px){.pl-ac{display:block!important;width:100%!important;padding:0 0 8px!important}.pl-pad{padding:20px 16px!important}.pl-out{padding:16px 8px!important}}</style></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="pl-out" style="padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${C.line}">
 <tr><td bgcolor="${C.brand}" style="padding:22px 24px 24px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark});color:#fff">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
@@ -148,7 +148,7 @@ export function scanReportMail(o: ReportMailInput): Mail {
 <p style="margin:18px 0 0;font-size:13px;color:#e2cfff">Your report is ready for</p>
 <p style="margin:2px 0 0;font-size:26px;font-weight:bold;color:#fff;word-break:break-word">${h(o.host)}</p>
 </td></tr>
-<tr><td style="padding:24px">
+<tr><td class="pl-pad" style="padding:24px">
 ${sc != null && t ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.lilac};border:1px solid ${C.line};border-radius:14px"><tr>
 <td width="96" style="padding:16px 0 16px 16px"><div style="width:74px;height:74px;line-height:74px;border-radius:50%;background:#fff;border:6px solid ${t.fg};text-align:center;font-size:28px;font-weight:bold;color:${t.ink}">${sc}</div></td>
 <td style="padding:16px">

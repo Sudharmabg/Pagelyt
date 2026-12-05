@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { STAGE_LABELS } from "@/lib/scan/labels";
+import { stepScan } from "@/lib/run-scan";
 import { AGENCY_UPSELL, useAccount, type AccountInfo } from "../dashboard/agency-modal";
 import { disconnectGoogle, googleAccount, type GoogleStatus } from "../dashboard/use-google";
 import { firstName, useSignedInUser } from "@/lib/use-signed-in";
@@ -111,13 +112,9 @@ export function Account() {
       const start = await (await fetch("/api/scan", { method: "POST", headers: auth, body: JSON.stringify({ url }) })).json();
       if (!start.id) throw new Error(start.error || "Scan failed.");
       track("scan_started", { source: "account", signed_in: true });
-      let done = !!start.done;
-      while (!done) {
-        const r = await fetch(`/api/scan/${start.id}/step`, { method: "POST" });
-        const p = await r.json();
-        if (!r.ok) throw new Error(p.error || "Scan failed.");
-        setMsg(`${p.label}…`);
-        done = p.done;
+      if (!start.done) {
+        const r = await stepScan(start.id, (label) => setMsg(`${label}…`));
+        if ("error" in r) throw new Error(r.error);
       }
       await fetch("/api/account/claim", { method: "POST", headers: auth, body: JSON.stringify({ scanId: start.id }) });
       setMsg("Scan complete. Opening your report…");

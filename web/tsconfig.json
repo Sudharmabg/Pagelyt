@@ -41,7 +41,9 @@
     ".next-auth/types/**/*.ts",
     ".next-auth/dev/types/**/*.ts",
     ".next-test/types/**/*.ts",
-    ".next-test/dev/types/**/*.ts"
+    ".next-test/dev/types/**/*.ts",
+    ".next-cut/types/**/*.ts",
+    ".next-cut/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

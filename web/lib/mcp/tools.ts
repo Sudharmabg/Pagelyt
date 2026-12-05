@@ -99,7 +99,7 @@ function summary(row: ScanRow & { result: ScanResult }): Json {
     host: r.host,
     scanned_at: r.scannedAt,
     overall_score: r.overall,
-    areas: r.modules.map((m) => ({ area: m.key, name: m.name, score: m.score })),
+    areas: r.modules.map((m) => ({ area: m.key, name: m.name, score: m.unmeasured ? null : m.score, ...(m.unmeasured ? { note: "Not measured in this scan (a check could not finish)." } : {}) })),
     open_issues: { total: open.length, ...countBy(open) },
     marked_fixed: r.findings.length - open.length,
     dashboard_url: dashboardUrl(row.id),

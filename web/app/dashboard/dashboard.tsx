@@ -1,6 +1,7 @@
 "use client";
 
 import { useHeadHeight } from "../side-rail";
+import { SkippedNotice } from "./skipped";
 import { ActivityBell } from "./activity";
 import { FlapNum } from "../flap-num";
 import { toast } from "../toast";
@@ -11,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { Findings } from "../findings";
 import { Ring, tone } from "../ui";
 import { findingKey, overallScore, scoreModules } from "@/lib/scan/score";
+import { skippedAreas } from "@/lib/scan/labels";
 import { CodeAbout, CodeRead, codeCounts } from "./code-panel";
 import { MODULE_NAMES, type Finding, type ModuleKey } from "@/lib/scan/types";
 import { AreaIcon, type IconKey } from "./icons";
@@ -435,8 +437,10 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const fixedCount = keyed.filter((x) => fixed.has(x.k)).length;
   const remaining = useMemo(() => keyed.filter((x) => !fixed.has(x.k)).map((x) => x.f), [keyed, fixed]);
 
+  // Areas a skipped check left unscored (no score, left out of the overall) or only partly checked.
+  const gaps = useMemo(() => skippedAreas(scan.skipped), [scan.skipped]);
   // Scores if every finding marked as fixed were really fixed.
-  const modules = useMemo(() => scoreModules(remaining), [remaining]);
+  const modules = useMemo(() => scoreModules(remaining, gaps.unmeasured), [remaining, gaps]);
   const potential = overallScore(modules);
   const gain = potential - scan.overall;
   const pct = scan.findings.length ? Math.round((fixedCount / scan.findings.length) * 100) : 100;
@@ -459,12 +463,12 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
 
   // Overall points each open finding is worth, and the headline win if the important ones are fixed.
   const gains = useMemo(() => {
-    const base = overallScore(scoreModules(remaining));
+    const base = overallScore(scoreModules(remaining, gaps.unmeasured));
     const m = new Map<string, number>();
-    for (const f of remaining) m.set(findingKey(f), overallScore(scoreModules(remaining.filter((x) => x !== f))) - base);
+    for (const f of remaining) m.set(findingKey(f), overallScore(scoreModules(remaining.filter((x) => x !== f), gaps.unmeasured)) - base);
     return m;
-  }, [remaining]);
-  const highGain = useMemo(() => overallScore(scoreModules(remaining.filter((f) => f.severity !== "high"))) - potential, [remaining, potential]);
+  }, [remaining, gaps]);
+  const highGain = useMemo(() => overallScore(scoreModules(remaining.filter((f) => f.severity !== "high"), gaps.unmeasured)) - potential, [remaining, potential, gaps]);
   // Real Google traffic per open finding, once Search Console is connected for this site.
   const gsc = google.gsc;
   const traffic = useMemo(() => (gsc ? trafficMap(remaining, gsc, scan.url, findingKey) : undefined), [gsc, remaining, scan.url]);
@@ -567,7 +571,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const cmds: Cmd[] = [
     { id: "v-overview", label: "Overview", group: "Go to", icon: "health", run: () => setView("overview") },
     { id: "v-all", label: "All findings", group: "Go to", icon: "seo", run: () => setView("all") },
-    ...modules.map((m): Cmd => ({ id: "v-" + m.key, label: m.name, hint: String(m.score), group: "Go to", icon: m.key, run: () => setView(m.key) })),
+    ...modules.map((m): Cmd => ({ id: "v-" + m.key, label: m.name, hint: m.unmeasured ? "—" : String(m.score), group: "Go to", icon: m.key, run: () => setView(m.key) })),
     ...[...star, ...INSIGHTS].map((s): Cmd => ({ id: "v-" + s.id, label: s.label, group: "Go to", run: () => setView(s.id) })),
     ...tools.map(({ t, n }): Cmd => ({ id: "v-" + t.slug, label: t.name, hint: n ? `${n} missing` : undefined, group: "Tools", run: () => setView(t.slug) })),
     { id: "a-print", label: "Print or save as PDF", group: "Actions", run: () => window.print() },
@@ -796,7 +800,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
               </div>
             )}
             <ul className="bn-chips" aria-label="This scan">
-              <li><b>{modules.length}</b> areas scored</li>
+              <li><b>{modules.length - gaps.unmeasured.length}</b> areas scored</li>
               <li><b>{scan.crawl?.pages ?? 1}</b> {(scan.crawl?.pages ?? 1) === 1 ? "page" : "pages"} crawled</li>
               <li><b>{TOOL_LIST.length}</b> tools ready</li>
               <li className={`bn-chip-btn ${wcagFail ? "bn-chip-hot" : "bn-chip-ok"}`}>
@@ -818,10 +822,13 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
           </div>
         </section>
 
+        {scan.skipped?.length ? <SkippedNotice id={scan.id} skipped={scan.skipped} /> : null}
+
         <ul className="dash-cards dash-cards-13 dc2" aria-label="Scores by area and details from this scan">
           {modules.map((m, i) => {
-            const t = tone(m.score);
+            const t = m.unmeasured ? "none" : tone(m.score);
             const open = countOf(m.key);
+            const partial = gaps.partial.includes(m.key);
             return (
               <li key={m.key} style={{ ["--i" as string]: i }}>
                 <button type="button" className={`dc-${t} dca-${m.key}`} onClick={() => setView(m.key)}>
@@ -829,9 +836,9 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
                     <span className="dc-ico" aria-hidden="true"><AreaIcon k={m.key} size={18} /></span>
                     <span className="dc-title">
                       <span className="dc-name">{m.name}</span>
-                      <span className="dc-tone">{t === "good" ? "Good" : t === "warn" ? "Needs work" : "Fix first"}</span>
+                      <span className="dc-tone">{m.unmeasured ? "Not measured" : t === "good" ? "Good" : t === "warn" ? "Needs work" : "Fix first"}{partial && <span className="dc-part"> · partly checked</span>}</span>
                     </span>
-                    <CountRing score={m.score} size={52} stroke={6} delay={700 + i * 150} enabled={intro} />
+                    {m.unmeasured ? <span className="dc-nm" role="img" aria-label="Not measured in this scan">—</span> : <CountRing score={m.score} size={52} stroke={6} delay={700 + i * 150} enabled={intro} />}
                   </span>
                   <Heat list={remaining.filter((f) => f.module === m.key)} />
                   <span className="dc-foot">
@@ -959,20 +966,24 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
           // Code security always has a page body (what we read and the checks), even with nothing to fix.
           const cta = inModule.length ? "See the fixes" : area === "code" ? "See what we checked" : null;
           const facts = [
-            { value: String(mod.score), label: "score out of 100", tone: (mod.score >= 80 ? "good" : mod.score >= 50 ? "ok" : "bad") as "good" | "ok" | "bad" },
+            mod.unmeasured
+              ? { value: "—", label: "not measured this scan", tone: "ok" as const }
+              : { value: String(mod.score), label: "score out of 100", tone: (mod.score >= 80 ? "good" : mod.score >= 50 ? "ok" : "bad") as "good" | "ok" | "bad" },
             { value: String(open), label: open === 1 ? "open issue" : "open issues", tone: (open ? "bad" : "good") as "good" | "bad" },
             ...(high ? [{ value: String(high), label: "high priority", tone: "bad" as const }] : []),
           ];
           return (
             <section className={`dash-hero sec-hero bn bn-tool bn-star bn-area`} aria-label={`${mod.name} score`} style={{ ["--tc" as string]: color }}>
               <BannerFx />
-              <span className="bn-ring"><CountRing score={mod.score} size={104} stroke={11} enabled={intro} /></span>
+              <span className="bn-ring">{mod.unmeasured ? <span className="bn-nm" role="img" aria-label="Not measured in this scan">—</span> : <CountRing score={mod.score} size={104} stroke={11} enabled={intro} />}</span>
               <div className="dash-hero-txt">
                 <p className="dash-eyebrow"><AreaIcon k={area} size={14} /> {MODULE_NAMES[area]}</p>
-                <h1>{mod.score >= 80 ? "Looking good" : mod.score >= 50 ? "Needs work" : "Needs attention"}</h1>
+                <h1>{mod.unmeasured ? "Not measured this time" : mod.score >= 80 ? "Looking good" : mod.score >= 50 ? "Needs work" : "Needs attention"}</h1>
                 <p>{BLURB[area]}</p>
                 <ul className="bn-chips" aria-label="At a glance">
-                  {inModule.length === 0 ? (
+                  {mod.unmeasured && inModule.length === 0 ? (
+                    <li>A check did not finish. Use Try again on the Overview.</li>
+                  ) : inModule.length === 0 ? (
                     <li className="bn-chip-ok"><b>✓</b> No issues found</li>
                   ) : (
                     <>
@@ -1485,7 +1496,7 @@ function Confetti() {
 }
 
 /* Only visible when printing: a branded first page. */
-function PrintCover({ scan, overall, modules, preparedFor }: { scan: StoredScan; overall: number; modules: { key: string; name: string; score: number }[]; preparedFor: string | null }) {
+function PrintCover({ scan, overall, modules, preparedFor }: { scan: StoredScan; overall: number; modules: { key: string; name: string; score: number; unmeasured?: boolean }[]; preparedFor: string | null }) {
   const when = new Date(scan.scannedAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "UTC" });
   return (
     <section className="print-cover" aria-hidden="true">
@@ -1498,7 +1509,7 @@ function PrintCover({ scan, overall, modules, preparedFor }: { scan: StoredScan;
       <div className="pc-score"><b>{overall}</b><span>/ 100</span></div>
       <ul>
         {modules.map((m) => (
-          <li key={m.key}><span>{m.name}</span><b>{m.score}</b></li>
+          <li key={m.key}><span>{m.name}</span><b>{m.unmeasured ? "—" : m.score}</b></li>
         ))}
       </ul>
       <p className="pc-foot">{scan.findings.length} findings · Automated checks, not a compliance certificate · pagelyt.dev</p>

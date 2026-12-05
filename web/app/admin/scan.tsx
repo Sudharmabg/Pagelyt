@@ -61,10 +61,25 @@ function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host
     };
   }, [showPreview, payload, call]);
 
-  const fitFrame = () => {
+  const fitFrame = useCallback(() => {
     const d = frame.current?.contentDocument;
     if (frame.current && d) frame.current.style.height = `${d.documentElement.scrollHeight}px`;
-  };
+  }, []);
+
+  // The email reflows when the preview gets narrower or wider, so fit its height again.
+  useEffect(() => {
+    const f = frame.current;
+    if (!f || typeof ResizeObserver === "undefined") return;
+    let w = f.clientWidth;
+    const ro = new ResizeObserver(() => {
+      if (f.clientWidth !== w) {
+        w = f.clientWidth;
+        fitFrame();
+      }
+    });
+    ro.observe(f);
+    return () => ro.disconnect();
+  }, [preview, fitFrame]);
 
   const addSection = () => setSections((s) => (s.length >= MAX_SECTIONS ? s : [...s, { key: nextKey.current++, heading: "", body: "" }]));
   const editSection = (key: number, patch: Partial<Section>) => setSections((s) => s.map((x) => (x.key === key ? { ...x, ...patch } : x)));
@@ -150,6 +165,10 @@ function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host
   );
 }
 
+/** A scan still "running" long after it started: Cloudflare stopped one of its steps and nobody carried it on. */
+const STUCK_MS = 5 * 60_000;
+const stuck = (r: AdminInvite) => r.status === "running" && Date.now() - Date.parse(r.at) > STUCK_MS;
+
 export function AdminScan({ call }: { call: Caller }) {
   const [url, setUrl] = useState("");
   const [job, setJob] = useState<{ host: string; label: string } | null>(null);
@@ -192,14 +211,25 @@ export function AdminScan({ call }: { call: Caller }) {
       return setErr(start.json.error || "Could not start the scan.");
     }
     const { id, host = url.trim() } = start.json;
+    if (await drive(id, host)) setUrl("");
+  };
+
+  /** Runs the scan's remaining stages from where it stopped (a new scan, or Resume on a stuck one). */
+  const drive = async (id: string, host: string, label = "Starting…") => {
+    setJob({ host, label });
     const r = await stepScan(id, (label) => setJob({ host, label }));
     setJob(null);
     if ("error" in r) setErr(`The scan of ${host} stopped: ${r.error}`);
-    else {
-      setDone({ id, host });
-      setUrl("");
-    }
+    else setDone({ id, host });
     apply(await fetchList());
+    return !("error" in r);
+  };
+
+  const resume = (r: AdminInvite) => {
+    if (job) return;
+    setErr("");
+    setDone(null);
+    void drive(r.id, r.host, "Carrying on from where it stopped…");
   };
 
   const refresh = useCallback(async () => apply(await fetchList()), [apply, fetchList]);
@@ -207,7 +237,7 @@ export function AdminScan({ call }: { call: Caller }) {
   const cols: Col<AdminInvite>[] = [
     { label: "Website", text: (r) => r.host, cell: (r) => <strong>{r.host}</strong> },
     { label: "Scanned", text: (r) => r.at, cell: (r) => fmtDate(r.at) },
-    { label: "Score", text: (r) => r.score, cell: (r) => (r.status === "failed" ? <span className="ag-job bad" title={r.error ?? undefined}>Failed</span> : r.status === "running" ? "Running" : <Score v={r.score} />) },
+    { label: "Score", text: (r) => r.score, cell: (r) => (r.status === "failed" ? <span className="ag-job bad" title={r.error ?? undefined}>Failed</span> : r.status === "running" ? (stuck(r) ? <span className="ag-job bad" title="The server stopped this scan part way. Resume carries on from where it stopped.">Stopped</span> : "Running") : <Score v={r.score} />) },
     { label: "Link opened", text: (r) => r.openedAt, cell: (r) => (r.openedAt ? fmtDate(r.openedAt) : "Not yet") },
     { label: "Claimed by", text: (r) => r.claimedBy, cell: (r) => (r.claimedBy ? <span className="adm-owner">{r.claimedBy}<span className="ag-sub">{fmtDate(r.claimedAt)}</span></span> : "Nobody yet") },
     { label: "Emailed to", text: (r) => r.emailedTo, cell: (r) => (r.emailedTo ? <span className="adm-owner">{r.emailedTo}<span className="ag-sub">{fmtDate(r.emailedAt)}</span></span> : "Not yet") },
@@ -215,7 +245,11 @@ export function AdminScan({ call }: { call: Caller }) {
       label: "Actions",
       text: () => null,
       noCsv: true,
-      cell: (r) => r.status === "done" && (
+      cell: (r) => r.status === "running" && stuck(r) ? (
+        <span className="ag-act">
+          <button type="button" className="fnd-link" onClick={() => resume(r)} disabled={!!job}>Resume</button>
+        </span>
+      ) : r.status === "done" && (
         <span className="ag-act">
           <CopyButton value={linkOf(r.id)} label="Copy link" size="sm" variant="outline" />
           <button type="button" className="fnd-link" onClick={() => setMailFor({ id: r.id, host: r.host })}>Email</button>

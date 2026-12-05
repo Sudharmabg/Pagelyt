@@ -66,6 +66,8 @@ function project(rows, select) {
 }
 
 function matches(row, key, expr) {
+  // or=(a.op.val,b.op.val): any one matches. Values may be double-quoted (timestamps with colons).
+  if (key === "or") return [...expr.replace(/^\(|\)$/g, "").matchAll(/(\w+)\.((?:[^,"]|"(?:[^"\\]|\\.)*")+)/g)].some(([, k, e]) => matches(row, k, e.replace(/"/g, "")));
   if (expr.startsWith("not.")) return !matches(row, key, expr.slice(4));
   const v = row[key];
   const [op, ...rest] = expr.split(".");

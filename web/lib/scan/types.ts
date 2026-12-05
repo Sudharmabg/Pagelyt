@@ -40,7 +40,8 @@ export type ScanResult = {
   host: string;
   scannedAt: string;
   overall: number;
-  modules: { key: ModuleKey; name: string; score: number }[];
+  /** `unmeasured`: a skipped stage left this area unchecked; its score means nothing and is left out of `overall`. */
+  modules: { key: ModuleKey; name: string; score: number; unmeasured?: boolean }[];
   findings: Finding[];
   /** Optional: older stored reports do not have these. */
   tech?: TechItem[];
@@ -58,6 +59,8 @@ export type ScanResult = {
   code?: CodeSummary | null;
   /** Tracking setup (Tag Manager, GA4, Ads, Consent Mode) seen on the homepage. Older reports: missing. */
   tracking?: TrackingSummary | null;
+  /** Stages skipped because Cloudflare kept stopping them (keys of SKIPPABLE in ./labels); "Try again" re-runs one. */
+  skipped?: number[];
 };
 
 /** `gtm`: Tag Manager containers on the page; `read`: its public gtm.js was read, giving the GA4 and Ads IDs its tags

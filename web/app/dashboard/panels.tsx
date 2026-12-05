@@ -309,7 +309,7 @@ export function useHistory(scan: StoredScan, server?: Snap[]) {
   // Remember this scan once, so a later scan of the same site can be compared with it.
   useEffect(() => {
     if (synced || list.some((s) => s.id === scan.id)) return;
-    const snap: Snap = { id: scan.id, at: scan.scannedAt, overall: scan.overall, mods: Object.fromEntries(scan.modules.map((m) => [m.key, m.score])), keys: scan.findings.map(findingKey), highs: scan.findings.filter((f) => f.severity === "high").map(findingKey) };
+    const snap: Snap = { id: scan.id, at: scan.scannedAt, overall: scan.overall, mods: Object.fromEntries(scan.modules.filter((m) => !m.unmeasured).map((m) => [m.key, m.score])), keys: scan.findings.map(findingKey), highs: scan.findings.filter((f) => f.severity === "high").map(findingKey) };
     try {
       window.localStorage.setItem(storeKey, JSON.stringify([...list, snap].slice(-12)));
       window.dispatchEvent(new Event("pagelyt-history"));
@@ -352,7 +352,7 @@ export function ComparePanel({ scan, prev, trend, synced = false, points = [], s
           <li><b>{added}</b> new issue{added === 1 ? "" : "s"}</li>
           {scan.modules.map((m) => {
             const p = prev.mods[m.key];
-            if (p === undefined || p === m.score) return null;
+            if (p === undefined || m.unmeasured || p === m.score) return null;
             return <li key={m.key}>{m.name} <b className={m.score > p ? "up" : "down"}>{delta(m.score - p)}</b></li>;
           })}
         </ul>
@@ -362,7 +362,7 @@ export function ComparePanel({ scan, prev, trend, synced = false, points = [], s
       <ul className="ba" aria-label="Score by area, before and now">
         {scan.modules.map((m) => {
           const p = prev.mods[m.key];
-          if (p === undefined) return null;
+          if (p === undefined || m.unmeasured) return null;
           return (
             <li key={m.key}>
               <span className="ba-n">{m.name}</span>

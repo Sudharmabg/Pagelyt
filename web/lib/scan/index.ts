@@ -1,12 +1,12 @@
 import { runChecks } from "./checks";
-import { STAGE_LABELS, TOTAL_STAGES } from "./labels";
+import { SKIPPABLE, STAGE_LABELS, TOTAL_STAGES, skippedAreas } from "./labels";
 import { checkLinks, collectLinks, detectTech, domainFindings, domainIntel, exposedFiles, linkFindings, securityTxt } from "./extras";
 import { MAX_PAGES, PER_STAGE, crawlBatch, crawlFindings, crawlQueue, crawlSummary, inspect, internalLinks, sitemapLocs } from "./crawl";
 import { normaliseUrl, safeFetch } from "./fetcher";
 import { finishedAreas, overallScore, scoreModules } from "./score";
 import { alertAfterScan } from "./alerts";
 import { setSiteLastScan } from "./agency";
-import { getScanRow, previousResult, saveShot, updateScan, type ScanRow } from "./store";
+import { STEP_CLEAR, claimStep, getScanRow, previousResult, saveShot, updateScan, type ScanRow } from "./store";
 import type { ChangeInfo, CodeSummary, TrackingSummary, CrawlPage, DomainInfo, Finding, ImageAudit, ModuleKey, ScanResult, Snapshot, TechItem, Vitals } from "./types";
 import { fetchVitals, vitalsFindings } from "./vitals";
 import { FEW_IMAGES, IMAGE_SAMPLE, imageFindings, imageList, imagesInCode, mergeRendered, ownScripts, probeImages, spreadSample } from "./images";
@@ -24,6 +24,8 @@ import * as cheerio from "cheerio";
    also gives the progress screen real progress instead of guessed timings. */
 
 export class ScanError extends Error {}
+/** Development only: a step "stopped by Cloudflare" (see SCAN_TEST_CUT in advanceScan). */
+export class TestCut extends Error {}
 
 export { STAGE_LABELS, TOTAL_STAGES };
 
@@ -64,7 +66,14 @@ type State = {
   code?: CodeSummary | null;
   /** Tracking setup: from the HTML and up to MAX_CONTAINERS Tag Manager containers (stage 1), plus the rendered page's scripts (stage 6). */
   tracking?: TrackingSummary;
+  /** Stages skipped after Cloudflare stopped them MAX_TRIES times (their inputs stay in the state, for "Try again"). */
+  skipped?: number[];
 };
+
+/** Tries a stage gets before it is skipped (or, for stages 0 and 7, before the scan fails). */
+const MAX_TRIES = 3;
+/** How long a running step holds its lock. The speed stage waits up to 28 s for PageSpeed. */
+const holdMs = (stage: number) => (stage === 5 ? 40_000 : 20_000);
 
 async function tryText(u: URL): Promise<{ ok: boolean; body: string }> {
   try {
@@ -292,14 +301,14 @@ async function changeSince(row: ScanRow, snap: Snapshot | undefined): Promise<Ch
 }
 
 /* Last stage: scoring and comparing with the previous scan. */
-async function build(row: ScanRow, st: State): Promise<ScanResult> {
+async function build(row: ScanRow, st: State, opts: { noChange?: boolean; keep?: ScanResult } = {}): Promise<ScanResult> {
   const order = { high: 0, medium: 1, low: 2 };
   const findings = [...st.findings!].sort((a, b) => order[a.severity] - order[b.severity]);
-  const modules = scoreModules(findings);
+  const modules = scoreModules(findings, skippedAreas(st.skipped).unmeasured);
   return {
     url: st.finalUrl!,
     host: st.host ?? row.host,
-    scannedAt: new Date().toISOString(),
+    scannedAt: opts.keep?.scannedAt ?? new Date().toISOString(),
     overall: overallScore(modules),
     modules,
     findings,
@@ -309,7 +318,8 @@ async function build(row: ScanRow, st: State): Promise<ScanResult> {
     links: st.links ?? null,
     images: st.images ?? null,
     snapshot: st.snapshot ?? null,
-    change: await changeSince(row, st.snapshot),
+    // A re-check keeps the comparison made when the scan finished; a build that keeps being stopped skips it.
+    change: opts.keep ? (opts.keep.change ?? null) : opts.noChange ? null : await changeSince(row, st.snapshot),
     code: st.code ?? null,
     tracking: st.tracking ?? null,
     wcag: { version: WCAG_VERSION, tested: testedCriteria(st.a11yAudited ?? []), rendered: (st.a11yAudited?.length ?? 0) > 0 },
@@ -317,14 +327,40 @@ async function build(row: ScanRow, st: State): Promise<ScanResult> {
     crawl: st.crawlPages?.length
       ? crawlSummary(st.crawlPages, st.sitemapUrls?.length ?? 0, st.crawlFound == null ? undefined : { found: st.crawlFound, homeLinks: st.crawlHomeLinks ?? 0, linked: st.crawlLinkedCount ?? 0, missed: st.crawlMissed ?? 0, sitemap: st.sitemapKind ?? "none" })
       : null,
+    ...(st.skipped?.length ? { skipped: st.skipped } : {}),
   };
 }
 
-/** `areas`: the areas whose score is already final, so the dashboard can tick them off while the scan runs. */
-export type Progress = { id: string; stage: number; total: number; done: boolean; label: string; host: string; areas: { key: ModuleKey; score: number }[] };
+/** A stage given up on: its inputs stay in the state so "Try again" on the report can run it later. */
+function skipStage(st: State, stage: number): State {
+  if (stage === 3) {
+    // First crawl batch: just a few pages fewer, counted as missed. The second batch still runs.
+    return { ...st, crawlMissed: (st.crawlMissed ?? 0) + Math.min(PER_STAGE, st.crawlQueue?.length ?? 0) };
+  }
+  return { ...st, skipped: [...new Set([...(st.skipped ?? []), stage])] };
+}
 
-/** Run the next stage of a scan. Safe to call again after it finishes. */
-export async function advanceScan(id: string): Promise<Progress> {
+async function runStage(row: ScanRow, st: State, stage: number): Promise<State> {
+  switch (stage) {
+    case 0: return stagePage(row);
+    case 1: return stageDomain(st);
+    case 2: return stageLinks(st);
+    case 3: return stageCrawl(st, 0);
+    case 4: return stageCrawl(st, 1);
+    case 5: return stageSpeed(row, st);
+    case 6: return stageCode(st);
+    default: throw new ScanError("Unknown stage.");
+  }
+}
+
+/** `areas`: the areas whose score is already final, so the dashboard can tick them off while the scan runs.
+    `busy`: another viewer is running this stage right now; ask again in a few seconds. */
+export type Progress = { id: string; stage: number; total: number; done: boolean; label: string; host: string; areas: { key: ModuleKey; score: number }[]; busy?: boolean };
+
+/** Run the next stage of a scan. Safe to call again after it finishes, or after Cloudflare stopped a try part way:
+    the stage then runs again, and after MAX_TRIES stopped tries it is skipped (see skipStage) so the report still
+    finishes. `runner`: the browser tab driving the scan, which may take over its own stopped try at once. */
+export async function advanceScan(id: string, runner: string | null = null): Promise<Progress> {
   const row = await getScanRow(id);
   if (!row) throw new ScanError("Report not found.");
   const total = TOTAL_STAGES;
@@ -333,30 +369,57 @@ export async function advanceScan(id: string): Promise<Progress> {
   if (row.status === "failed") throw new ScanError(row.error || "The scan failed. Please try again.");
 
   const st = row.state as State;
+  const claim = await claimStep(row, runner, holdMs(row.stage));
+  if (claim === "busy") return { ...prog(row.stage, false, row.host, finishedAreas(st.findings ?? [], row.stage)), busy: true };
+  const clear = claim.locked ? STEP_CLEAR : {};
+  const over = claim.tries > MAX_TRIES;
+  // Development only: SCAN_TEST_CUT=5 (comma list of stages) makes that stage die like Cloudflare's error 1102,
+  // after the lock is taken and before anything is saved. Never set in production.
+  if (process.env.NODE_ENV !== "production" && !over && (process.env.SCAN_TEST_CUT ?? "").split(",").includes(String(row.stage))) throw new TestCut();
   try {
-    let next: State;
-    switch (row.stage) {
-      case 0: next = await stagePage(row); break;
-      case 1: next = await stageDomain(st); break;
-      case 2: next = await stageLinks(st); break;
-      case 3: next = await stageCrawl(st, 0); break;
-      case 4: next = await stageCrawl(st, 1); break;
-      case 5: next = await stageSpeed(row, st); break;
-      case 6: next = await stageCode(st); break;
-      default: {
-        const result = await build(row, st);
-        await updateScan(id, { status: "done", stage: total, result, state: {}, host: result.host });
-        if (row.site_id) await setSiteLastScan(row.site_id, id).catch(() => {});
-        await alertAfterScan(row, result).catch(() => {}); // never let an email problem fail a finished scan
-        return prog(total, true, result.host, result.modules);
-      }
+    if (row.stage >= total - 1) {
+      // The build: after MAX_TRIES stopped tries, leave out the comparison with the previous scan (the heavy part).
+      if (claim.tries > MAX_TRIES * 2) throw new ScanError("The server kept stopping while building this report. Please run the scan again.");
+      const result = await build(row, st, { noChange: over });
+      // With skipped stages the state stays, so "Try again" can run them on the finished report.
+      await updateScan(id, { status: "done", stage: total, result, state: st.skipped?.length ? (st as Record<string, unknown>) : {}, host: result.host, ...clear });
+      if (row.site_id) await setSiteLastScan(row.site_id, id).catch(() => {});
+      await alertAfterScan(row, result).catch(() => {}); // never let an email problem fail a finished scan
+      return prog(total, true, result.host, result.modules);
     }
+    let next: State;
+    if (!over) next = await runStage(row, st, row.stage);
+    else if (row.stage === 0) throw new ScanError(`The server kept stopping while reading ${row.host}. Please try again in a few minutes.`);
+    else next = skipStage(st, row.stage);
     const stage = row.stage + 1;
-    await updateScan(id, { stage, state: next as Record<string, unknown>, host: next.host ?? row.host });
+    await updateScan(id, { stage, state: next as Record<string, unknown>, host: next.host ?? row.host, ...clear });
     return prog(stage, false, next.host ?? row.host, finishedAreas(next.findings ?? [], stage));
   } catch (e) {
     const msg = e instanceof ScanError ? e.message : "The scan failed unexpectedly. Please try again.";
-    await updateScan(id, { status: "failed", error: msg });
+    await updateScan(id, { status: "failed", error: msg, ...clear });
     throw e instanceof ScanError ? e : new ScanError(msg);
   }
+}
+
+/** "Try again" on a finished report: runs one skipped stage on the saved state and rebuilds the report, keeping
+    its date and change comparison. Returns the stages still skipped, or "busy" while another try runs. */
+export async function recheckStage(id: string, stage: number, runner: string | null = null): Promise<{ skipped: number[] } | "busy"> {
+  const row = await getScanRow(id);
+  if (!row) throw new ScanError("Report not found.");
+  const st = row.state as State;
+  if (row.status !== "done" || !row.result || !SKIPPABLE[stage] || !st.skipped?.includes(stage)) throw new ScanError("There is nothing to check again here.");
+  const claim = await claimStep(row, runner, holdMs(stage));
+  if (claim === "busy") return "busy";
+  const clear = claim.locked ? STEP_CLEAR : {};
+  let next: State;
+  try {
+    next = await runStage(row, st, stage);
+  } catch (e) {
+    await updateScan(id, clear);
+    throw e instanceof ScanError ? e : new ScanError("That check failed again. Please try later.");
+  }
+  next = { ...next, skipped: st.skipped.filter((s) => s !== stage) };
+  const result = await build(row, next, { keep: row.result });
+  await updateScan(id, { result, state: next.skipped?.length ? (next as Record<string, unknown>) : {}, ...clear });
+  return { skipped: next.skipped ?? [] };
 }

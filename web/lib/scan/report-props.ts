@@ -36,5 +36,5 @@ export type Teaser = { overall: number; areas: { key: ModuleKey; score: number }
 export function teaserOf(result: ScanResult): Teaser {
   const issues: Record<Severity, number> = { high: 0, medium: 0, low: 0 };
   for (const f of result.findings) issues[f.severity]++;
-  return { overall: overallScore(result.modules), areas: result.modules.map((m) => ({ key: m.key, score: m.score })), issues };
+  return { overall: overallScore(result.modules), areas: result.modules.filter((m) => !m.unmeasured).map((m) => ({ key: m.key, score: m.score })), issues };
 }

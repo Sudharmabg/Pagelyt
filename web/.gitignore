@@ -18,6 +18,7 @@
 /.next-test/
 /.next-auth/
 /.next-share/
+/.next-cut/
 /out/
 
 # production

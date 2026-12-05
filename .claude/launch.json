@@ -102,6 +102,25 @@
         "EMAILS_ON": "1"
       },
       "port": 3400
+    },
+    {
+      "name": "pagelyt-cut-test",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:mock",
+        "--prefix",
+        "web"
+      ],
+      "env": {
+        "PORT": "3600",
+        "MOCK_PORT": "54326",
+        "NEXT_DIST_DIR": ".next-cut",
+        "MOCK_PLAN": "professional",
+        "MOCK_ADMIN_EMAILS": "admin@example.test",
+        "SCAN_TEST_CUT": "5"
+      },
+      "port": 3600
     }
   ]
 }

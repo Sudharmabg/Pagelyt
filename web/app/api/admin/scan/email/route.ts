@@ -43,7 +43,7 @@ function readText(b: Body): { note: string; subject: string; signoff: string; se
 
 /** Area scores and the three most severe issues, for the email teaser. */
 function teaser(r: ScanResult) {
-  const areas = r.modules.map((m) => ({ name: m.name, score: m.score }));
+  const areas = r.modules.filter((m) => !m.unmeasured).map((m) => ({ name: m.name, score: m.score })); // unscored areas are left out
   const top = [...r.findings].sort((a, b) => SEV_RANK[a.severity] - SEV_RANK[b.severity]).slice(0, 3).map((f) => ({ title: f.title, severity: f.severity }));
   return { areas, top };
 }

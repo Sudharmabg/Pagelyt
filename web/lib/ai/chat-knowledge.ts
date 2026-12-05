@@ -53,7 +53,7 @@ export function reportBrief(res: ScanResult, fixed: string[] = []): string {
   const done = new Set(fixed);
   const out: string[] = [];
   out.push(`Site: ${res.host} (${res.url}), scanned ${res.scannedAt.slice(0, 10)}. Website Intelligence Score: ${res.overall}/100.`);
-  out.push(`Area scores: ${res.modules.map((m) => `${m.name} ${m.score}`).join(", ")}.`);
+  out.push(`Area scores: ${res.modules.map((m) => (m.unmeasured ? `${m.name} not measured in this scan (a check could not finish)` : `${m.name} ${m.score}`)).join(", ")}.`);
   const v = res.vitals;
   if (v) {
     const run = (label: string, r: typeof v.mobile) => r && `${label}: performance ${r.score ?? "n/a"}, LCP ${ms(r.lcp)}, FCP ${ms(r.fcp)}, TBT ${r.tbt == null ? "n/a" : `${Math.round(r.tbt)} ms`}, CLS ${num(r.cls)}, Speed Index ${ms(r.speedIndex)}`;

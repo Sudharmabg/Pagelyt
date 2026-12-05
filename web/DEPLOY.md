@@ -82,6 +82,13 @@ and scores; the Analytics tab shows the rows behind each number, with CSV downlo
 report link goes out from `customer_care@pagelyt.dev` (also the reply-to; it must be verified in Resend, and `EMAILS_ON=1` set).
 Run `supabase/migrations/0020_invite_emailed.sql` to fill the "Emailed to" column; sending works without it.
 
+**Scans that Cloudflare stops part way.** On the Workers Free plan each request gets about 10 ms of CPU, and a heavy
+step (often "Measuring speed") can be stopped with error 1102. The browser now tries the step again; after 3 stopped
+tries the server skips that check and the report still finishes, with a "Try again" button for the missing check.
+Opening the report link (or **Resume** on a "Stopped" row in the admin Scan tab) carries an unfinished scan on.
+Run `supabase/migrations/0027_scan_step_lock.sql` first: without it, steps are still retried, but nothing is skipped
+and two viewers can run the same step at once.
+
 ## Password accounts (modal sign-up, `/login`)
 
 Entering a website decides the form. The modal asks `/api/auth/site` whether that website (its **root domain**:

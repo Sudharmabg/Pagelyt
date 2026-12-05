@@ -43,7 +43,7 @@ export default async function ComparePage({ params }: { params: Promise<{ id: st
   const modules = Object.keys(MODULE_NAMES) as ModuleKey[];
   const rowsData: { label: string; values: (number | null)[]; fmt: (n: number | null) => string; higher: boolean; main?: boolean }[] = [
     { label: "Overall score", values: cols.map((c) => c.overall), fmt: num, higher: true, main: true },
-    ...modules.map((k) => ({ label: MODULE_NAMES[k], values: cols.map((c) => c.res.modules.find((m) => m.key === k)?.score ?? null), fmt: num, higher: true })),
+    ...modules.map((k) => ({ label: MODULE_NAMES[k], values: cols.map((c) => { const m = c.res.modules.find((x) => x.key === k); return m && !m.unmeasured ? m.score : null; }), fmt: num, higher: true })),
     { label: "Mobile speed (Lighthouse)", values: cols.map((c) => c.res.vitals?.mobile?.score ?? null), fmt: num, higher: true },
     { label: "Main content appears (LCP)", values: cols.map((c) => c.res.vitals?.mobile?.lcp ?? null), fmt: secs, higher: false },
     { label: "Page weight", values: cols.map((c) => c.res.vitals?.weight?.total ?? null), fmt: kb, higher: false },

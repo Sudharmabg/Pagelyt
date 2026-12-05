@@ -30,6 +30,11 @@ export type ScanRow = {
   invited_by?: string | null;
   opened_at?: string | null;
   claimed_at?: string | null;
+  /** Step lock (migration 0027; undefined before it has run): tries at the current stage, when the running step
+      started, and the browser tab (runner) that started it. */
+  step_try?: number;
+  step_at?: string | null;
+  step_by?: string | null;
 };
 
 /** An admin's shared scan that nobody has signed in to yet: only its scores may be shown. */
@@ -87,7 +92,43 @@ export async function getScanRow(id: string): Promise<ScanRow | null> {
   return rows[0] ?? null;
 }
 
-export async function updateScan(id: string, patch: Partial<Pick<ScanRow, "status" | "stage" | "state" | "result" | "error" | "host">>): Promise<void> {
+/* ---------- step lock (migration 0027) ----------
+   Cloudflare can stop a step part way (Workers CPU limit, error 1102), so nothing of that try is saved and the
+   next call runs the same stage again. The lock stops two viewers (the admin's tab and the client's link) running
+   one stage at once, and counts the tries so a stage that keeps getting stopped can be skipped. A try that was
+   stopped leaves its lock behind: it runs out after `holdMs`, and the same runner may take it over at once
+   (it saw its own request die). */
+let noLockColumns = false; // migration 0027 not run: run steps without a lock, as before
+
+export type StepClaim = { tries: number; locked: boolean } | "busy";
+
+export async function claimStep(row: ScanRow, runner: string | null, holdMs: number): Promise<StepClaim> {
+  const tries = (row.step_try ?? 0) + 1;
+  const now = new Date();
+  const free = (r: ScanRow) => r.stage === row.stage && (!r.step_at || Date.parse(r.step_at) < now.getTime() - holdMs || (!!runner && r.step_by === runner));
+  const patch = { step_try: tries, step_at: now.toISOString(), step_by: runner };
+  if (!live()) {
+    const cur = mem().scans.get(row.id);
+    if (!cur || !free(cur)) return "busy";
+    Object.assign(cur, patch);
+    return { tries, locked: true };
+  }
+  if (noLockColumns) return { tries: 1, locked: false };
+  const stale = new Date(now.getTime() - holdMs).toISOString();
+  const or = [`step_at.is.null`, `step_at.lt."${stale}"`, ...(runner ? [`step_by.eq.${runner}`] : [])].join(",");
+  try {
+    const hit = await rest<{ id: string }[]>(`scans?id=eq.${encodeURIComponent(row.id)}&stage=eq.${row.stage}&or=(${encodeURIComponent(or)})&select=id`, { method: "PATCH", body: JSON.stringify(patch), prefer: "return=representation" });
+    return hit.length ? { tries, locked: true } : "busy";
+  } catch (e) {
+    if (/step_(try|at|by)|PGRST204|42703/.test(String(e))) noLockColumns = true;
+    return { tries: 1, locked: false };
+  }
+}
+
+/** Clears the lock after a step finished (with the stage or result it saved). */
+export const STEP_CLEAR = { step_try: 0, step_at: null, step_by: null } as const;
+
+export async function updateScan(id: string, patch: Partial<Pick<ScanRow, "status" | "stage" | "state" | "result" | "error" | "host" | "step_try" | "step_at" | "step_by">>): Promise<void> {
   if (!live()) {
     const cur = mem().scans.get(id);
     if (cur) mem().scans.set(id, { ...cur, ...patch });

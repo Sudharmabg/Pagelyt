@@ -125,7 +125,7 @@ export async function adminHostDetail(host: string): Promise<AdminHostDetail | n
   const leadOf = new Map(leads.map((l) => [l.scan_id, l.email]));
   const scans = rows.map((r): AdminScanScore => {
     const m = mods.get(r.id)?.modules ?? null;
-    return { id: r.id, at: r.created_at, status: r.status, error: r.error, email: (r.user_id && users.get(r.user_id)) || leadOf.get(r.id) || null, waiting: !!r.invite && !r.user_id, score: scoreOf(m), areas: Array.isArray(m) ? m.map((x) => ({ key: x.key, name: x.name, score: x.score })) : [] };
+    return { id: r.id, at: r.created_at, status: r.status, error: r.error, email: (r.user_id && users.get(r.user_id)) || leadOf.get(r.id) || null, waiting: !!r.invite && !r.user_id, score: scoreOf(m), areas: Array.isArray(m) ? m.filter((x) => !x.unmeasured).map((x) => ({ key: x.key, name: x.name, score: x.score })) : [] };
   });
   let latest: AdminHostDetail["latest"] = null;
   if (done[0]) {

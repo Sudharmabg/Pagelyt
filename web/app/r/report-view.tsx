@@ -99,8 +99,8 @@ export function ReportView({ brand, res, ai, showDetails, pdfToken, analytics, a
           <ul className="br-areas">
             {res.modules.map((m) => (
               <li key={m.key}>
-                <Ring v={m.score} size={64} stroke={7} />
-                <span>{m.name}</span>
+                {m.unmeasured ? <span className="dc-nm br-nm" role="img" aria-label="Not measured in this scan">—</span> : <Ring v={m.score} size={64} stroke={7} />}
+                <span>{m.name}{m.unmeasured && <small> · not measured</small>}</span>
               </li>
             ))}
           </ul>
