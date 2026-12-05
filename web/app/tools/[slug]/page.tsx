@@ -111,7 +111,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
               <div className="tshell-head">
                 <span className="tshell-ic"><ToolIcon slug={t.slug} size={20} /></span>
                 <b>{t.name}</b>
-                <small>{t.kind === "checker" ? "We fetch the site from our server" : "Runs in your browser"}</small>
+                <small>{t.category === "Email security" ? "We look up DNS from our server" : t.kind === "checker" ? "We fetch the site from our server" : "Runs in your browser"}</small>
               </div>
               <div className="tshell-body">
                 <ToolView slug={t.slug} name={t.name} />
@@ -168,7 +168,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
           </div>
         </section>
         {hasGoogleNote(t.slug) && <GoogleStrip slug={t.slug} />}
-        <TopicLinks features={features} posts={posts} fixes={guidesForTool(t.slug)} title="Learn more on this topic" lead="The full scan checks this and much more. The guides explain the topic step by step." />
+        <TopicLinks features={features} posts={posts} fixes={[...new Set([...guidesForTool(t.slug), ...(t.guides ?? [])])]} title="Learn more on this topic" lead="The full scan checks this and much more. The guides explain the topic step by step." />
         <CtaBand title="Want the full picture?" text="This tool checks one thing. A free Pagelyt scan checks speed, SEO, AI readiness, security and more, and tells you what to fix first." />
       </main>
       <SiteFooter />

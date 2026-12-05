@@ -932,7 +932,7 @@ export function HowScores() {
           <li><b>Not a compliance certificate.</b> Automated checks find only a share of accessibility problems, and passing them does not mean WCAG compliance. Colour contrast and other rendered-page checks come from Lighthouse (axe-core in a real browser) and appear only when Lighthouse data is available for the scan.</li>
           <li><b>Lab data is an estimate.</b> Lighthouse simulates one device on one network. Real-visitor (field) data is shown separately when Google has enough traffic to report it.</li>
           <li><b>Privacy checks are signals, not legal advice.</b> They look for a policy link and consent tooling in the page source, not what your policy says.</li>
-          <li><b>Link checks are a sample.</b> We test up to 18 links from the page we scanned, not your whole site.</li>
+          <li><b>Link checks are a sample.</b> We test up to 18 links from the page we scanned, not your whole site. The free broken link checker in Tools crawls the whole site.</li>
         </ul>
       </div>
     </details>

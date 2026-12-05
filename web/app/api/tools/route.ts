@@ -7,9 +7,13 @@ import { normaliseUrl, safeFetch } from "@/lib/scan/fetcher";
 import { live } from "@/lib/scan/store";
 import { checkAiBots } from "@/lib/tools/ai-bots";
 import { checkSchemaPage } from "@/lib/tools/bulk-schema";
+import { checkEmailAuth, mailDomain } from "@/lib/tools/email-auth";
+import { crawlLinkPages } from "@/lib/tools/broken-crawl";
+import { checkUrls } from "@/lib/tools/links";
+import { checkSocial } from "@/lib/tools/og-page";
 import { cleanDomain, domainAge } from "@/lib/tools/domain-age";
 import { checkHreflang } from "@/lib/tools/hreflang";
-import { BULK_SCHEMA, SITEMAP, SITEMAP_RENDER } from "@/lib/tools/limits";
+import { BROKEN_LINKS, BULK_SCHEMA, LLMS_LINKS, SITEMAP, SITEMAP_RENDER } from "@/lib/tools/limits";
 import { compareRendered } from "@/lib/tools/rendered-live";
 import { crawlPages, existingSitemap, renderPages } from "@/lib/tools/sitemap";
 
@@ -18,13 +22,13 @@ import { crawlPages, existingSitemap, renderPages } from "@/lib/tools/sitemap";
    The bulk tools are driven by the browser in batches (see lib/tools/limits.ts); "plan" tells it its limits. */
 
 const MAX_DOMAINS = 10;
-const BATCHED = new Set(["schema-bulk", "sitemap-crawl"]);
+const BATCHED = new Set(["schema-bulk", "sitemap-crawl", "links"]);
 
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user && live()) return reply({ error: "Please sign in to use this tool.", code: "signed_out" }, 401);
 
-  let body: { tool?: unknown; url?: unknown; urls?: unknown; domains?: unknown; host?: unknown; for?: unknown };
+  let body: { tool?: unknown; url?: unknown; urls?: unknown; domains?: unknown; domain?: unknown; host?: unknown; for?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -35,12 +39,12 @@ export async function POST(req: Request) {
   const paid = async () => (user ? await isPaid(user.id).catch(() => false) : true);
   if (tool === "plan") {
     const p = await paid();
-    return reply({ paid: p, schema: p ? BULK_SCHEMA.paid : BULK_SCHEMA.free, sitemap: p ? SITEMAP.paid : SITEMAP.free, rendered: p ? SITEMAP_RENDER.paid : SITEMAP_RENDER.free });
+    return reply({ paid: p, schema: p ? BULK_SCHEMA.paid : BULK_SCHEMA.free, sitemap: p ? SITEMAP.paid : SITEMAP.free, rendered: p ? SITEMAP_RENDER.paid : SITEMAP_RENDER.free, llmsLinks: p ? LLMS_LINKS.paid : LLMS_LINKS.free, brokenLinks: p ? BROKEN_LINKS.paid : BROKEN_LINKS.free });
   }
 
   const ip = clientIp(req);
   const who = user?.id ?? "anon";
-  const limited = await guard(tool === "rendered" ? LIMITS.render(ip, who) : tool === "sitemap-render" ? LIMITS.renderBatch(ip, who) : BATCHED.has(tool) ? LIMITS.toolBatch(ip, who) : LIMITS.tool(ip, who));
+  const limited = await guard(tool === "rendered" ? LIMITS.render(ip, who) : tool === "sitemap-render" ? LIMITS.renderBatch(ip, who) : tool === "link-crawl" || tool === "link-check" ? LIMITS.linkBatch(ip, who) : BATCHED.has(tool) ? LIMITS.toolBatch(ip, who) : LIMITS.tool(ip, who));
   if (limited) return limited;
 
   const url = () => {
@@ -96,6 +100,52 @@ export async function POST(req: Request) {
         const urls = list(SITEMAP_RENDER.batch).filter((x) => normaliseUrl(x)?.hostname.toLowerCase().replace(/^www\./, "") === host);
         if (!host || !urls.length) return reply({ error: "Nothing to crawl." }, 400);
         return reply(await renderPages(urls, host));
+      }
+      case "email-auth": {
+        // SPF and DMARC checkers: DNS lookups only (Cloudflare DNS over HTTPS), never the site itself.
+        const domain = mailDomain(String(body.domain ?? "").slice(0, 300));
+        if (!domain) return reply({ error: "Enter a domain such as example.com, or an email address." }, 400);
+        return reply({ report: await checkEmailAuth(domain) });
+      }
+      case "llms": {
+        // llms.txt validator: the file itself (parsed in the browser) and whether llms-full.txt exists.
+        const u = url();
+        const [r, full] = await Promise.all([
+          safeFetch(new URL("/llms.txt", u.origin), { accept: "text/markdown,text/plain,*/*;q=0.5" }),
+          safeFetch(new URL("/llms-full.txt", u.origin), { range: "bytes=0-0" }).then((x) => x.status, () => 0),
+        ]);
+        const type = String(r.headers["content-type"] ?? "");
+        const html = /html/i.test(type) || /^\s*<(!doctype|html)/i.test(r.body);
+        return reply({ origin: u.origin, url: r.url, status: r.status, type, bytes: r.bytes, html, text: r.status === 200 && !html ? r.body.slice(0, 500 * 1024) : "", full: full === 206 ? 200 : full });
+      }
+      case "links": {
+        const urls = list(LLMS_LINKS.batch);
+        if (!urls.length) return reply({ error: "Nothing to check." }, 400);
+        return reply({ links: await checkUrls(urls) });
+      }
+      case "headers": {
+        // Security headers checker: the page's response headers (graded in the browser).
+        const r = await safeFetch(url());
+        const headers: Record<string, string> = {};
+        for (const [k, v] of Object.entries(r.headers)) if (v != null) headers[k] = Array.isArray(v) ? v.join(", ") : v;
+        return reply({ url: r.url, status: r.status, https: r.url.startsWith("https://"), headers, chain: r.chain });
+      }
+      case "link-crawl": {
+        // Broken link checker: one batch of the site's own pages, with every link and image on each.
+        const host = String(body.host ?? "").toLowerCase().replace(/^www\./, "");
+        const urls = list(BROKEN_LINKS.pageBatch).filter((x) => normaliseUrl(x)?.hostname.toLowerCase().replace(/^www\./, "") === host);
+        if (!host || !urls.length) return reply({ error: "Nothing to crawl." }, 400);
+        return reply(await crawlLinkPages(urls, host));
+      }
+      case "link-check": {
+        // Broken link checker: one batch of linked addresses (any site), status only.
+        const urls = list(BROKEN_LINKS.linkBatch);
+        if (!urls.length) return reply({ error: "Nothing to check." }, 400);
+        return reply({ links: await checkUrls(urls) });
+      }
+      case "og": {
+        // Open Graph checker: the page's social tags and the og:image's headers (graded in the browser).
+        return reply(await checkSocial(url()));
       }
       case "rendered": {
         return reply({ report: await compareRendered(url()) });

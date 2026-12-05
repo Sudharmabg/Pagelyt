@@ -75,6 +75,11 @@ export const LIMITS = {
     { key: `render:ip:${ip}`, limit: 30, windowSec: 3600 },
   ],
   /** Sitemap pages loaded in a real browser: five pages a batch. */
+  /** Broken link checker batches: a paid run is up to about 400 requests (500 pages, 5,000 links). */
+  linkBatch: (ip: string, user: string): Rule[] => [
+    { key: `linkb:u:${user}`, limit: 500, windowSec: 3600 },
+    { key: `linkb:ip:${ip}`, limit: 600, windowSec: 3600 },
+  ],
   renderBatch: (ip: string, user: string): Rule[] => [
     { key: `rendb:u:${user}`, limit: 60, windowSec: 3600 },
     { key: `rendb:ip:${ip}`, limit: 80, windowSec: 3600 },

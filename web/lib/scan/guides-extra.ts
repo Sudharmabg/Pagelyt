@@ -249,7 +249,46 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
       ["How do I know which services to include?", "List everything that sends mail as your domain: your mailbox provider, newsletter, billing and CRM tools."],
       ["~all or -all?", "Start with ~all while you test, then move to -all once you are sure the list is complete."],
     ],
-    related: ["no-dmarc", "hsts", "no-sitemap"],
+    related: ["spf-open", "no-dmarc", "no-dkim"],
+  },
+  "spf-open": {
+    time: "About 10 minutes, plus up to a day for DNS to update",
+    mistakes: [
+      "Switching straight to -all without checking every sending service is listed, so newsletters or invoices start bouncing.",
+      "Adding a second SPF record with the fix instead of editing the existing one.",
+      "Using ?all instead, which still gives receivers no reason to distrust spoofed mail.",
+    ],
+    faq: [
+      ["Why would a record end in +all?", "Usually it was copied from an old example or a host added it to avoid bounces. It means \"anyone may send as me\", so the record protects nothing."],
+      ["Will changing it stop my own mail?", "Not if every service you use is listed with an include: or ip4: entry. Check the include tree in the SPF checker before you switch."],
+    ],
+    related: ["no-spf", "no-dmarc", "dmarc-none"],
+  },
+  "dmarc-none": {
+    time: "10 minutes per change, spread over 4 to 8 weeks",
+    mistakes: [
+      "Moving to reject without reading reports, so a forgotten service (invoices, help desk) starts bouncing.",
+      "Having no rua address, so there are no reports to read and no way to know it's safe to tighten.",
+      "Forgetting subdomains: sp= sets their policy, and without it they follow p=.",
+    ],
+    faq: [
+      ["How long should I stay at p=none?", "Two to four weeks of reports is usually enough to find every service that sends mail as you. Busy domains with many tools may need longer."],
+      ["Is quarantine enough?", "It sends failing mail to spam, which protects most people. Reject is stronger because the mail never arrives at all."],
+    ],
+    related: ["no-dmarc", "no-dkim", "no-spf"],
+  },
+  "no-dkim": {
+    time: "About 20 minutes per sending service",
+    mistakes: [
+      "Publishing the DNS record but never switching signing on in the mail provider's console.",
+      "Setting up DKIM for your mailbox only, and not for newsletter, billing or help desk tools that send as your domain.",
+      "Pasting a long key split across lines with stray quotes or spaces, which breaks the record.",
+    ],
+    faq: [
+      ["What is a DKIM selector?", "The name in front of ._domainkey (such as google or selector1). Providers choose it, so you can have several keys side by side."],
+      ["Why does the checker say no key was found when I have one?", "Selectors can't be listed, so we try the common ones. If your provider uses another name, look up that exact selector or check a sent email's headers."],
+    ],
+    related: ["no-dmarc", "dmarc-none", "no-spf"],
   },
   "no-dmarc": {
     time: "About 20 minutes, then a few weeks to tighten",
@@ -262,7 +301,7 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
       ["Which policy should I start with?", "p=none to watch the reports, then quarantine, then reject once all your legitimate mail passes."],
       ["Do I need DMARC if I rarely send email?", "Yes. It also stops other people spoofing your domain."],
     ],
-    related: ["no-spf", "hsts", "clickjacking"],
+    related: ["no-spf", "dmarc-none", "no-dkim"],
   },
   "broken-links": {
     time: "30 minutes to a few hours",

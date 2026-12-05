@@ -14,9 +14,15 @@ export type ToolSlug =
   | "google-review-link-generator"
   | "bulk-schema-checker"
   | "sitemap-generator"
-  | "raw-vs-rendered-html";
+  | "raw-vs-rendered-html"
+  | "spf-checker"
+  | "dmarc-checker"
+  | "llms-txt-validator"
+  | "security-headers-checker"
+  | "open-graph-checker"
+  | "broken-link-checker";
 
-export type ToolCategory = "AI visibility" | "Crawling & indexing" | "Search appearance" | "Security & domain" | "Local business";
+export type ToolCategory = "AI visibility" | "Crawling & indexing" | "Search appearance" | "Email security" | "Security & domain" | "Local business";
 
 export type ToolInfo = {
   slug: ToolSlug;
@@ -36,6 +42,8 @@ export type ToolInfo = {
   kind: "generator" | "checker";
   /** Paid plans only (it spends Browser Rendering time). The page stays public. */
   paid?: boolean;
+  /** Fix guides this tool helps with beyond the ones whose own tool link points here (checkers of a generator's topic). */
+  guides?: string[];
 };
 
 export const CATEGORIES: { name: ToolCategory; id: string; text: string; intro: string }[] = [
@@ -43,25 +51,31 @@ export const CATEGORIES: { name: ToolCategory; id: string; text: string; intro: 
     name: "AI visibility",
     id: "ai-visibility",
     text: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site.",
-    intro: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site. Check which AI crawlers your robots.txt and firewall let in, and give AI assistants an llms.txt guide to your key pages.",
+    intro: "Make sure ChatGPT, Claude, Perplexity and Gemini can read and recommend your site. Check which AI crawlers your robots.txt and firewall let in, then generate and validate an llms.txt guide to your key pages.",
   },
   {
     name: "Crawling & indexing",
     id: "crawling-indexing",
     text: "Check what search engines are allowed to crawl, and in which language.",
-    intro: "Free technical SEO checkers for what search engines can crawl and index. Test and generate robots.txt, build an XML sitemap, validate hreflang for each language, and see whether your content needs JavaScript to show up.",
+    intro: "Free technical SEO checkers for what search engines can crawl and index. Test and generate robots.txt, build an XML sitemap, find broken links across your site, validate hreflang for each language, and see whether your content needs JavaScript to show up.",
   },
   {
     name: "Search appearance",
     id: "search-appearance",
-    text: "Control how your pages look in Google's results.",
-    intro: "Control how your pages look in Google's results. Preview your title and meta description, generate JSON-LD schema markup, and check structured data across many pages for missing fields.",
+    text: "Control how your pages look in Google's results and when shared.",
+    intro: "Control how your pages look in Google's results. Preview your title and meta description, check how links look when shared with the Open Graph checker, generate JSON-LD schema markup, and check structured data across many pages for missing fields.",
+  },
+  {
+    name: "Email security",
+    id: "email-security",
+    text: "Stop scammers sending email as you, and keep your own mail out of spam.",
+    intro: "Free email authentication checkers. Look up a domain's SPF record and count its DNS lookups, and check its DMARC policy and report addresses, so scammers can't send mail as you and your own mail stays out of spam.",
   },
   {
     name: "Security & domain",
     id: "security-domain",
     text: "Protect visitors and keep your domain in good standing.",
-    intro: "Protect visitors and keep your domain in good standing. Generate HTTP security headers for your host, and look up a domain's age, expiry date and registrar.",
+    intro: "Protect visitors and keep your domain in good standing. Check and grade the HTTP security headers a page sends, generate the missing ones for your host, and look up a domain's age, expiry date and registrar.",
   },
   {
     name: "Local business",
@@ -109,6 +123,27 @@ export const TOOL_LIST: ToolInfo[] = [
     faq: [
       ["Do AI assistants read llms.txt?", "Support is growing but not universal. It costs nothing to publish and does no harm, so it is worth adding alongside a crawlable site."],
       ["Where does the file go?", "At the root of your domain, so it opens at https://yourdomain.com/llms.txt."],
+    ],
+  },
+  {
+    slug: "llms-txt-validator",
+    name: "llms.txt validator",
+    category: "AI visibility",
+    kind: "checker",
+    blurb: "Free llms.txt validator: check your file follows the format AI assistants expect and test every link in it.",
+    title: "llms.txt Validator: Check Your llms.txt File Format",
+    description: "Free llms.txt validator. Check that your llms.txt follows the format AI assistants expect: title, summary, sections and working links.",
+    h1: "llms.txt validator",
+    lead: "Load your live /llms.txt (or paste one) and see, line by line, whether it follows the format and whether its links work.",
+    about: [
+      "An llms.txt file only helps if AI tools can read it: a single title line, a short summary, then sections of links. A missing title, links written as plain text or addresses that 404 make the file far less useful.",
+      "This validator reads your file the way the llmstxt.org format describes it, points to the exact line of each problem, checks the file is served as text rather than a web page, and opens each link to confirm it loads.",
+    ],
+    faq: [
+      ["Is there an official llms.txt specification?", "Yes, a proposal published at llmstxt.org. It defines the H1 title, the > summary line, H2 sections of Markdown links and a special Optional section. This validator follows it."],
+      ["Does llms.txt have to be Markdown?", "Yes. It's plain Markdown served as text, ideally with a text/plain or text/markdown content type. A file that returns an HTML page isn't read as llms.txt."],
+      ["What is llms-full.txt?", "An optional companion file with the full text of your key pages in one place, for tools that want everything at once. llms.txt stays short and links out."],
+      ["Why do some of my links fail?", "The page moved, was deleted or now redirects. Assistants follow these links, so update each one to the page's current address."],
     ],
   },
   {
@@ -215,6 +250,29 @@ export const TOOL_LIST: ToolInfo[] = [
     ],
   },
   {
+    slug: "broken-link-checker",
+    name: "Broken link checker",
+    category: "Crawling & indexing",
+    kind: "checker",
+    guides: ["broken-links"],
+    blurb: "Free broken link checker: crawl your site and find every dead link and missing image, with the page each one is on.",
+    title: "Broken Link Checker: Find Dead Links on Your Website",
+    description: "Free broken link checker. Crawls your website, tests every internal and external link and image, and lists each broken one with the page it's on. Up to 25 pages free.",
+    h1: "Broken link checker",
+    lead: "We crawl your site, test every link and image on every page, and list each broken one with where to find it.",
+    about: [
+      "A broken link sends a visitor to an error page instead of what they clicked for. Search engines waste time on them too, and a link to a removed page throws away the ranking that page had earned. They build up quietly as pages move and other sites change.",
+      "This checker follows the links between your pages like a search engine, then tests every address those pages link to, on your site and others, including images. It separates real breakages (404, 410, server errors, no answer) from redirects and from sites that simply refuse automated checks, and shows the page and link text for each, so you know exactly what to edit.",
+    ],
+    faq: [
+      ["How many pages and links can it check?", "Free accounts check up to 25 pages and 300 links per run; paid plans up to 500 pages and 5,000 links. You can stop at any time and see the results so far."],
+      ["What counts as a broken link?", "An address that returns 404 (not found), 410 (gone), a 5xx server error, or doesn't answer at all. Redirects work, so they're listed separately."],
+      ["Why are some links marked \"couldn't verify\"?", "Some sites, such as LinkedIn and Instagram, or sites behind a firewall, turn away automated checkers with 403 or 999. They usually work for visitors; open them yourself to be sure."],
+      ["Does it check images too?", "Yes. Every <img> on the crawled pages is tested along with the links, and marked as an image in the results."],
+      ["How do I fix a broken link?", "Update it to the page's new address, or remove it. For an old page of your own that others still link to, redirect it (301) to the closest matching page."],
+    ],
+  },
+  {
     slug: "serp-preview",
     name: "Search preview",
     category: "Search appearance",
@@ -231,6 +289,28 @@ export const TOOL_LIST: ToolInfo[] = [
     faq: [
       ["How long should a title be?", "About 50–60 characters. Google cuts by pixel width, so wide letters use more room."],
       ["How long should a meta description be?", "Roughly 120–160 characters. Put the most important words first, since mobile shows less."],
+    ],
+  },
+  {
+    slug: "open-graph-checker",
+    name: "Open Graph checker",
+    category: "Search appearance",
+    kind: "checker",
+    guides: ["no-og"],
+    blurb: "Free Open Graph checker: preview how a link looks on Facebook, X, LinkedIn and WhatsApp, and fix missing or broken og tags.",
+    title: "Open Graph Checker: Preview and Test Your OG Tags",
+    description: "Free Open Graph checker. See how any page looks when shared on Facebook, X, LinkedIn and WhatsApp, test the og:image size and get the tags to fix it.",
+    h1: "Open Graph checker",
+    lead: "Enter a page to see how its link looks when shared on Facebook, X, LinkedIn and WhatsApp, and what to fix in its og tags.",
+    about: [
+      "Open Graph tags (og:title, og:description, og:image) decide the headline, text and picture people see when your link is shared in a feed or a chat. Without them, apps guess, and shares show a bare address or a random image.",
+      "This checker reads the page like a social app, previews the card on four apps, loads the og:image to check it opens, is a real image and is big enough (1200 × 630 is the safe size), and compares og:url with your canonical. Where something is missing, it gives you the full tag block to paste.",
+    ],
+    faq: [
+      ["What size should an og:image be?", "1200 × 630 pixels (about 1.91:1), under 1 MB, as a JPG or PNG. Smaller than 600 pixels wide shows as a small thumbnail; under 200 × 200 most apps don't show it at all."],
+      ["Why does my old image still show after I changed it?", "Facebook, LinkedIn, X and WhatsApp cache previews. Use Facebook's Sharing Debugger or LinkedIn's Post Inspector to fetch the page again; WhatsApp refreshes on its own after a while."],
+      ["Do I need Twitter card tags as well?", "X reads og:title, og:description and og:image, but it needs twitter:card set to summary_large_image to show a large picture."],
+      ["Do Open Graph tags help SEO?", "Not as a ranking factor. They make shared links look trustworthy and clickable, which brings more visits and, over time, more links."],
     ],
   },
   {
@@ -271,6 +351,72 @@ export const TOOL_LIST: ToolInfo[] = [
       ["What's the difference between required and recommended?", "Without a required field Google won't show the rich result at all. Recommended fields make it more complete and more likely to be shown."],
       ["Does it check microdata?", "We count microdata (itemtype attributes) so you know it's there, but only validate JSON-LD, the format Google recommends."],
       ["How many pages can I check?", "Up to 10 URLs at a time on a free account, and 100 on paid plans."],
+    ],
+  },
+  {
+    slug: "spf-checker",
+    name: "SPF checker",
+    category: "Email security",
+    kind: "checker",
+    guides: ["spf-open"],
+    blurb: "Free SPF checker: look up any domain's SPF record, count its DNS lookups and catch errors before mail lands in spam.",
+    title: "SPF Checker: Look Up and Validate Your SPF Record",
+    description: "Free SPF checker. Look up a domain's SPF record, count DNS lookups against the limit of 10, and catch errors that send your email to spam.",
+    h1: "SPF record checker",
+    lead: "Enter a domain or email address to see its SPF record, every include it relies on and how many of the 10 allowed DNS lookups it uses.",
+    about: [
+      "SPF (Sender Policy Framework) is a DNS record listing the servers allowed to send email for your domain. Gmail, Yahoo and Outlook check it on every message, and since 2024 bulk senders must have it.",
+      "Small mistakes break SPF silently: two records, a typo in an include, +all, or more than 10 DNS lookups once every service's own includes are counted. This checker follows each include the way mail servers do and tells you exactly what to change.",
+    ],
+    faq: [
+      ["What is the SPF 10-lookup limit?", "Receivers stop after 10 DNS lookups (each include, a, mx, ptr, exists and redirect counts, including those inside included records). Past 10, SPF fails with a permanent error and your mail can be treated as unauthenticated."],
+      ["Should I use ~all or -all?", "~all (soft fail) marks unlisted senders as suspicious; -all (fail) asks receivers to reject them. Start with ~all, and move to -all once DMARC reports show every service you use is listed."],
+      ["Do I need SPF if my domain doesn't send email?", "Yes: publish v=spf1 -all so nobody can send mail that passes SPF as your domain. Add a DMARC record with p=reject too."],
+      ["Why does my domain have two SPF records?", "Usually a new email or marketing service asked you to add a record and the old one stayed. A domain may only have one, so merge their include: parts into a single record."],
+    ],
+  },
+  {
+    slug: "dmarc-checker",
+    name: "DMARC checker",
+    category: "Email security",
+    kind: "checker",
+    guides: ["dmarc-none", "no-dkim"],
+    blurb: "Free DMARC checker: see a domain's DMARC policy, report addresses and how close it is to p=reject.",
+    title: "DMARC Checker: Look Up and Test Your DMARC Record",
+    description: "Free DMARC checker. Look up a domain's DMARC record, see its policy and report addresses, and learn how to move safely from p=none to p=reject.",
+    h1: "DMARC record checker",
+    lead: "Enter a domain or email address to see its DMARC policy, what every tag means, where reports go, and the next safe step towards p=reject.",
+    about: [
+      "DMARC tells receiving mail servers what to do with mail that claims to be from your domain but fails SPF and DKIM: deliver it, send it to spam or refuse it. It's what actually stops scammers emailing your customers in your name.",
+      "Many domains publish DMARC and stop at p=none, which only monitors. This checker reads your record tag by tag, checks report addresses can receive reports, looks for a DKIM key, and shows where you are on the path from none to reject.",
+    ],
+    faq: [
+      ["What's the difference between p=none, quarantine and reject?", "none only sends you reports; quarantine asks receivers to put failing mail in spam; reject asks them to refuse it. Move up one step at a time once reports show your own services pass."],
+      ["What are rua reports?", "Daily summaries from Gmail, Microsoft, Yahoo and others listing every server that sent mail as your domain and whether it passed. They're how you find services you forgot to add to SPF or DKIM."],
+      ["Do Gmail and Yahoo require DMARC?", "Yes, for anyone sending more than 5,000 messages a day to their users, at least p=none. A policy also helps smaller senders' mail look trustworthy."],
+      ["Why does my subdomain show the main domain's policy?", "If a subdomain has no _dmarc record of its own, receivers use the main domain's record (and its sp= subdomain policy if set)."],
+    ],
+  },
+  {
+    slug: "security-headers-checker",
+    name: "Security headers checker",
+    category: "Security & domain",
+    kind: "checker",
+    guides: ["hsts", "csp", "clickjacking", "nosniff", "referrer"],
+    blurb: "Free security headers checker: grade a page's HSTS, CSP, X-Frame-Options and other headers, with the fix for each.",
+    title: "Security Headers Checker: Scan HSTS, CSP and More",
+    description: "Free security headers checker. See which of HSTS, CSP, X-Frame-Options and other headers your site sends, with a grade and the fix for each.",
+    h1: "Security headers checker",
+    lead: "Enter a page to see which security headers it sends, how well each one is set, and a grade from A+ to F.",
+    about: [
+      "Security headers are instructions your server sends with every page: always use HTTPS, only run scripts from these places, don't let other sites frame this page. They block whole classes of attack and cost nothing to add.",
+      "This checker requests the page like a browser, then grades seven headers on whether they're present and set well (a one-day HSTS or a policy that allows any inline script counts as weak), flags headers that leak software versions, and links to the generator for the fix.",
+    ],
+    faq: [
+      ["Which security headers matter most?", "Strict-Transport-Security and Content-Security-Policy carry the most weight, then X-Frame-Options (or CSP frame-ancestors), X-Content-Type-Options, Referrer-Policy and Permissions-Policy."],
+      ["Why is my Content-Security-Policy marked weak?", "It allows 'unsafe-inline', 'unsafe-eval' or a wildcard source for scripts, so an injected script can still run. Move inline scripts into files, or use nonces, and list exact domains."],
+      ["Should I preload HSTS?", "Only once every subdomain works on HTTPS for good. Preloading is hard to undo; a one-year max-age with includeSubDomains already gives most of the benefit."],
+      ["Do headers differ from page to page?", "They can. Hosts and CDNs often set them site-wide, but an app or a single page can override them, so check your login, checkout and key landing pages too."],
     ],
   },
   {

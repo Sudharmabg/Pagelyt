@@ -41,6 +41,14 @@ const PATHS: Record<ToolSlug, React.ReactNode> = {
       <path d="M7 9h10M7 13h7M7 16.5h5" />
     </>
   ),
+  "open-graph-checker": (
+    <>
+      <rect x="2.5" y="4" width="15" height="12" rx="2.5" />
+      <path d="m2.5 13 4-3.5 3.5 3 2.5-2 5 4" />
+      <circle cx="13" cy="7.8" r="1.3" />
+      <path d="M17.5 20.5h-11M20 10v6.5a4 4 0 0 1-4 4" />
+    </>
+  ),
   "schema-markup-generator": (
     <>
       <path d="M8 4H6.5A2.5 2.5 0 0 0 4 6.5V10l-2 2 2 2v3.5A2.5 2.5 0 0 0 6.5 20H8M16 4h1.5A2.5 2.5 0 0 1 20 6.5V10l2 2-2 2v3.5a2.5 2.5 0 0 1-2.5 2.5H16" />
@@ -79,6 +87,42 @@ const PATHS: Record<ToolSlug, React.ReactNode> = {
       <path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
     </>
   ),
+  "broken-link-checker": (
+    <>
+      <path d="M9.5 14.5 8 16a3.5 3.5 0 0 1-5-5l1.5-1.5" />
+      <path d="M14.5 9.5 16 8a3.5 3.5 0 0 1 5 5l-1.5 1.5" />
+      <path d="M8.5 3v2.5M3 8.5h2.5M15.5 21v-2.5M21 15.5h-2.5" />
+    </>
+  ),
+  "spf-checker": (
+    <>
+      <rect x="3" y="5" width="18" height="14" rx="2.5" />
+      <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+      <path d="m14.5 17 2 2 4-4.2" />
+    </>
+  ),
+  "dmarc-checker": (
+    <>
+      <rect x="3" y="5" width="15" height="12" rx="2.5" />
+      <path d="m3.5 6.5 7 5.5 7-5.5" />
+      <path d="M18.5 12.5 22 14v2.6c0 2.3-1.5 4-3.5 4.9-2-.9-3.5-2.6-3.5-4.9V14z" />
+    </>
+  ),
+  "llms-txt-validator": (
+    <>
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5M14 3v5h5v4" />
+      <path d="M9 9h2M9 13h5M9 17h2" />
+      <path d="m14.5 18 2 2 4-4.2" />
+    </>
+  ),
+  "security-headers-checker": (
+    <>
+      <path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.2 7.5 9.5" />
+      <path d="M12 3l7.5 3v4" />
+      <circle cx="16.5" cy="15.5" r="3.5" />
+      <path d="m19 18 2.5 2.5" />
+    </>
+  ),
   "raw-vs-rendered-html": (
     <>
       <rect x="2.5" y="4" width="8" height="16" rx="2" />
@@ -101,6 +145,7 @@ export const TONE: Record<ToolCategory, string> = {
   "AI visibility": "tc-ai",
   "Crawling & indexing": "tc-crawl",
   "Search appearance": "tc-serp",
+  "Email security": "tc-email",
   "Security & domain": "tc-sec",
   "Local business": "tc-local",
 };

@@ -106,7 +106,9 @@ async function once(url: URL, ua: string, o: Opts): Promise<Omit<FetchResult, "c
       signal: ctl.signal,
       headers: { "user-agent": ua, accept: o.accept ?? "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5", ...(o.range ? { range: o.range } : {}) },
     });
-    if (o.range) await res.body?.cancel().catch(() => {}); // a server that ignores Range would send the whole file
+    // A server that ignores Range would send the whole file, so drop the body. Aborting (not awaiting body.cancel(),
+    // which on some error pages only settled when the 10-second timeout fired) ends it at once.
+    if (o.range) ctl.abort();
     const { text, bytes } = o.method === "HEAD" || o.range ? { text: "", bytes: 0 } : await readCapped(res);
     return { url: url.href, status: res.status, headers: headerRecord(res.headers), body: text, bytes, ms: Date.now() - t0 };
   } catch (e) {

@@ -8,6 +8,9 @@ import type { ToolContext } from "@/lib/scan/tools-context";
 import type { ToolSlug } from "./catalog";
 import { AiBotChecker, DomainAgeChecker, HreflangChecker, ReviewLink, RobotsTester } from "./checkers";
 import { BulkSchemaChecker, RenderedChecker, SitemapGenerator } from "./checkers-bulk";
+import { DmarcChecker, HeadersChecker, LlmsValidator, SpfChecker } from "./checkers-more";
+import { BrokenLinkChecker } from "./broken-link-checker";
+import { OgChecker } from "./og-checker";
 import { Headers, Llms, Robots, Schema, Serp, type Ctx } from "./tools";
 import { LeadModal, type ScanProblem } from "../lead-modal";
 
@@ -26,6 +29,12 @@ export const VIEWS: Record<ToolSlug, (p: { ctx: Ctx }) => React.ReactNode> = {
   "bulk-schema-checker": BulkSchemaChecker,
   "sitemap-generator": SitemapGenerator,
   "raw-vs-rendered-html": RenderedChecker,
+  "spf-checker": SpfChecker,
+  "dmarc-checker": DmarcChecker,
+  "llms-txt-validator": LlmsValidator,
+  "security-headers-checker": HeadersChecker,
+  "open-graph-checker": OgChecker,
+  "broken-link-checker": BrokenLinkChecker,
 };
 
 /* One tool on its own page. Everyone (and search engines) sees it and can fill it in. Running it needs an

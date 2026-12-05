@@ -283,6 +283,8 @@ const ALL_TOOLS: Section = { id: "tools", label: "All tools", icon: "tools", tex
 
 /** Tools listed in the sidebar; the rest are under "More tools". */
 const MAIN_TOOLS = 5;
+/** Always in the sidebar too, after the main five (the newest checkers). */
+const PINNED_TOOLS: string[] = ["spf-checker", "dmarc-checker", "llms-txt-validator", "security-headers-checker", "open-graph-checker", "broken-link-checker"];
 
 const SECTIONS = new Map<string, Section>([...INSIGHTS, ...STAR, ALL_TOOLS].map((s) => [s.id, s]));
 const PAID_ONLY = new Set<Extra>(["google", "ai", "compare", "share"]);
@@ -494,11 +496,11 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const owner = canEdit; // the owner, or local development
   const star = useMemo(() => STAR.filter((g) => owner || !OWNER_ONLY.has(g.id)), [owner]);
   const tools = useMemo(() => toolsByNeed(remaining), [remaining]);
-  // The sidebar lists the five tools with the most to fix for this scan; "More tools" opens all of them.
-  const mainTools = tools.slice(0, MAIN_TOOLS);
+  // The sidebar lists the five tools with the most to fix for this scan, plus the pinned ones; "More tools" opens all.
+  const mainTools = useMemo(() => tools.filter((x, i) => i < MAIN_TOOLS || PINNED_TOOLS.includes(x.t.slug)), [tools]);
   const order: View[] = useMemo(
-    () => ["overview", "all", ...star.map((s) => s.id), ...tools.slice(0, MAIN_TOOLS).map((x) => x.t.slug), "tools", ...tools.slice(MAIN_TOOLS).map((x) => x.t.slug), ...INSIGHTS.map((s) => s.id), ...modules.map((m) => m.key)],
-    [modules, star, tools]
+    () => ["overview", "all", ...star.map((s) => s.id), ...mainTools.map((x) => x.t.slug), "tools", ...tools.filter((x) => !mainTools.includes(x)).map((x) => x.t.slug), ...INSIGHTS.map((s) => s.id), ...modules.map((m) => m.key)],
+    [modules, star, tools, mainTools]
   );
 
   // The open section lives in the address (?view=seo), so Back, refresh and shared links all land on it.

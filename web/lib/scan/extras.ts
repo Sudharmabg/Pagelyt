@@ -35,7 +35,7 @@ async function doh(name: string, type: keyof typeof RR): Promise<string[]> {
   }
 }
 
-const unquote = (d: string) => (d.match(/"([^"]*)"/g) ?? [d]).map((x) => x.replace(/^"|"$/g, "")).join("");
+export const unquote = (d: string) => (d.match(/"([^"]*)"/g) ?? [d]).map((x) => x.replace(/^"|"$/g, "")).join("");
 const stripDot = (d: string) => d.replace(/\.$/, "");
 
 async function domainExpiry(domain: string): Promise<string | null> {
@@ -55,9 +55,9 @@ async function domainExpiry(domain: string): Promise<string | null> {
 
 /* DKIM keys live at <selector>._domainkey.<domain>, and selectors cannot be listed, so we try the
    ones the big mail providers and common tools use. Not finding one is a hint, not proof. */
-const DKIM_SELECTORS = ["google", "selector1", "selector2", "default", "k1", "s1", "dkim", "mail"];
+export const DKIM_SELECTORS = ["google", "selector1", "selector2", "default", "k1", "s1", "dkim", "mail"];
 
-async function dkimSelectors(domain: string): Promise<string[]> {
+export async function dkimSelectors(domain: string): Promise<string[]> {
   const found = await Promise.all(
     DKIM_SELECTORS.map(async (sel) => ((await doh(`${sel}._domainkey.${domain}`, "TXT")).map(unquote).some((r) => /(^|;)\s*(v=DKIM1|p=)/i.test(r)) ? sel : null))
   );

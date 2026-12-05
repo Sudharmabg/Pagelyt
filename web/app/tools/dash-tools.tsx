@@ -22,6 +22,12 @@ const FINDINGS_BY_TOOL: Record<ToolSlug, string[]> = {
   "google-review-link-generator": [],
   "sitemap-generator": ["no-sitemap", "crawl-noindex-in-sitemap", "crawl-orphan-pages"],
   "raw-vs-rendered-html": [],
+  "spf-checker": ["no-spf", "spf-open"],
+  "dmarc-checker": ["no-dmarc", "dmarc-none", "no-dkim"],
+  "llms-txt-validator": ["no-llms"],
+  "security-headers-checker": ["hsts", "csp", "clickjacking", "nosniff", "referrer", "version-leak"],
+  "open-graph-checker": ["no-og"],
+  "broken-link-checker": ["broken-links"],
 };
 
 const RANK = { high: 0, medium: 1, low: 2 } as const;

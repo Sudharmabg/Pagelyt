@@ -61,11 +61,29 @@ export const SAMPLES: Record<ToolSlug, Sample> = {
     file: "sitemap.xml",
     lines: ['<urlset xmlns="…sitemap/0.9">', "  <url><loc>https://example.com/</loc></url>", "  <url><loc>https://example.com/services</loc></url>", "  <url><loc>https://example.com/contact</loc></url>", "</urlset>"],
   },
+  "broken-link-checker": {
+    kind: "rows",
+    rows: [
+      ["/services/braces", "404 · on 6 pages", "bad"],
+      ["partner-clinic.com/offer", "No answer", "bad"],
+      ["/old-contact", "301 · moved", "warn"],
+      ["/images/team.jpg", "200", "ok"],
+    ],
+  },
   "serp-preview": {
     kind: "serp",
     url: "example.com › services › whitening",
     title: "Teeth Whitening in Pune | Sharma Dental Clinic",
     desc: "Professional whitening in a single 60-minute visit. Book online, see transparent prices and read 400+ patient reviews.",
+  },
+  "open-graph-checker": {
+    kind: "rows",
+    rows: [
+      ["og:title", "Teeth whitening in one visit", "ok"],
+      ["og:image", "1200 × 630 · 140 KB", "ok"],
+      ["twitter:card", "Missing: small card on X", "warn"],
+      ["og:url", "Differs from canonical", "bad"],
+    ],
   },
   "schema-markup-generator": {
     kind: "code",
@@ -93,6 +111,42 @@ export const SAMPLES: Record<ToolSlug, Sample> = {
       ["Expires", "In 22 days", "warn"],
       ["Registrar", "Example Registrar Ltd", "na"],
       ["shop-example.in", "Registered last month", "na"],
+    ],
+  },
+  "spf-checker": {
+    kind: "rows",
+    rows: [
+      ["SPF record", "Found, one record", "ok"],
+      ["DNS lookups", "8 of 10", "warn"],
+      ["include:_spf.google.com", "3 lookups", "na"],
+      ["Ends with", "~all (soft fail)", "ok"],
+    ],
+  },
+  "dmarc-checker": {
+    kind: "rows",
+    rows: [
+      ["Policy", "p=none: monitoring only", "warn"],
+      ["Reports (rua)", "dmarc@example.com", "ok"],
+      ["DKIM", "Key found (google)", "ok"],
+      ["Next step", "Move to p=quarantine", "na"],
+    ],
+  },
+  "llms-txt-validator": {
+    kind: "rows",
+    rows: [
+      ["/llms.txt", "Found, text/plain", "ok"],
+      ["Line 1", "# Sharma Dental Clinic", "ok"],
+      ["Line 7", "Relative link: use https://", "warn"],
+      ["/old-services", "404, doesn't load", "bad"],
+    ],
+  },
+  "security-headers-checker": {
+    kind: "rows",
+    rows: [
+      ["Grade", "B · 72 of 100", "warn"],
+      ["Strict-Transport-Security", "Good", "ok"],
+      ["Content-Security-Policy", "Weak: 'unsafe-inline'", "warn"],
+      ["Permissions-Policy", "Missing", "bad"],
     ],
   },
   "google-review-link-generator": {

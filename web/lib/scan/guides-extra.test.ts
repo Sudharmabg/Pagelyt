@@ -18,4 +18,7 @@ test("guidesForArea spreads links and guidesForTool finds the guides a tool help
   assert.notDeepEqual(guidesForArea("security", "a", 3), guidesForArea("security", "zz", 3));
   assert.deepEqual(guidesForArea("nope", "a"), []);
   assert.ok(guidesForTool("security-headers-generator").includes("hsts"));
+  assert.deepEqual(guidesForTool("spf-checker"), ["no-spf", "spf-open"]);
+  assert.deepEqual(guidesForTool("open-graph-checker"), ["no-og"]);
+  assert.deepEqual(guidesForTool("broken-link-checker"), ["broken-links"]);
 });

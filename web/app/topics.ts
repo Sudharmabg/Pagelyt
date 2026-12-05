@@ -74,6 +74,12 @@ const TOOL_TOPICS: Record<string, { features: string[]; posts: string[] }> = {
   "security-headers-generator": { features: ["security"], posts: ["website-security-checklist"] },
   "domain-age-checker": { features: ["domain-email", "website-health"], posts: ["free-website-audit-what-to-check"] },
   "google-review-link-generator": { features: [], posts: [] },
+  "spf-checker": { features: ["domain-email"], posts: ["spf-dkim-dmarc-explained", "website-security-checklist"] },
+  "dmarc-checker": { features: ["domain-email"], posts: ["spf-dkim-dmarc-explained", "website-security-checklist"] },
+  "llms-txt-validator": { features: ["geo"], posts: ["what-is-llms-txt", "how-to-get-your-website-on-chatgpt"] },
+  "security-headers-checker": { features: ["security"], posts: ["website-security-checklist"] },
+  "open-graph-checker": { features: ["seo"], posts: ["meta-title-and-description-guide"] },
+  "broken-link-checker": { features: ["seo", "website-health"], posts: ["technical-seo-checklist", "free-website-audit-what-to-check"] },
 };
 
 const uniq = (a: string[]) => [...new Set(a)];
