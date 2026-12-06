@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>X header</title>
+<!-- X (Twitter) header, 1500x500 (rendered at 2x). The profile photo covers the bottom-left, and phones crop ~60px top and bottom, so content sits centre-right. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>
+  :root { --bg:#f8e5d4; --ink:#12303f; --body:#2c3f4a; --purple:#6a30bd; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { width:1500px; height:500px; overflow:hidden; background:var(--bg); font-family:Inter, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  #stage { position:relative; width:1500px; height:500px; overflow:hidden; }
+  #stage::before { content:""; position:absolute; inset:0;
+    background-image:linear-gradient(to right, rgba(186,138,255,.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(186,138,255,.18) 1px, transparent 1px);
+    background-size:50px 50px; mask-image:radial-gradient(ellipse 70% 90% at 60% 50%, #000 25%, transparent 85%); }
+  .gauge { position:absolute; left:130px; top:70px; width:400px; height:300px; display:flex; flex-direction:column; align-items:center; }
+  .gauge svg { width:400px; height:240px; }
+  .gauge .sc { margin-top:-70px; font:800 64px/1 Archivo; font-variation-settings:"wdth" 80; color:var(--ink); background:var(--bg); padding:0 14px; }
+  .gauge .sc small { font:700 26px/1 Inter; color:#5d6b73; }
+  .gauge .lb { margin-top:10px; font:800 16px/1 Inter; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); }
+  .main { position:absolute; left:470px; right:60px; top:0; height:500px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:22px; }
+  .brand { display:flex; align-items:center; gap:12px; } .brand svg { width:62px; height:38px; } .brand b { font:800 38px/1 Archivo; letter-spacing:-.02em; color:#2a1f3d; }
+  h1 { font:800 76px/.95 Archivo; font-variation-settings:"wdth" 72; letter-spacing:-.035em; } h1 em { font-style:normal; color:var(--purple); }
+  .chips { display:flex; gap:10px; }
+  .chip { padding:11px 20px; border-radius:99px; background:#fff; box-shadow:0 8px 22px rgba(18,48,63,.08); font:700 20px/1 Inter; color:var(--ink); }
+  .chip.d { background:var(--purple); color:#fff; box-shadow:0 12px 26px rgba(106,48,189,.3); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ba8aff"/><stop offset=".5" stop-color="#fe79a2"/><stop offset=".78" stop-color="#febc77"/><stop offset="1" stop-color="#68cea7"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="url(#gb)" stroke-width="26" stroke-linecap="round"/><path d="M100 108 L146 62" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="108" r="14" fill="#2a1f3d"/></symbol>
+  <symbol id="ribbons" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice">
+    <path d="M -160 460 C 280 420, 940 20, 1600 30" stroke="#ba8aff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 342, 940 54, 1600 126" stroke="#d3b6ff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 264, 940 88, 1600 222" stroke="#68cea7" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 186, 940 122, 1600 318" stroke="#febc77" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 108, 940 156, 1600 414" stroke="#fe79a2" stroke-width="48" fill="none"/>
+  </symbol>
+</svg>
+<div id="stage">
+  <div class="gauge"><svg viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="#eadbcd" stroke-width="20" stroke-linecap="round"/><path d="M22 108 A78 78 0 0 1 166 66" fill="none" stroke="url(#gb)" stroke-width="20" stroke-linecap="round"/><path d="M100 108 L150 70" stroke="#2a1f3d" stroke-width="8" stroke-linecap="round"/><circle cx="100" cy="108" r="10" fill="#2a1f3d"/></svg><div class="lb">Website health</div></div>
+  <div class="main">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h1>Is Google <em>(and AI)</em><br>showing your website?</h1>
+    <div class="chips"><span class="chip">SEO</span><span class="chip">Speed</span><span class="chip">AI search</span><span class="chip d">Free audit · pagelyt.dev</span></div>
+  </div>
+</div>
+</body>
+</html>
