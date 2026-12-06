@@ -378,7 +378,7 @@ OAuth routes: `/.well-known/oauth-authorization-server` (and `/.well-known/openi
 - `answers.ts`: `FEATURE_ANSWERS`, `TOOL_ANSWERS`, `POST_ANSWERS`: the ~100-word "what it is and how it helps" answer under every feature, tool and blog title, keyed by slug.
 - `topics.ts`: topic map linking posts, tools and feature pages (`postsForFeature`, `toolsForFeature`, `featuresForTool`, `postsForTool`, `featuresForPost`, `toolsForPost`, `topicsForGuide` for the "More on <area>" block on each fix guide) and `POST_FOCUS`, the one focus keyword each post owns (no two pages target the same phrase).
 - `seo-bits.tsx`: `QuickAnswer` (the answer box inside `PageHero`) and `TopicLinks` ("On this topic" cards for guides, free tools and features; also the "Start here" rows on /fix and /blog, via its `id` prop). Styles `.qa-box`, `.tl-*`.
-- `og-card.tsx`: `ogCard` and `OG_SIZE`, the shared 1200×630 Open Graph card (next/og). Used by `features/[slug]/opengraph-image.tsx`, `tools/[slug]/opengraph-image.tsx` and `blog/[slug]/opengraph-image.tsx`.
+- `og-card.tsx`: `ogCard` and `OG_SIZE`, the shared 1200×630 Open Graph card (next/og). Used by `opengraph-image.tsx` (home page card), `features/[slug]/opengraph-image.tsx`, `tools/[slug]/opengraph-image.tsx` and `blog/[slug]/opengraph-image.tsx`.
 - JSON-LD per page: features add `WebPage` with a `Service`, tools a free `WebApplication`, blog posts a `BlogPosting` with `about` (focus keyword), `abstract`, `mentions` and `relatedLink`.
 - `admin/bookings.tsx`: `AdminBookings`, the admin Bookings tab (upcoming bookings with call link, move, done and cancel; bookable hours, notice, horizon, buffer; days off).
 - Styles are all in `globals.css`. Modals reuse `.lead-modal`; the share modal is `.share-modal`.
