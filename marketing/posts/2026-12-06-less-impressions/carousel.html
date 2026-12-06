@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Less impressions carousel</title>
+<!-- Instagram + LinkedIn carousel, 5 slides at 1080x1350 (4:5). Brand: marketing/brand.md (centred, no extra space).
+     Render: node assets/instagram/tools/shoot.mjs marketing/posts/2026-12-06-less-impressions/shoot.json -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=block" rel="stylesheet">
+<style>
+  :root { --bg:#f8e5d4; --ink:#12303f; --body:#2c3f4a; --muted:#5d6b73; --purple:#6a30bd; --lav:#ba8aff; --teal:#68cea7; --orange:#febc77; --pink:#fe79a2; --red:#d93b5c; --green:#1f9b6e; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:#ccc; font-family:Inter, system-ui, sans-serif; color:var(--ink); -webkit-font-smoothing:antialiased; }
+  .slide { position:relative; width:1080px; height:1350px; overflow:hidden; padding:56px 70px 52px; display:flex; flex-direction:column; align-items:center; background:var(--bg); text-align:center; }
+  .slide + .slide { margin-top:40px; }
+  .slide::before { content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:linear-gradient(to right, rgba(186,138,255,.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(186,138,255,.16) 1px, transparent 1px);
+    background-size:56px 56px; mask-image:radial-gradient(ellipse 80% 65% at 50% 45%, #000 20%, transparent 80%); }
+  .slide > * { position:relative; z-index:1; }
+  .arcs { position:absolute !important; z-index:0 !important; left:-60px; width:1200px; height:520px; opacity:.9; }
+  .arcs.low { bottom:-150px; } .arcs.high { top:-170px; transform:scaleY(-1); }
+
+  /* logo on every slide */
+  .brand { flex:none; display:flex; align-items:center; gap:14px; padding:14px 26px; border-radius:22px; background:#fffaf5; box-shadow:0 10px 30px rgba(18,48,63,.08); }
+  .brand svg { width:52px; height:32px; } .brand b { font:800 32px/1 Archivo; font-variation-settings:"wdth" 100; letter-spacing:-.02em; color:#2a1f3d; }
+
+  /* the one centred content block */
+  .block { flex:1; width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px; }
+
+  .kicker { display:inline-block; font:800 20px/1 Inter; letter-spacing:.14em; text-transform:uppercase; color:var(--purple); padding:13px 22px; border-radius:999px; background:#efe4ff; border:1px solid #dcc8ff; }
+  .num { width:96px; height:96px; border-radius:28px; display:grid; place-items:center; font:800 54px Archivo; color:#fff; box-shadow:0 14px 30px rgba(18,48,63,.15); }
+  h1 { font:800 104px/.95 Archivo; font-variation-settings:"wdth" 72; letter-spacing:-.035em; color:var(--ink); }
+  h1 em { font-style:normal; color:var(--purple); }
+  h1 .red { color:var(--red); }
+  .lead { font:500 30px/1.4 Inter; color:var(--body); max-width:880px; } .lead b { color:var(--ink); font-weight:800; }
+  .card { width:100%; background:#fff; border-radius:40px; box-shadow:0 30px 70px rgba(18,48,63,.12), 0 0 0 1px rgba(18,48,63,.05); padding:40px 44px; text-align:left; }
+  .label { font:800 18px/1 Inter; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:22px; }
+  .label.bad { color:var(--red); } .label.good { color:var(--green); }
+  .row { display:flex; align-items:center; gap:20px; font:600 32px/1.25 Inter; color:var(--ink); }
+  .row + .row { margin-top:18px; }
+  .ic { flex:none; width:50px; height:50px; border-radius:15px; display:grid; place-items:center; font:800 28px/1 Inter; color:#fff; }
+  .ic.x { background:var(--red); } .ic.ok { background:var(--teal); }
+  .split { height:2px; background:#f0e6dc; margin:32px -44px; }
+  .mono { font:700 27px/1.3 "JetBrains Mono", ui-monospace, monospace; }
+  .foot { flex:none; padding:14px 26px; border-radius:999px; background:#fffaf5; box-shadow:0 8px 24px rgba(18,48,63,.08); display:flex; align-items:center; justify-content:center; gap:22px; }
+  .dots { display:flex; gap:8px; } .dots i { width:10px; height:10px; border-radius:99px; background:rgba(18,48,63,.2); } .dots i.on { width:34px; background:var(--purple); }
+  .swipe { font:800 24px/1 Inter; color:var(--purple); }
+
+  /* 1 · hook: a search results page where your site is missing */
+  .serp { position:relative; padding:34px 40px; }
+  .q { display:flex; align-items:center; gap:16px; padding:18px 24px; border-radius:999px; border:2px solid #e9dfd6; font:600 28px/1 Inter; color:var(--ink); }
+  .q svg { width:30px; height:30px; flex:none; }
+  .res { margin-top:22px; padding:16px 6px; display:flex; gap:18px; align-items:center; }
+  .res + .res { border-top:1px solid #f3ebe3; }
+  .fav { flex:none; width:44px; height:44px; border-radius:50%; }
+  .res .u { font:500 20px/1 Inter; color:var(--muted); } .res .t { margin-top:8px; font:700 27px/1.15 Inter; color:#3b5bd9; }
+  .res.you { margin-top:14px; border:3px dashed #e5b3c4; border-radius:22px; background:#fff5f8; padding:16px 18px; opacity:.95; }
+  .res.you .fav { background:#f3d7e0; } .res.you .u { color:#a3325a; } .res.you .t { color:#c98aa0; }
+  .res.you .gone { margin-left:auto; font:800 20px/1 Inter; letter-spacing:.08em; text-transform:uppercase; color:#fff; background:var(--red); padding:12px 16px; border-radius:999px; }
+  .ex { position:absolute; top:-16px; right:36px; font:800 14px/1 Inter; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); background:#fff; padding:9px 14px; border-radius:99px; box-shadow:0 6px 16px rgba(18,48,63,.1); }
+  .imp { display:inline-flex; align-items:center; gap:14px; padding:16px 26px; border-radius:999px; background:var(--ink); color:#fff; font:700 26px/1 Inter; }
+  .imp b { color:#ff9ab3; font-weight:800; }
+
+  /* 3 · code */
+  .code { width:100%; border-radius:24px; background:#1b1426; padding:26px 30px; text-align:left; color:#e9e2f5; }
+  .code .f { font:700 17px/1 Inter; letter-spacing:.12em; text-transform:uppercase; color:#9d8fb5; margin-bottom:14px; }
+  .code .bad { color:#ff8fa8; background:rgba(217,59,92,.18); border-radius:8px; padding:2px 8px; }
+  .code + .code { margin-top:22px; }
+  .note { display:inline-flex; align-items:center; gap:14px; padding:18px 28px; border-radius:999px; background:#fff; box-shadow:0 10px 30px rgba(18,48,63,.08); font:700 27px/1.2 Inter; color:var(--ink); }
+  .note i { width:14px; height:14px; border-radius:50%; background:var(--red); box-shadow:0 0 0 6px rgba(217,59,92,.18); }
+
+  /* 4 · titles before/after */
+  .ttl { font:700 34px/1.2 Inter; color:#3b5bd9; } .ttl.bad { color:#9aa3ab; text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:3px; }
+  .why { margin-top:14px; font:500 24px/1.4 Inter; color:var(--body); }
+  .tip { font:500 27px/1.4 Inter; color:var(--body); max-width:900px; } .tip b { color:var(--ink); font-weight:800; }
+
+  /* 5 · CTA */
+  .checks { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .chk { display:inline-flex; align-items:center; gap:12px; padding:16px 24px; border-radius:999px; background:#fff; box-shadow:0 10px 26px rgba(18,48,63,.08); font:700 27px/1 Inter; color:var(--ink); }
+  .chk span { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; background:var(--teal); color:#fff; font:800 20px/1 Inter; }
+  .pill { display:inline-flex; flex-direction:column; align-items:center; gap:10px; padding:26px 56px; border-radius:36px; background:var(--purple); color:#fff; box-shadow:0 20px 44px rgba(106,48,189,.35); }
+  .pill small { font:700 22px/1 Inter; letter-spacing:.12em; text-transform:uppercase; opacity:.85; } .pill b { font:800 64px/1 Archivo; font-variation-settings:"wdth" 90; letter-spacing:-.02em; }
+  .say { font:600 34px/1.3 Inter; color:var(--body); } .say b { display:inline-block; margin:0 6px; padding:6px 18px; border-radius:14px; background:var(--ink); color:#fff; font:800 34px/1.2 Archivo; letter-spacing:.04em; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ba8aff"/><stop offset=".5" stop-color="#fe79a2"/><stop offset=".78" stop-color="#febc77"/><stop offset="1" stop-color="#68cea7"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="url(#gb)" stroke-width="26" stroke-linecap="round"/><path d="M100 108 L146 62" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="108" r="14" fill="#2a1f3d"/></symbol>
+  <symbol id="ribbons" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice">
+    <path d="M -160 460 C 280 420, 940 20, 1600 30" stroke="#ba8aff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 342, 940 54, 1600 126" stroke="#d3b6ff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 264, 940 88, 1600 222" stroke="#68cea7" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 186, 940 122, 1600 318" stroke="#febc77" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 108, 940 156, 1600 414" stroke="#fe79a2" stroke-width="48" fill="none"/>
+  </symbol>
+  <symbol id="mag" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#5d6b73" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="#5d6b73" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- 1 · hook -->
+<section class="slide" id="s1">
+  <svg class="arcs low"><use href="#ribbons"/></svg>
+  <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+  <div class="block">
+    <h1><em>Less impressions?</em><br>Your website might be<br><span class="red">invisible</span> on Google.</h1>
+    <div class="card serp">
+      <span class="ex">Example</span>
+      <div class="q"><svg><use href="#mag"/></svg>bakery near me</div>
+      <div class="res"><span class="fav" style="background:#d3b6ff"></span><div><div class="u">risecrumb.in</div><div class="t">Rise &amp; Crumb · Fresh sourdough daily</div></div></div>
+      <div class="res"><span class="fav" style="background:#a8e3cc"></span><div><div class="u">theflourroom.com</div><div class="t">The Flour Room · Cakes &amp; coffee</div></div></div>
+      <div class="res you"><span class="fav"></span><div><div class="u">yoursite.com</div><div class="t">Your bakery</div></div><span class="gone">Not shown</span></div>
+    </div>
+    <div class="imp">Search Console · Impressions <b>↓ low</b></div>
+  </div>
+  <div class="foot"><div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div><div class="swipe">3 reasons, and how to fix them →</div></div>
+</section>
+
+<!-- 2 · reason 1 -->
+<section class="slide" id="s2">
+  <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+  <div class="block">
+    <span class="num" style="background:var(--lav)">1</span>
+    <h1>Google can't <em>find</em><br>your pages.</h1>
+    <div class="card">
+      <div class="label bad">The problem</div>
+      <div class="row"><span class="ic x">✕</span>No sitemap submitted</div>
+      <div class="row"><span class="ic x">✕</span>Key pages "not indexed"</div>
+      <div class="split"></div>
+      <div class="label good">The fix</div>
+      <div class="row"><span class="ic ok">✓</span>Submit your sitemap.xml</div>
+      <div class="row"><span class="ic ok">✓</span>Check Search Console → Pages</div>
+    </div>
+    <p class="lead">If Google never indexes a page, it can't <b>show it to anyone</b>.</p>
+  </div>
+  <div class="foot"><div class="dots"><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="swipe">Swipe →</div></div>
+</section>
+
+<!-- 3 · reason 2 -->
+<section class="slide" id="s3">
+  <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+  <div class="block">
+    <span class="num" style="background:var(--pink)">2</span>
+    <h1>You're <span class="red">blocking</span><br>Google by mistake.</h1>
+    <div class="card">
+      <div class="code"><div class="f">Page code</div><div class="mono">&lt;meta name="robots"<br>&nbsp;&nbsp;content="<span class="bad">noindex</span>"&gt;</div></div>
+      <div class="code"><div class="f">robots.txt</div><div class="mono">User-agent: *<br><span class="bad">Disallow: /</span></div></div>
+    </div>
+    <p class="lead">Often left over from a redesign or a staging site.<br>Your site <b>looks fine</b>, but Google is told to stay away.</p>
+    <div class="note"><i></i>The most common silent killer</div>
+  </div>
+  <div class="foot"><div class="dots"><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="swipe">Swipe →</div></div>
+</section>
+
+<!-- 4 · reason 3 -->
+<section class="slide" id="s4">
+  <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+  <div class="block">
+    <span class="num" style="background:var(--orange)">3</span>
+    <h1>Your pages don't <em>match</em><br>what people search.</h1>
+    <div class="card">
+      <div class="label bad">Before</div>
+      <div class="ttl bad">Home | Welcome</div>
+      <div class="why">Says nothing. Matches no search.</div>
+      <div class="split"></div>
+      <div class="label good">After</div>
+      <div class="ttl">Bakery in Indiranagar, Bangalore | Fresh cakes</div>
+      <div class="why">What you do, for whom, and where.</div>
+    </div>
+    <p class="tip">Use clear titles and headings that <b>answer what people type</b>. Schema helps Google understand your business.</p>
+  </div>
+  <div class="foot"><div class="dots"><i></i><i></i><i></i><i class="on"></i><i></i></div><div class="swipe">Swipe →</div></div>
+</section>
+
+<!-- 5 · CTA -->
+<section class="slide" id="s5">
+  <svg class="arcs low"><use href="#ribbons"/></svg>
+  <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+  <div class="block">
+    <h1 style="font-size:124px">Pagelyt checks<br><em>all 3</em> in one<br>free scan.</h1>
+    <div class="checks">
+      <span class="chk"><span>✓</span>Sitemap &amp; indexing</span>
+      <span class="chk"><span>✓</span>noindex &amp; robots.txt</span>
+      <span class="chk"><span>✓</span>Titles &amp; schema</span>
+    </div>
+    <div class="pill"><small>Free website audit</small><b>pagelyt.dev</b></div>
+    <p class="say">Comment <b>SCAN</b> for the link</p>
+  </div>
+  <div class="foot"><div class="dots"><i></i><i></i><i></i><i></i><i class="on"></i></div><div class="swipe">Save it for later 🔖</div></div>
+</section>
+
+</body>
+</html>

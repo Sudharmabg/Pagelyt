@@ -1,0 +1,67 @@
+{
+ "jobs": [
+  {
+   "url": "carousel.html",
+   "out": "slide-1.png",
+   "width": 1080,
+   "height": 1350,
+   "scale": 1,
+   "wait": 2500,
+   "clip": {
+    "selector": "#s1"
+   }
+  },
+  {
+   "url": "carousel.html",
+   "out": "slide-2.png",
+   "width": 1080,
+   "height": 1350,
+   "scale": 1,
+   "wait": 2500,
+   "clip": {
+    "selector": "#s2"
+   }
+  },
+  {
+   "url": "carousel.html",
+   "out": "slide-3.png",
+   "width": 1080,
+   "height": 1350,
+   "scale": 1,
+   "wait": 2500,
+   "clip": {
+    "selector": "#s3"
+   }
+  },
+  {
+   "url": "carousel.html",
+   "out": "slide-4.png",
+   "width": 1080,
+   "height": 1350,
+   "scale": 1,
+   "wait": 2500,
+   "clip": {
+    "selector": "#s4"
+   }
+  },
+  {
+   "url": "carousel.html",
+   "out": "slide-5.png",
+   "width": 1080,
+   "height": 1350,
+   "scale": 1,
+   "wait": 2500,
+   "clip": {
+    "selector": "#s5"
+   }
+  },
+  {
+   "url": "peerlist.html",
+   "out": "peerlist-16x9.png",
+   "width": 1920,
+   "height": 1080,
+   "scale": 1,
+   "wait": 2500
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+  "slug": "2026-12-06-less-impressions",
+  "instagram": {
+    "type": "carousel",
+    "media": [
+      "slide-1.png",
+      "slide-2.png",
+      "slide-3.png",
+      "slide-4.png",
+      "slide-5.png"
+    ],
+    "caption": "Less impressions on Google? Your website might be invisible 👀\n\n3 common reasons:\n1️⃣ Google can't find your pages (no sitemap, not indexed)\n2️⃣ You're blocking Google by mistake (noindex, robots.txt)\n3️⃣ Your titles don't match what people actually search\n\nPagelyt checks all 3 in one free scan.\n💬 Comment SCAN and we'll send you the link 🔍\n\nSave this 🔖 for your next website check ✅\n\n#seo #googlesearch #websitetips #smallbusiness #searchconsole #seotips #digitalmarketing #websiteaudit #pagelyt",
+    "firstComment": "Comment SCAN below 👇 and we'll DM you the link to a free scan."
+  },
+  "linkedin": {
+    "type": "document",
+    "media": [
+      "carousel-linkedin.pdf"
+    ],
+    "title": "Less impressions? Your website might be invisible on Google",
+    "caption": "Your website is live. But is Google actually showing it?\n\nIf your Search Console shows less impressions than you expected, it's usually not your product or your content. It's something nobody on the team noticed:\n\n→ Google can't find the pages (no sitemap, pages not indexed)\n→ A leftover \"noindex\" tag or robots.txt rule is blocking Google\n→ Page titles don't match what customers actually search for\n\nNone of these show up when you open your own website. Everything looks fine, while Google quietly skips it.\n\nPagelyt checks all three in one free scan. Link in the first comment 👇\n\nWhen did someone last check your site the way Google sees it?\n\n#SEO #SmallBusiness #Marketing #GoogleSearch #WebsiteAudit",
+    "firstComment": "Free website scan (sitemap, indexing, noindex, robots.txt, titles, schema): https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=less-impressions"
+  },
+  "peerlist": {
+    "type": "image",
+    "media": [
+      "peerlist-16x9.png",
+      "slide-1.png",
+      "slide-2.png",
+      "slide-3.png",
+      "slide-4.png",
+      "slide-5.png"
+    ],
+    "caption": "Less impressions on Google? Usually it's one of 3 things: pages not indexed, a stray noindex or robots.txt rule, or titles that don't match real searches.\n\nBuilt Pagelyt to check all three in one free scan 👉 https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=less-impressions\n\n#buildinpublic #seo #webdev #searchconsole",
+    "note": "No Peerlist API: post by hand."
+  }
+}
