@@ -28,6 +28,16 @@ const TITLE = "Free SEO, GEO, Speed & Accessibility Audit";
 const DESCRIPTION =
   "Free AI website audit: SEO, GEO for AI search, speed, accessibility and security, with Search Console, GA4 and Google Ads data on every fix.";
 
+/* Home share image: a plain file in public/ (sent with Content-Length from the CDN), because X showed an empty card for
+   the generated /opengraph-image route. Rename the file when the picture changes, so apps fetch the new one. */
+const SHARE_IMAGE = {
+  url: "/og-home.png",
+  width: 1200,
+  height: 630,
+  type: "image/png",
+  alt: "Pagelyt: free AI website audit for SEO, GEO, speed, accessibility and security",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE_NAME}: ${TITLE}`, template: `%s | ${SITE_NAME}` },
@@ -40,8 +50,9 @@ export const metadata: Metadata = {
     title: `${SITE_NAME}: ${TITLE}`,
     description: DESCRIPTION,
     url: "/",
+    images: [SHARE_IMAGE],
   },
-  twitter: { card: "summary_large_image", title: `${SITE_NAME}: ${TITLE}`, description: DESCRIPTION },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME}: ${TITLE}`, description: DESCRIPTION, images: [SHARE_IMAGE] },
   robots: { index: true, follow: true },
 };
 
