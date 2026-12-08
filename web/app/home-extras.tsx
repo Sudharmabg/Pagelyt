@@ -56,6 +56,12 @@ export function TrustRow() {
             </li>
           ))}
         </ul>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 28 }}>
+          <a href="https://twelve.tools" target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="https://twelve.tools/badge1-light.svg" alt="Featured on Twelve Tools" width="148" height="40" />
+          </a>
+        </div>
       </div>
     </section>
   );
