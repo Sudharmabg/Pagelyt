@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagelyt reel: 96% of websites fail this test</title>
+<!-- Accessibility / WCAG 2.2 checklist (new in every Pagelyt report). One file, two variants, on marketing/tools/reel-base.
+       (none)   Instagram, hook A: "96% of websites fail this test. Yours probably does too."   voice/
+       ?li      LinkedIn: "Is yours turning customers away?" (owners and teams), under 30 s       voice-li/
+     Add ?silent (Instagram trending-audio cut) or ?captions (word captions), and &play to watch.
+     Stat: WebAIM Million 2026 (95.9% of the top 1,000,000 home pages had detectable WCAG 2 A/AA failures).
+     1 in 6: WHO (about 1.3 billion people, 16%, live with a significant disability).
+     The checklist card is an example in the style of the homepage WCAG section (sample numbers, no real site).
+     Never say "compliant": automated checks can only prove a failure. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../tools/reel-base.css">
+<style>
+  /* 1 · 96% */
+  .stat { font:900 330px/.85 Archivo; font-variation-settings:"wdth" 80; letter-spacing:-.04em; color:var(--red); }
+  .stat small { font-size:.5em; vertical-align:.55em; margin-left:6px; }
+  .stamp { position:absolute; right:-150px; top:-56px; padding:14px 26px; border:8px solid var(--red); border-radius:20px; color:var(--red); font:900 60px/1 Archivo; letter-spacing:.06em; transform:rotate(-12deg); background:rgba(248,229,212,.85); }
+  .statbox { position:relative; padding:0 40px; margin-top:40px; }
+  h2 { font-size:112px; }
+  /* 2 · who */
+  .who { display:flex; gap:26px; }
+  .who .p { width:300px; padding:44px 20px 38px; border-radius:36px; background:#fff; box-shadow:0 24px 60px rgba(18,48,63,.11); display:flex; flex-direction:column; align-items:center; gap:22px; font:700 38px/1.15 Inter; }
+  .who .p svg { width:130px; height:130px; }
+  .who .p .ic { width:180px; height:180px; border-radius:44px; display:grid; place-items:center; }
+  /* 3 · contrast demo */
+  .demo { padding:50px 50px 44px; }
+  .demo p { font:600 60px/1.25 Inter; color:#c3c7cb; }
+  .meter { margin-top:34px; display:flex; align-items:center; justify-content:space-between; padding:22px 30px; border-radius:24px; background:#fdecee; }
+  .meter b { font:800 64px/1 Archivo; font-variation-settings:"wdth" 85; color:var(--red); }
+  .meter span { font:700 32px/1 Inter; color:var(--red); }
+  .meter.ok { background:#e3f5ec; } .meter.ok b, .meter.ok span { color:var(--green); }
+  /* 4 · image + form */
+  .pair { display:flex; flex-direction:column; gap:30px; width:960px; }
+  .pair .card { display:flex; align-items:center; gap:36px; padding:34px 40px; }
+  .pair .side { flex:1; min-width:0; }
+  .img { flex:none; width:260px; height:220px; border-radius:26px; background:linear-gradient(135deg,#ffd7b0,#fe9fb9); display:grid; place-items:center; position:relative; }
+  .img svg { width:140px; height:140px; }
+  .alt { font:700 40px/1.2 "JetBrains Mono", ui-monospace, monospace; }
+  .field { margin-top:16px; height:96px; border-radius:22px; border:4px solid #e3d9cf; text-align:left; padding:0 24px; display:flex; align-items:center; font:500 32px/1 Inter; color:#a4abb0; }
+  .flabel { height:50px; text-align:left; font:800 38px/50px Inter; color:var(--ink); }
+  .tagx { display:inline-flex; align-items:center; gap:10px; margin-top:22px; padding:12px 22px; border-radius:99px; font:800 26px/1 Inter; color:#fff; background:var(--red); }
+  .tagx.ok { background:var(--green); }
+  .cardh { font:800 26px/1 Inter; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:22px; }
+  /* 5 · rings */
+  .newb { display:inline-flex; align-items:center; gap:14px; padding:16px 28px; border-radius:99px; background:var(--purple); color:#fff; font:800 30px/1 Inter; letter-spacing:.06em; box-shadow:0 16px 36px rgba(106,48,189,.3); }
+  .rings { display:flex; gap:70px; }
+  .rg { position:relative; width:370px; height:370px; }
+  .rg svg { width:370px; height:370px; transform:rotate(-90deg); }
+  .rg .in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .rg .in b { font:900 110px/1 Archivo; font-variation-settings:"wdth" 85; }
+  .rg .in small { margin-top:6px; font:700 30px/1 Inter; color:var(--muted); }
+  .legend { display:flex; gap:26px; font:700 30px/1 Inter; } .legend span { display:flex; align-items:center; gap:12px; } .legend i { width:24px; height:24px; border-radius:50%; }
+  /* 6 · checklist rows */
+  .wrows .row { padding:28px 34px; } .wrows .row b { font-size:46px; }
+  .wrows .row .n { width:84px; height:84px; font-size:44px; }
+  .wrows .row .n.q { background:#febc77; }
+  .wrows .lv { margin-left:auto; flex:none; padding:10px 18px; border-radius:14px; background:#f1e9f9; color:var(--purple); font:800 28px/1 Inter; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ba8aff"/><stop offset=".5" stop-color="#fe79a2"/><stop offset=".78" stop-color="#febc77"/><stop offset="1" stop-color="#68cea7"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="url(#gb)" stroke-width="26" stroke-linecap="round"/><path d="M100 108 L146 62" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="108" r="14" fill="#2a1f3d"/></symbol>
+  <symbol id="ribbons" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice">
+    <path d="M -160 460 C 280 420, 940 20, 1600 30" stroke="#ba8aff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 342, 940 54, 1600 126" stroke="#d3b6ff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 264, 940 88, 1600 222" stroke="#68cea7" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 186, 940 122, 1600 318" stroke="#febc77" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 108, 940 156, 1600 414" stroke="#fe79a2" stroke-width="48" fill="none"/>
+  </symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="#fff"/><path d="M4 20 20 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="spk" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="pic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="#fff"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div id="stage">
+  <svg class="arcs" id="arcs"><use href="#ribbons"/></svg>
+
+  <!-- 1 · hook (cover) -->
+  <section class="scene" id="sc1"><div class="block">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <div class="statbox" data-own id="statbox"><div class="stat"><span id="pct">96</span><small>%</small></div><div class="stamp" id="stamp">FAIL</div></div>
+    <h2 id="h1t">of websites <span class="red">fail</span> this test.<br><em id="h1sub">Yours probably does too.</em></h2>
+    <p class="src" style="background:#fffaf5; padding:12px 24px; border-radius:99px; box-shadow:0 8px 24px rgba(18,48,63,.08)">Source: WebAIM Million 2026 · top 1,000,000 homepages</p>
+  </div></section>
+
+  <!-- 2 · what it is -->
+  <section class="scene" id="sc2"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="kicker">Accessibility</span>
+    <h2>Can <em>everyone</em><br>use your site?</h2>
+    <div class="who" id="who" data-own>
+      <div class="p"><span class="ic" style="background:#ba8aff"><svg><use href="#eye"/></svg></span>Low vision</div>
+      <div class="p"><span class="ic" style="background:#fe79a2"><svg><use href="#spk"/></svg></span>Screen reader</div>
+      <div class="p"><span class="ic" style="background:#68cea7"><svg><use href="#kbd"/></svg></span>Keyboard only</div>
+    </div>
+    <p class="src">1 in 6 people live with a disability · WHO</p>
+  </div></section>
+
+  <!-- 3 · contrast -->
+  <section class="scene" id="sc3"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="kicker" style="background:var(--red)">Fail #1</span>
+    <h2>Text too <em>light</em><br>to read</h2>
+    <div class="card demo" id="demo" data-own>
+      <p id="demoP">Fresh cakes, baked every morning. Order by 6 pm for next-day delivery.</p>
+      <div class="meter" id="meter"><span id="mLbl">Contrast</span><b id="mVal">1.8:1 ✕</b></div>
+    </div>
+    <p class="src">Needs at least 4.5:1 · WCAG 1.4.3</p>
+  </div></section>
+
+  <!-- 4 · images + forms -->
+  <section class="scene" id="sc4"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2>Images and forms<br><em>nobody can read</em></h2>
+    <div class="pair" id="pair" data-own>
+      <div class="card"><div class="img"><svg><use href="#pic"/></svg></div><div class="side"><div class="cardh">Image</div><div class="alt" id="altT">alt = <span style="color:var(--red)">?</span></div><span class="tagx" id="altTag">No description</span></div></div>
+      <div class="card"><div class="side"><div class="cardh">Form</div><div class="flabel" id="fl"></div><div class="field" id="fld">&nbsp;</div><span class="tagx" id="fTag">No label</span></div></div>
+    </div>
+    <p class="src">A screen reader just says "image" and "edit text"</p>
+  </div></section>
+
+  <!-- 5 · Pagelyt checks all 55 -->
+  <section class="scene" id="sc5"><div class="block">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="newb" id="newb" data-own>NEW · WCAG 2.2 CHECKLIST</span>
+    <h2>All <em id="n55">55</em> rules,<br>A and AA</h2>
+    <div class="rings" id="rings" data-own>
+      <div class="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e4d6c8" stroke-width="10"/><circle class="pass" cx="50" cy="50" r="42" fill="none" stroke="#1f9d6b" stroke-width="10"/><circle class="fail" cx="50" cy="50" r="42" fill="none" stroke="#d23b3b" stroke-width="10"/></svg><div class="in"><b>A</b><small>31 rules</small></div></div>
+      <div class="rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#e4d6c8" stroke-width="10"/><circle class="pass" cx="50" cy="50" r="42" fill="none" stroke="#1f9d6b" stroke-width="10"/><circle class="fail" cx="50" cy="50" r="42" fill="none" stroke="#d23b3b" stroke-width="10"/></svg><div class="in"><b>AA</b><small>24 rules</small></div></div>
+    </div>
+    <div class="legend"><span><i style="background:var(--red)"></i>Failing</span><span><i style="background:#e4d6c8; box-shadow:inset 0 0 0 3px #cbbcae"></i>Check by hand</span><span><i style="background:var(--green)"></i>No issues</span></div>
+  </div></section>
+
+  <!-- 6 · what you see -->
+  <section class="scene" id="sc6"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2 style="font-size:92px">What fails, the fix,<br>and what <em>needs a person</em></h2>
+    <div class="rows wrows" id="wrows" data-own>
+      <div class="row"><span class="n x">✕</span><div><b>Contrast</b><span>6 text elements below 4.5:1 → darken text</span></div><span class="lv">AA</span></div>
+      <div class="row"><span class="n x">✕</span><div><b>Link purpose</b><span>2 icon links with no name → add a label</span></div><span class="lv">A</span></div>
+      <div class="row"><span class="n q">?</span><div><b>Captions</b><span>A person checks your videos</span></div><span class="lv">A</span></div>
+      <div class="row"><span class="n ok">✓</span><div><b>Language of page</b><span>No issues found</span></div><span class="lv">A</span></div>
+    </div>
+    <p class="src">Example report · sample numbers</p>
+  </div></section>
+
+  <!-- 7 · close -->
+  <section class="scene" id="sc7"><div class="block">
+    <div class="brand big" id="endBrand" data-own><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h1 id="endH" data-own><span>Open to</span><br><em>everyone.</em></h1>
+    <div class="pill" id="pill" data-own><small>Free WCAG 2.2 check</small><b>pagelyt.dev</b></div>
+    <p class="endp" id="endP" data-own></p>
+  </div></section>
+</div>
+
+<script>
+  const LI = location.search.includes("li");
+  document.write(`<script src="${LI ? "voice-li" : "voice"}/words.js"><\/script>`);
+</script>
+<script src="../../tools/captions.js"></script>
+<script src="../../tools/reel-base.js"></script>
+<script>
+const { $, ramp, out, back, ease, lerp, clamp } = Reel;
+const IDS = ["sc1", "sc2", "sc3", "sc4", "sc5", "sc6", "sc7"];
+const SL = [3.4, 3.0, 3.0, 3.0, 3.2, 3.0, 2.8];
+const R = Reel.setup({ scenes: IDS, silent: SL, autoIn: true, voiceDir: LI ? "voice-li" : "voice", lead: .15, gap: .2, endHold: .6 });
+const K = (i, len) => len / (SL[i] + .2);
+const wobble = (u, a, d = .6, amp = 6) => (u > a && u < a + d) ? Math.sin((u - a) * 40) * amp * (1 - (u - a) / d) : 0;
+
+if (LI) { $("h1sub").textContent = "Is yours turning customers away?"; }
+$("endP").innerHTML = LI ? "Share the report with your team in <b>one link</b>" : "Comment <b>ACCESS</b> for the link";
+
+// 1 · 96 counts up, FAIL stamp slams; the thumbnail (u = 0) shows it all
+R.on("sc1", (u) => { const thumb = u === 0;
+  const c = thumb ? 1 : ease(ramp(u, .05, .9)); $("pct").textContent = Math.round(96 * c);
+  $("statbox").style.transform = `scale(${thumb ? 1 : lerp(.7, 1, back(ramp(u, 0, .5)))})`;
+  const s = thumb ? 1 : ramp(u, .95, 1.2); $("stamp").style.opacity = s;
+  $("stamp").style.transform = `rotate(${-12 + wobble(u, 1.2, .5, 4)}deg) scale(${lerp(2.4, 1, s)})`;
+  $("h1sub").style.opacity = thumb ? 1 : ramp(u, 1.5, 1.9);
+});
+// 2 · three people cards flip up, one by one
+R.on("sc2", (u, len) => { const k = K(1, len);
+  [...$("who").children].forEach((p, i) => { const q = ramp(u, (.5 + i * .35) * k, (.85 + i * .35) * k);
+    p.style.opacity = clamp(q * 1.5); p.style.transform = `translateY(${(1 - out(q)) * 80}px) rotate(${(1 - q) * (i - 1) * 8}deg)`;
+    p.querySelector(".ic").style.transform = `scale(${1 + Math.sin(u * 4 + i) * .04})`; });
+});
+// 3 · faint text, meter reads 1.8:1 ✕, then it snaps dark: 12.6:1 ✓
+R.on("sc3", (u, len) => { const k = K(2, len), fx = ramp(u, 1.7 * k, 2.1 * k);
+  $("demo").style.transform = `translateX(${wobble(u, 1.1 * k, .5, 10)}px)`;
+  const g = Math.round(lerp(195, 18, fx)), g2 = Math.round(lerp(199, 48, fx)), g3 = Math.round(lerp(203, 63, fx));
+  $("demoP").style.color = `rgb(${g},${g2},${g3})`;
+  const ok = fx >= 1; $("meter").classList.toggle("ok", ok);
+  $("mVal").textContent = ok ? "12.6:1 ✓" : fx > 0 ? lerp(1.8, 12.6, fx).toFixed(1) + ":1" : "1.8:1 ✕";
+  $("mLbl").textContent = ok ? "Easy to read" : "Contrast";
+  $("meter").style.transform = `scale(${ok ? lerp(1.12, 1, ramp(u, 2.1 * k, 2.4 * k)) : 1})`;
+});
+// 4 · problems tag in red, then fixes type in
+R.on("sc4", (u, len) => { const k = K(3, len);
+  [...$("pair").children].forEach((c, i) => { const q = ramp(u, (.15 + i * .25) * k, (.55 + i * .25) * k); c.style.opacity = clamp(q * 1.5); c.style.transform = `translateY(${(1 - out(q)) * 70}px)`; });
+  const fa = ramp(u, 1.6 * k, 2.3 * k), ff = ramp(u, 2.0 * k, 2.6 * k);
+  const altFix = "\"Chocolate cake\"", lab = "Email";
+  $("altT").innerHTML = fa > 0 ? `alt = <span style="color:var(--green)">${altFix.slice(0, Math.ceil(fa * altFix.length))}</span>` : `alt = <span style="color:var(--red)">?</span>`;
+  $("altTag").classList.toggle("ok", fa >= 1); $("altTag").textContent = fa >= 1 ? "✓ Described" : "No description";
+  $("fl").textContent = lab.slice(0, Math.ceil(ff * lab.length));
+  $("fTag").classList.toggle("ok", ff >= 1); $("fTag").textContent = ff >= 1 ? "✓ Labelled" : "No label";
+  $("fld").style.borderColor = ff >= 1 ? "#68cea7" : "#e3d9cf";
+});
+// 5 · NEW badge, rings fill: red (failing), green (no issues); grey left = check by hand. Sample numbers.
+const RING = [{ total: 31, fail: 3, pass: 9 }, { total: 24, fail: 1, pass: 4 }], CIRC = 2 * Math.PI * 42;
+R.on("sc5", (u, len) => { const k = K(4, len);
+  const b = ramp(u, .1, .4); $("newb").style.opacity = clamp(b * 2); $("newb").style.transform = `scale(${lerp(2, 1, back(b))}) rotate(${wobble(u, .4, .4, 4)}deg)`;
+  $("n55").textContent = Math.round(55 * ease(ramp(u, .2, 1.2 * k)));
+  [...$("rings").children].forEach((rg, i) => { const q = ease(ramp(u, (1.0 + i * .3) * k, (2.0 + i * .3) * k)), r = RING[i];
+    const f = r.fail / r.total * CIRC * q, p = r.pass / r.total * CIRC * q;
+    rg.querySelector(".fail").setAttribute("stroke-dasharray", `${f} ${CIRC}`);
+    rg.querySelector(".pass").setAttribute("stroke-dasharray", `${p} ${CIRC}`); rg.querySelector(".pass").setAttribute("stroke-dashoffset", -f);
+    rg.style.transform = `scale(${lerp(.8, 1, back(ramp(u, (.6 + i * .2) * k, (1 + i * .2) * k)))})`; });
+});
+// 6 · rows slide in from alternate sides, failing badges pulse
+R.on("sc6", (u, len) => { const k = K(5, len);
+  [...$("wrows").children].forEach((r, i) => { const q = out(ramp(u, (.3 + i * .38) * k, (.7 + i * .38) * k));
+    r.style.opacity = clamp(q * 1.5); r.style.transform = `translateX(${(1 - q) * (i % 2 ? 120 : -120)}px)`;
+    const n = r.querySelector(".n.x"); if (n) n.style.boxShadow = `0 0 0 ${q >= 1 ? 6 + 6 * Math.sin(u * 6) : 0}px rgba(210,59,59,.18)`; });
+});
+R.on("sc7", (u) => {
+  $("endBrand").style.transform = `scale(${lerp(.7, 1, back(ramp(u, .05, .5)))})`;
+  [...$("endH").children].filter((c) => c.tagName !== "BR").forEach((el, i) => { const q = out(ramp(u, .3 + i * .3, .7 + i * .3)); el.style.opacity = q; el.style.display = "inline-block"; el.style.transform = `translateY(${(1 - q) * 30}px)`; });
+  const q = ramp(u, .9, 1.3), beat = u > 1.5 ? 1 + Math.sin((u - 1.5) * 5) * .02 : 1;
+  $("pill").style.opacity = clamp(q * 1.6); $("pill").style.transform = `scale(${lerp(.8, 1, back(q)) * beat})`;
+  $("endP").style.opacity = ramp(u, 1.3, 1.7);
+});
+R.start();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Instagram: hook A. One line per scene, Neerja Expressive.
+Ninety-six percent of websites fail this test. Yours probably does too.
+It's accessibility. Can everyone use your site, including people with low vision or a screen reader?
+The most common fail? Text that's too light to read.
+Then images with no description, and forms with no labels.
+Page-light now checks all fifty-five W C A G two point two rules, A and double-A.
+See what fails, how to fix it, and what a person should check.
+Comment ACCESS, and check yours free at page light dot dev.

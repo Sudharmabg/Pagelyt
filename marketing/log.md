@@ -4,6 +4,7 @@ Newest first. The agent reads this to avoid repeating topics and adds a row afte
 
 | Date | Platform | Slug | Format | Topic / hook | Link | Results |
 |---|---|---|---|---|---|---|
+| 2026-12-08 | Instagram / LinkedIn / Peerlist | 2026-12-08-wcag | Reel | "96% of websites fail this test": WCAG 2.2 checklist, comment ACCESS (made, not yet posted) | | |
 | 2026-12-06 | X | first-post | Tweet + image | First tweet, option A: "I built Pagelyt because most websites have problems their owners never see" (noindex, robots.txt, AI bots). Link in self-reply, pinned. | | |
 | — | Instagram | reel4 | Reel | Product walkthrough: "Your website is losing visitors" (`assets/instagram/reel4*`) | | |
 | — | Instagram | post3 | Carousel | "Is ChatGPT recommending your business?" GEO, comment AI | | |
