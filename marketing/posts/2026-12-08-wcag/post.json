@@ -6,8 +6,19 @@
       "reel-voice.mp4"
     ],
     "cover": "cover.png",
-    "caption": "96% of websites fail this test. Yours probably does too 👀\n\nIt's accessibility: can everyone use your website, including people with low vision, a screen reader or only a keyboard?\n\nThe most common fails:\n1️⃣ Text too light to read (low contrast)\n2️⃣ Images with no description (alt text)\n3️⃣ Form fields with no labels\n\n1 in 6 people live with a disability. That's customers you might be turning away without knowing.\n\n🆕 Pagelyt now checks all 55 WCAG 2.2 rules (A and AA): what fails, how to fix it, and what a person should check by hand.\n\n💬 Comment ACCESS and we'll DM you the link to a free check.\n\nSave this 🔖 and share it with whoever runs your website.\n\n(Stat: WebAIM Million 2026, top 1,000,000 homepages. 1 in 6: WHO.)\n\n#accessibility #wcag #a11y #webaccessibility #inclusivedesign #websitetips #smallbusiness #webdesign #ux #pagelyt",
-    "firstComment": "Comment ACCESS below 👇 and we'll DM you the link to a free WCAG 2.2 check."
+    "caption": "96% of websites fail this test. Yours probably does too 👀\n\nIt's accessibility: can everyone use your website, including people with low vision, a screen reader or only a keyboard?\n\nThe most common fails:\n1️⃣ Text too light to read (low contrast)\n2️⃣ Images with no description (alt text)\n3️⃣ Form fields with no labels\n\nIs my website accessible? Start with these three. 1 in 6 people live with a disability, so that's customers you might be turning away without knowing.\n\n🆕 Pagelyt now checks all 55 WCAG 2.2 rules (A and AA): what fails, how to fix it, and what a person should check by hand.\n\n💬 Comment ACCESS and we'll DM you the link to a free check.\n\nSave this 🔖 and share it with whoever runs your website.\n\n(Stat: WebAIM Million 2026, top 1,000,000 homepages. 1 in 6: WHO.)\n\n#accessibility #wcag #a11y #webdesign #inclusivedesign",
+    "firstComment": "Comment ACCESS below 👇 and we'll DM you the link to a free WCAG 2.2 check.",
+    "altText": "Website accessibility check: 96% of websites fail WCAG tests; low-contrast text, images without alt text and unlabelled form fields, and a WCAG 2.2 checklist of A and AA rules.",
+    "keywords": {
+      "pillar": "Accessibility",
+      "used": [
+        "website accessibility",
+        "WCAG",
+        "accessibility check",
+        "alt text"
+      ],
+      "question": "Is my website accessible?"
+    }
   },
   "linkedin": {
     "type": "video",
@@ -26,5 +37,12 @@
     ],
     "caption": "Shipped: a WCAG 2.2 checklist in every Pagelyt report ♿\n\nAll 55 Level A + AA success criteria, each marked failing / check by hand / no issues found, with the fix and a link to the W3C explanation.\n\nWhy: the 2026 WebAIM Million found detectable WCAG failures on 95.9% of the top 1M homepages. Low contrast is still the #1 issue.\n\nWe deliberately never say \"compliant\": automated checks can prove a failure, not a pass. Captions, keyboard traps and error messages need a human, so we list those instead of guessing.\n\nTry it free 👉 https://pagelyt.dev/features/wcag-checklist?utm_source=peerlist&utm_medium=social&utm_campaign=wcag\n\n#buildinpublic #accessibility #a11y #webdev #wcag",
     "note": "No Peerlist API: post by hand."
+  },
+  "x": {
+    "media": [
+      "reel-linkedin.mp4"
+    ],
+    "caption": "96% of websites fail basic accessibility.\n\nThe usual suspects:\n→ Text too light to read\n→ Images with no description\n→ Form fields with no label\n\n1 in 6 people live with a disability. Most will just leave.\n\nPagelyt now checks all 55 WCAG 2.2 rules (A + AA), free ♿",
+    "reply": "Try it on your site: https://pagelyt.dev/features/wcag-checklist?utm_source=x&utm_medium=social&utm_campaign=wcag\n\nStat: WebAIM Million 2026 (top 1M homepages had 95.9% with detectable WCAG failures). 1 in 6: WHO."
   }
 }

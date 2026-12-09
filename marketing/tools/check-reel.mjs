@@ -54,6 +54,14 @@ for (const f of files) {
   console.log(`\n${basename(f)}  (${platform})`);
   for (const r of rows) console.log(`  ${r[0]} ${r[1].padEnd(20)} ${String(r[2]).padEnd(18)} ${r[3]}`);
 
+  // cover check: frame 0 as it appears in the profile grid (3:4 centre crop) and in the feed, both at phone size
+  const coverOut = opt("sheet") && opt("sheet").replace(/\.png$/, `-cover-${basename(f, ".mp4")}.png`);
+  if (coverOut && v.height > v.width) {
+    run("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", f, "-frames:v", "1", "-filter_complex",
+      `[0:v]split[a][b];[a]crop=iw:iw*4/3:0:(ih-iw*4/3)/2,scale=180:-2,pad=200:280:10:20:white[g];[b]scale=146:-2,pad=166:280:10:10:white[p];[g][p]hstack`, coverOut]);
+    console.log(`  cover at phone size → ${coverOut}  (left: profile grid 3:4 crop, right: full frame). Can you read the hook?`);
+  }
+
   const sheet = opt("sheet") && (files.length === 1 ? opt("sheet") : opt("sheet").replace(/\.png$/, `-${basename(f, ".mp4")}.png`));
   if (sheet) {
     const dir = mkdtempSync(join(tmpdir(), "sheet-")), times = Array.from({ length: N }, (_, i) => (dur * (i + 0.5)) / N);

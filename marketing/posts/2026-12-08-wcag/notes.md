@@ -43,3 +43,10 @@ Peerlist composite: `ffmpeg -loop 1 -t DUR -i peerlist-frame.png -i reel-caption
 - Layout: centred blocks, logo on every scene. Fixed: FAIL stamp covering the %, small titles, side-by-side image/form cards cutting off the alt text (now stacked), 3-line title on scene 6, source line unreadable over the ribbons (now on a pill).
 - Truth: 96% and 1 in 6 sourced on screen; checklist labelled "Example report · sample numbers"; no "compliant".
 - CTA: ACCESS on the end card, caption and first comment.
+
+## Revision (9 Dec): new house system
+
+- Kinetic hook: "of websites fail this test. Yours probably does too." slams in word by word after the 96% count-up (frame 0 still shows the whole hook).
+- Sound effects on the Instagram voice cut: thud as 96% lands, sting on FAIL, sting + ding on the contrast fail and fix, pop on the NEW badge, ding on the end card. LinkedIn and Peerlist are rendered with `?nosfx`.
+- `reel-voice.mp4` now has word captions (2–3 words at a time, bigger) and is the main Instagram post; `reel-silent.mp4` is the backup for trending audio. No music yet (none in `marketing/media/music/`).
+- Caption: 5 hashtags from the accessibility set, a long-tail question ("Is my website accessible?"), `altText` and `keywords` added; X post in `post.json`.

@@ -1,6 +1,7 @@
 /* Frame-by-frame capture of an HTML animation that exposes window.setT(seconds), then encode to MP4 with Chrome's MediaRecorder.
    node record.mjs <page.html> <out.mp4> [--fps 30] [--scale 1.2] [--width 1600 --height 900] [--times 1.5,6,9 --dir <folder>]
-   If the page sets window.VOICE = [{src, at}] (paths relative to the page), those clips are mixed in as the audio track.
+   If the page sets window.VOICE = [{src, at, vol?}] (paths relative to the page), those clips are mixed in as the audio track
+   (voice clips and sound effects; vol defaults to 1).
    With --times it only saves those frames as PNGs into --dir (for checking).
    Encoding uses ffmpeg when it's on PATH (or FFMPEG=<path>): exact frame timing, H.264 + AAC, faststart. Extra options then:
      --music <file> [--music-volume 0.12]  loop a music bed under the voice, faded out at the end
@@ -27,7 +28,7 @@ function encodeWithFfmpeg(dir, voice, dur) {
   voice.forEach((v, i) => {
     inputs.push("-i", resolve(dirname(page), v.src));
     const ms = Math.round(v.at * 1000);
-    filters.push(`[${i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,adelay=${ms}|${ms}[v${i}]`); mix.push(`[v${i}]`);
+    filters.push(`[${i + 1}:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=${v.vol ?? 1},adelay=${ms}|${ms}[v${i}]`); mix.push(`[v${i}]`);
   });
   const music = opt("music");
   if (music) {

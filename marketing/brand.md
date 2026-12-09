@@ -25,6 +25,13 @@ The social agent reads this before suggesting ideas or writing a caption. Keep i
 2. **Freelancers and agencies** (LinkedIn first, the roadmap's wedge customer): audit client sites faster and report professionally (white-label, share links).
 3. **Developers and marketers:** technical tips, GEO, schema, Core Web Vitals.
 
+## Content principle: the issue first, Pagelyt last
+
+- **Every asset is about the viewer's problem, not about Pagelyt.** The hook, the story and most of the caption explain an issue (why Google or AI can't see a site, what's slowing it down, what's unsafe) and what to do about it, so the post is useful even to someone who never uses Pagelyt.
+- **Pagelyt appears only at the end:** at most one scene ("Pagelyt checks this free") plus the end card, and one line near the end of the caption. The small logo on each scene is a watermark, not a message.
+- **Never a product tour.** No "Meet Pagelyt", "How Pagelyt works" or feature lists. A new feature is shown as the answer to an issue (the WCAG reel leads with "96% of websites fail this test", not "New: WCAG checklist").
+- **One hook per asset, approved by the user** (process in `hooks.md`), used on every platform.
+
 ## Voice
 
 - Plain English, short sentences, confident and friendly. Explain any term in five words or fewer.
@@ -41,8 +48,12 @@ The social agent reads this before suggesting ideas or writing a caption. Keep i
 
 ## Voiceover
 
-- Every reel uses **en-IN-NeerjaExpressiveNeural** (Indian English, female, expressive), made with edge-tts at `--rate=+4%`. This is the user's chosen voice, so don't switch it unless asked.
-- With music under the voice, keep the music at about 10–15%.
+- Every reel uses **en-IN-NeerjaExpressiveNeural** (Indian English, female, expressive), made with edge-tts. This is the user's chosen voice, so don't switch it unless asked.
+- **Instagram: voice is the default** (voice + captions + music + sound effects is the main post; the silent cut is a backup for trending audio). Speed **+7%** (`tts.py` default). Write it the way people talk on reels: short lines of 5–9 words, one idea each ("Five sites. Four blocking AI. By accident.").
+- **LinkedIn:** speed **+2%** (automatic for scripts named `voice-li.txt`), fuller sentences, the same hook, captions burned in, no music or very low.
+- **Pauses:** put `[pause]` (0.4 s) or `[pause 0.7]` inside a line before a reveal: "Yours wasn't one. [pause] Here's why."
+- **Pronunciation:** spell only the words Neerja gets wrong ("Page-light", "page light dot dev", "W C A G two point two") and map them back for captions with `--show`. Don't write ALL CAPS for emphasis; edge voices may spell capitals out letter by letter.
+- **Music:** a bed from `marketing/media/music/` under the Instagram voice cut, 12–16 dB under Neerja (`--music-volume 0.08–0.12`). If you can't hear her clearly on a phone speaker, it's too loud.
 
 ## Reel and post design guidelines
 
@@ -65,9 +76,18 @@ The **Black Friday reel** (`marketing/posts/2026-11-21-black-friday/`) is the re
 - Space between the title and the content, and between items, stays tight and even (about 30–60 px). There should be no leftover empty band at the top or bottom; if a scene looks short, scale the content up rather than leaving blank space.
 - Ribbons and the grid are background only and don't count as content when judging empty space.
 
-**Motion and sound**
-- Something moves every 1–2 s (count-ups, staggered card slide-ins, cursor taps, pulsing highlight rings); scenes cross-fade.
-- Neerja Expressive voiceover, word-by-word captions on the LinkedIn cut, and a silent cut for Instagram trending audio.
+**Motion**
+- **The hook is kinetic:** the hook words slam in one by one in the first second (`Reel.words` + `Reel.slam`), while Neerja says them. Frame 0 still shows the full hook for the cover.
+- **One motion per element, one main animation per scene.** A number counts up, a card slides in, a pill pops, a line turns green. Never fade everything in at once; that's what makes reels look generated.
+- **Big numbers stand alone:** a key number ("0", "96%", "200") is at least 200 px and holds on screen for about 1.5 s before anything else joins it (`Reel.count`).
+- **Beats:** a short pause after the hook and after the reveal (voice `[pause]` + a held frame). Something changes every 1–2 s otherwise.
+- Scenes cross-fade; the end card beats gently.
+
+**Sound design (Instagram voice cut)**
+- Effects from `marketing/media/sfx` (generated, no licence needed) with `R.sfx(name, scene, at, vol)`: `thud` when a big number or stamp lands, `sting` on the bad news (0, BLOCKED, FAIL), `ding` when the fix lands, `pop`/`tick` for a pill or a check, `whoosh` on a slide. One effect per beat, 3–6 per reel, under the voice. None on the silent or LinkedIn cuts.
+
+**Captions**
+- Word-by-word on every voice cut (Instagram and LinkedIn), 2–3 words at a time, large (78 px), dark panel with the spoken word in a purple pill. Most people start muted, so the reel must make sense from captions and visuals alone.
 
 ## Formats and sizes
 
@@ -84,10 +104,9 @@ The **Black Friday reel** (`marketing/posts/2026-11-21-black-friday/`) is the re
 - **LinkedIn:** links go in the first comment, never in the post body.
 - **UTM on every link:** `?utm_source=<instagram|linkedin>&utm_medium=<social|dm>&utm_campaign=<post-slug>`.
 
-## Hashtags
+## Keywords and hashtags
 
-- **Instagram (8–12):** #websiteaudit #seo #seotips #aisearch #geo #chatgpt #smallbusinesstips #websitetips #digitalmarketing #webdesign #buildinpublic, plus 2–3 for the topic.
-- **LinkedIn (3–5):** #SEO #AISearch #GEO #SmallBusiness #WebDevelopment #TechnicalSEO.
+See `marketing/keywords.md`: keywords written into the caption, one long-tail question, alt text, and **5 hashtags at most** on Instagram (one set per pillar), 3–5 on LinkedIn and Peerlist, 0–2 on X.
 
 ## Posting rhythm
 

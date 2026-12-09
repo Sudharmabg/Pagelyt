@@ -8,12 +8,20 @@ Run this before showing any reel to the user. It has two parts:
 Record the result in the post's `notes.md` under "Critic pass": one line per section, saying either "pass" or what you changed.
 
 ## Hook (first 1–2 s)
-- [ ] The first frame works on its own as a thumbnail: big text, readable at phone-grid size, not blank, not mid-transition.
-- [ ] It states a stake or question for the audience ("Will your website survive it?"), not a product name.
+- [ ] It's the **one hook the user approved**, word for word, on frame 0, in the first voice line and in the first caption line.
+- [ ] The first frame works on its own as a thumbnail: big text, readable at phone-grid size, not blank, not mid-transition. Check the cover image from `check-reel.mjs --sheet` (profile-grid 3:4 crop and feed size).
+- [ ] It states a stake or question for the audience ("Will your website survive it?"), not a product name. No banned hook from `hooks.md`.
+- [ ] Muted test: you understand the hook in 1 second with the sound off. Sound test: Neerja says it in the first second too.
 - [ ] The cover image matches the first frame.
+
+## Issue first
+- [ ] The reel is about the viewer's problem. Pagelyt appears in at most one scene plus the end card, and isn't named in the hook.
+- [ ] Someone who never uses Pagelyt still learns something they can act on.
+- [ ] One fix or one point only. If there are two, split them into two posts.
 
 ## Story and pacing
 - [ ] One idea per scene; the whole reel makes one point.
+- [ ] Muted test: the whole reel makes sense from captions and visuals alone.
 - [ ] Something moves or changes at least every ~2 s; no static hold longer than ~3 s, except the end card.
 - [ ] On-screen text stays up long enough to read: at least 1 s per 3 words.
 - [ ] Voice and picture match: whatever the voice names is on screen while it's said.
@@ -31,7 +39,7 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 - [ ] The silent cut tells the whole story without sound.
 
 ## Captions (voice cuts with captions)
-- [ ] Word-by-word, at most 2 lines, never covering a key UI element or headline.
+- [ ] On every voice cut (Instagram and LinkedIn). 2–3 words at a time, one line, never covering a key UI element or headline.
 - [ ] The highlight follows the voice. Spot-check 3 words; drift should be under ~0.15 s.
 - [ ] Names are spelled correctly on screen (Pagelyt, pagelyt.dev, 61%) even when the voice script spells them phonetically.
 
@@ -48,10 +56,16 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 - [ ] Free and paid claims match the site (pricing is hidden, so say "free audit").
 
 ## CTA
-- [ ] The last 2–3 s carry one clear action, matching the caption: the comment keyword, link in bio, or first-comment link.
+- [ ] The last 2–3 s carry **exactly one** action, matching the caption: the comment keyword, "drop your URL", link in bio, or first-comment link.
 - [ ] The comment keyword, DM text and UTM links in `notes.md` and `post.json` agree with each other.
+
+## Caption copy
+- [ ] Keywords: 2–3 from the pillar in `keywords.md`, inside sentences, plus one long-tail question.
+- [ ] Hashtags: Instagram 5 at most from one set; LinkedIn 3–5; X 0–2; none of #fyp #viral #explorepage.
+- [ ] `altText` written in `post.json`, with the main keyword.
 
 ## Sound
 - [ ] Loudness about −14 LUFS and true peak ≤ −1 dBTP (the checker reports both).
+- [ ] Instagram voice cut: music bed under the voice, Neerja clear on a phone speaker; 3–6 sound effects on the key beats, none on every element.
 - [ ] No clipped words at clip starts or ends; at least 0.2 s of air between lines.
 - [ ] If there's music: under the voice (about 12%) and fading out at the end.

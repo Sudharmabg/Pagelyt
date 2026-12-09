@@ -9,7 +9,10 @@
        R.start();
      </script>
    Options: autoIn: true gives every scene after the first a staggered entrance for its .block children (mark a child
-   data-own to animate it yourself). Query: ?silent (no voice, `silent` lengths) · ?captions (word-by-word captions) · &play (watch in a browser). */
+   data-own to animate it yourself). Query: ?silent (no voice, `silent` lengths) · ?captions (word-by-word captions) · ?nosfx · &play (watch in a browser).
+   Sound effects (marketing/media/sfx): R.sfx("sting", "sc1", 1.2, .5) plays sting.wav 1.2 s into scene sc1 (voice cuts only).
+   Kinetic hook text: const W = Reel.words($("h1")) once, then Reel.slam(W, u, start, step) in the scene handler.
+   Count-up: Reel.count($("n"), u, a, b, 0, 200, (n) => Math.round(n)). */
 (function () {
   const $ = (id) => document.getElementById(id);
   const clamp = (x) => Math.max(0, Math.min(1, x));
@@ -22,8 +25,22 @@
   const pop = (el, u, a, d = .4, dy = 40) => { const q = out(ramp(u, a, a + d)); el.style.opacity = q; el.style.transform = `translateY(${(1 - q) * dy}px)`; return q; };
   const popScale = (el, u, a, d = .4) => { const q = ramp(u, a, a + d); el.style.opacity = clamp(q * 1.6); el.style.transform = `scale(${lerp(.8, 1, back(q))})`; return q; };
 
-  function setup({ scenes, silent, voiceDir = "voice", lead = .2, gap = .25, endHold = .7, captionsTop = 1610, autoIn = false }) {
-    const Q = location.search, SILENT = Q.includes("silent") || !window.VOICE_DATA, CAPTIONS = Q.includes("captions") && !SILENT;
+  /** split an element's text into word spans (keeps inner tags like <em> as their own words) */
+  const words = (el) => { const spans = [];
+    const walk = (node, wrap) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType === 3) { const parts = n.textContent.split(/(\s+)/); const frag = document.createDocumentFragment();
+        parts.forEach((p) => { if (!p.trim()) { frag.appendChild(document.createTextNode(p)); return; } const sp = document.createElement("span"); sp.textContent = p; sp.style.display = "inline-block"; frag.appendChild(sp); spans.push(sp); });
+        n.replaceWith(frag); }
+      else if (n.nodeType === 1 && n.tagName !== "BR") walk(n); });
+    walk(el); return spans; };
+  /** kinetic type: each word slams in (scale down from big + fade), one every `step` seconds from `start` */
+  const slam = (spans, u, start = 0, step = .12, d = .28) => spans.forEach((sp, i) => { const q = ramp(u, start + i * step, start + i * step + d);
+    sp.style.opacity = clamp(q * 2); sp.style.transform = `scale(${lerp(1.4, 1, back(q))}) translateY(${(1 - q) * -14}px)`; });
+  /** count a number from `from` to `to` between local times a and b */
+  const count = (el, u, a, b, from, to, fmt = (n) => Math.round(n).toLocaleString("en-US")) => { const v = lerp(from, to, ease(ramp(u, a, b))); el.textContent = fmt(v); return v; };
+
+  function setup({ scenes, silent, voiceDir = "voice", lead = .2, gap = .25, endHold = .7, captionsTop = 1610, autoIn = false, sfxDir = "../../media/sfx" }) {
+    const Q = location.search, SILENT = Q.includes("silent") || !window.VOICE_DATA, CAPTIONS = Q.includes("captions") && !SILENT, NOSFX = SILENT || Q.includes("nosfx");
     const S = {}, VOICE = [], handlers = {};
     let at = 0;
     scenes.forEach((id, i) => {
@@ -64,12 +81,14 @@
     return {
       S, VOICE, DURATION, SILENT,
       on(id, fn) { handlers[id] = fn; return this; },
+      /** a sound effect `at` seconds into scene `id` (voice cuts only; skipped with ?silent or ?nosfx) */
+      sfx(name, id, at = 0, vol = .5) { if (!NOSFX && S[id]) VOICE.push({ src: `${sfxDir}/${name}.wav`, at: S[id][0] + at, vol }); return this; },
       start() {
         if (CAPTIONS && window.Captions) cap = Captions.mount($("stage"), { top: captionsTop });
         window.setT = setT; window.DURATION = DURATION; window.VOICE = VOICE;
         setT(0);
         if (Q.includes("play")) {
-          VOICE.forEach((v) => { const a = new Audio(v.src); setTimeout(() => a.play().catch(() => {}), v.at * 1000); });
+          VOICE.forEach((v) => { const a = new Audio(v.src); a.volume = Math.min(1, v.vol ?? 1); setTimeout(() => a.play().catch(() => {}), v.at * 1000); });
           const t0 = performance.now();
           (function f() { setT(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(f); })();
         }
@@ -77,5 +96,5 @@
     };
   }
 
-  window.Reel = { setup, $, clamp, ramp, ease, out, back, lerp, pop, popScale };
+  window.Reel = { setup, $, clamp, ramp, ease, out, back, lerp, pop, popScale, words, slam, count };
 })();

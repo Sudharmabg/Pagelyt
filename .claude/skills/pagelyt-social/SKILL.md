@@ -9,9 +9,16 @@ Three stages, each with a human gate. **Never publish anything the user has not 
 
 ```
 1. IDEAS   research trends → marketing/ideas/<date>.md → user approves some     (gate 1)
+1b. HOOK   5 scored hooks per approved idea (marketing/hooks.md) → user picks ONE (gate 1b)
 2. CREATE  build media + post.json in marketing/posts/<slug>/ → preview to user  (gate 2: "post it")
 3. PUBLISH dry run → publish with --yes → log in marketing/log.md → commit
 ```
+
+**House rules for every asset** (details in `marketing/brand.md`, `hooks.md`, `keywords.md`):
+- **Issue first, Pagelyt last.** The post is about the viewer's problem and useful on its own; Pagelyt shows up in at most one scene plus the end card, and one line near the end of the caption. Never a product tour.
+- **One approved hook per asset**, the same on every platform.
+- **Instagram reels are voice-first:** Neerja at +7% in short lines, word captions, a music bed and a few sound effects. Keep the silent cut as a backup.
+- **Keywords over hashtags:** 2–3 keywords in the caption, one long-tail question, alt text, and at most 5 Instagram hashtags from one set.
 
 Arguments: `ideas` (stage 1, the default), `create <idea ids>`, `publish <slug>`, `results` (update the log with numbers the user gives), `daily-ideas` and `daily-reel` (the scheduled runs below).
 
@@ -48,6 +55,10 @@ Always read `marketing/brand.md` (product, audiences, voice, formats, CTAs) and 
 4. In chat, show a compact table (ID, hook, platform and format, why now, effort) and ask which to make. **Stop and wait.** If running as a scheduled task with nobody watching, end the turn after writing the file and committing it; the user will reply in the session.
 5. When the user answers, mark each idea `approved`, `rejected` or `later` in the file (keep their notes).
 
+## Stage 1b: Hook
+
+For each approved idea, write **5 hooks** of different types from `marketing/hooks.md`, each with its score (muted 1 s, sting, specific, true; only 7+). None may name Pagelyt or use a banned pattern. Show them in chat, recommend one, and **stop until the user picks one**. Write the chosen hook into the post's `notes.md`; it is used word for word on frame 0, in the first voice line, on the cover and in the first line of every caption.
+
 ## Stage 2: Create
 
 For each approved idea, make `marketing/posts/<YYYY-MM-DD>-<slug>/` containing:
@@ -67,8 +78,10 @@ For each approved idea, make `marketing/posts/<YYYY-MM-DD>-<slug>/` containing:
   - For a LinkedIn cut, render again at `--width 1080 --height 1350` if the layout supports it, or post the 9:16 file.
 - **Carousel or slides:** start from `assets/instagram/post3-ai-search.html` (peach) or `carousel.html` (dark). Render with `node shoot.mjs <jobs.json>` (see `tools/post3.json`). Make the LinkedIn PDF with `python3 assets/linkedin/tools/make-pdf.py` (read it for its arguments).
 - **Screenshots:** must be real product UI. Run the mock site (`npm run dev:mock` in `web/`, port 3100; see `.claude/launch.json`) and capture with `shoot.mjs`, or reuse `assets/instagram/shots/`.
+- **Scene plan (issue first):** hook (kinetic, the approved words) → the problem, made concrete → why it matters (a sourced number) → what to check or fix → *one* Pagelyt scene ("Pagelyt checks this free") → end card with ONE CTA.
+- **Motion and sound:** follow "Motion" and "Sound design" in `brand.md`: `Reel.words` + `Reel.slam` for the hook, `Reel.count` for big numbers, one motion per element, and 3–6 `R.sfx(...)` effects on the Instagram voice cut (`?nosfx` for LinkedIn and Peerlist renders). Render the Instagram voice cut with `--query "?captions" --music ../../media/music/<track>.mp3 --music-volume 0.1` when a track is there.
 - **Voice:**
-  - Write one line per scene in `<post>/voice.txt`. Spell names the way they should sound ("Page-light", "page light dot dev").
+  - Write one line per scene in `<post>/voice.txt` (Instagram: short 5–9-word lines, +7% by default) and `voice-li.txt` (LinkedIn: fuller sentences, +2% automatically). Use `[pause]` before reveals. Spell names the way they should sound ("Page-light", "page light dot dev").
   - Run `python3 marketing/tools/tts.py <post>` to make `voice/v1…vN.mp3` (Neerja Expressive, +4%, trimmed to the speech) and `voice/words.js`, which holds clip lengths and word timings. Captions map phonetic spellings back (Pagelyt, pagelyt.dev, 61%); add new ones with `--show "spoken=shown"`. Use `--only 3` to redo one line.
   - The reel loads `voice/words.js` and takes its clip lengths from `VOICE_DATA` (no hand-typed lengths).
   - The Pagelyt cloud environment allows Microsoft's speech server (`speech.platform.bing.com`). If that host is refused, make a silent version with on-screen text and say so.
@@ -89,7 +102,8 @@ For each approved idea, make `marketing/posts/<YYYY-MM-DD>-<slug>/` containing:
 - Instagram `type`: `reel`, `carousel` or `image`.
 - LinkedIn `type`: `video`, `document` (PDF), `images` or `text`.
 - Media paths are relative to the post folder.
-- Captions follow `brand.md`: emoji and 1️⃣ lists on Instagram; → arrows, a closing question and links in `firstComment` on LinkedIn; UTM-tagged links.
+- Captions follow `brand.md` and `keywords.md`: the approved hook as the first line, the issue explained before Pagelyt is mentioned, 2–3 pillar keywords in the sentences, one long-tail question, ONE CTA; Instagram ends with at most 5 hashtags from one set; LinkedIn uses → arrows, a closing question, 3–5 hashtags and links in `firstComment`; UTM-tagged links.
+- Also fill `"altText"` (one sentence with the main keyword) and `"keywords"` (the pillar and keywords used) in the `instagram` block, and an `"x"` block (`caption` ≤ 280 characters, `reply` with the link) when posting to X.
 
 **Critic pass (required before the user sees anything):**
 1. `node marketing/tools/check-reel.mjs <post>/*.mp4 --sheet <scratch>/sheet.png`: fix every ✗; keep a ! only with a reason.

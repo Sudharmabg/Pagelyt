@@ -173,6 +173,7 @@ const K = (i, len) => len / (SL[i] + .2);
 const wobble = (u, a, d = .6, amp = 6) => (u > a && u < a + d) ? Math.sin((u - a) * 40) * amp * (1 - (u - a) / d) : 0;
 
 if (LI) { $("h1sub").textContent = "Is yours turning customers away?"; }
+const HW = Reel.words($("h1t")); // kinetic hook words
 $("endP").innerHTML = LI ? "Share the report with your team in <b>one link</b>" : "Comment <b>ACCESS</b> for the link";
 
 // 1 · 96 counts up, FAIL stamp slams; the thumbnail (u = 0) shows it all
@@ -181,7 +182,7 @@ R.on("sc1", (u) => { const thumb = u === 0;
   $("statbox").style.transform = `scale(${thumb ? 1 : lerp(.7, 1, back(ramp(u, 0, .5)))})`;
   const s = thumb ? 1 : ramp(u, .95, 1.2); $("stamp").style.opacity = s;
   $("stamp").style.transform = `rotate(${-12 + wobble(u, 1.2, .5, 4)}deg) scale(${lerp(2.4, 1, s)})`;
-  $("h1sub").style.opacity = thumb ? 1 : ramp(u, 1.5, 1.9);
+  if (thumb) HW.forEach((w) => { w.style.opacity = 1; w.style.transform = "none"; }); else Reel.slam(HW, u, .55, .09);
 });
 // 2 · three people cards flip up, one by one
 R.on("sc2", (u, len) => { const k = K(1, len);
@@ -234,6 +235,11 @@ R.on("sc7", (u) => {
   $("pill").style.opacity = clamp(q * 1.6); $("pill").style.transform = `scale(${lerp(.8, 1, back(q)) * beat})`;
   $("endP").style.opacity = ramp(u, 1.3, 1.7);
 });
+// sound design (Instagram voice cut only; ?nosfx for LinkedIn and Peerlist)
+const L = (id) => R.S[id][1] - R.S[id][0];
+R.sfx("thud", "sc1", .85, .55).sfx("sting", "sc1", 1.0, .45)
+ .sfx("sting", "sc3", 1.1 * K(2, L("sc3")), .35).sfx("ding", "sc3", 2.1 * K(2, L("sc3")), .4)
+ .sfx("pop", "sc5", .3, .45).sfx("ding", "sc7", .95, .35);
 R.start();
 </script>
 </body>

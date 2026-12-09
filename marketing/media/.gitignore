@@ -1,2 +1,8 @@
+# Personal media (your own voice or face clips) stays out of git.
 *
 !.gitignore
+# Shared sound effects and royalty-free music beds are tracked so every session has them.
+!sfx/
+!sfx/**
+!music/
+!music/**
