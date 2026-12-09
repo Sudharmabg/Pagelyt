@@ -16,3 +16,4 @@ Newest first. The agent reads this to avoid repeating topics and adds a row afte
 | — | Peerlist | launch | Images + video | Launch | | |
 
 Not posted yet: the voiced reel 4 (`assets/instagram/pagelyt-reel-4-voice.mp4`). It would suit LinkedIn.
+| 9 Dec | Reel: "Your site might be the spam" (Dec 2026 spam update) | IG, LinkedIn, Peerlist, X | built, not posted |

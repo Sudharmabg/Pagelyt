@@ -9,6 +9,7 @@ Facts (news coverage of the Search Status Dashboard; the dashboard itself is blo
 - Angle: hacked sites with hidden spam pages (Google's "Fix the Japanese keyword hack" guide on web.dev). The reel never says this update targets hacked sites.
 - Example on screen (labelled): Sunrise Bakery site, its hidden pages, "6 vs 1,240 pages".
 
+Lengths: Instagram 38.1 s, LinkedIn 44.8 s, Peerlist 38.1 s.
 Files: `reel-voice.mp4` (Instagram, voice + sfx), `reel-linkedin.mp4` (`?li&nosfx`), `reel-captions.mp4` (`?captions&nosfx`, for Peerlist/X), `peerlist-16x9.mp4`, `cover.png`, `cover-linkedin.png`.
 
 Animations (from animations.md): live dot + kinetic hook slam with shake → 3D card flip to hidden pages → count-up "Google sees" 6 → 1,240 → fact chips dealt + dashed "not announced" card → typing `site:yourdomain.com` + ticks on "two"/"three" → end card.

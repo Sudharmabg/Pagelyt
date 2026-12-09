@@ -1,7 +1,7 @@
 # LinkedIn: same hook, fuller sentences, +2%.
 Google's spam update started yesterday. And your site might be the spam.
 Not because you did anything wrong. Hacked sites often carry hidden spam pages that the owner never sees.
-But Google does.
+You will not see them. [pause] But Google does.
 The update is global, covers all languages, and may take about a week to roll out. [pause] Google hasn't said what it targets.
 Three checks worth doing this week. [pause] One. Search site colon, your domain, and look for pages you didn't create. [pause] Two. In Search Console, open Security issues. [pause] Three. Open Manual actions.
 Comment spam, and I'll send you the checklist.
