@@ -70,6 +70,42 @@ export const SAMPLES: Record<ToolSlug, Sample> = {
       ["/images/team.jpg", "200", "ok"],
     ],
   },
+  "google-rank-checker": {
+    kind: "rows",
+    rows: [
+      ["teeth whitening pune", "#4 · page one", "ok"],
+      ["dentist near me", "#14 · page two", "warn"],
+      ["invisible braces cost", "Not in top 30", "bad"],
+      ["Results above you", "3 of 3 use FAQ markup", "na"],
+    ],
+  },
+  "keyword-research": {
+    kind: "rows",
+    rows: [
+      ["teeth whitening cost", "Ready to buy", "ok"],
+      ["is teeth whitening safe", "Question", "na"],
+      ["strips vs gel", "Compare", "warn"],
+      ["Difficulty", "Medium · 48/100", "warn"],
+    ],
+  },
+  "google-title-checker": {
+    kind: "rows",
+    rows: [
+      ["Title", "Rewritten from your H1", "bad"],
+      ["Description", "Page text instead", "warn"],
+      ["Title length", "48 characters", "ok"],
+      ["Fix", "Describe the page in plain words", "na"],
+    ],
+  },
+  "google-index-checker": {
+    kind: "rows",
+    rows: [
+      ["/services/braces", "On Google", "ok"],
+      ["/blog/new-post", "Not shown yet", "bad"],
+      ["noindex", "None found", "ok"],
+      ["Canonical", "Points to itself", "ok"],
+    ],
+  },
   "serp-preview": {
     kind: "serp",
     url: "example.com › services › whitening",

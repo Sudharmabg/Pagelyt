@@ -87,6 +87,31 @@ const PATHS: Record<ToolSlug, React.ReactNode> = {
       <path d="M12 8v4M6 16v-2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
     </>
   ),
+  "google-title-checker": (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2.5" />
+      <path d="M7 9h10M7 13h6M15.5 15.5l2 2 3.5-4" />
+    </>
+  ),
+  "google-index-checker": (
+    <>
+      <path d="M5 4h9l5 5v11H5z" />
+      <path d="M14 4v5h5M8.5 14l2.2 2.2L15.5 12" />
+    </>
+  ),
+  "keyword-research": (
+    <>
+      <path d="M4 6h10M4 11h7M4 16h5" />
+      <circle cx="16.5" cy="14.5" r="3.5" />
+      <path d="m19 17 2.5 2.5M17.5 3.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" />
+    </>
+  ),
+  "google-rank-checker": (
+    <>
+      <circle cx="10.5" cy="10.5" r="6.5" />
+      <path d="m15.5 15.5 5 5M7.5 13v-2M10.5 13V8.5M13.5 13v-3.5" />
+    </>
+  ),
   "broken-link-checker": (
     <>
       <path d="M9.5 14.5 8 16a3.5 3.5 0 0 1-5-5l1.5-1.5" />

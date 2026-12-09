@@ -11,6 +11,9 @@ import { BulkSchemaChecker, RenderedChecker, SitemapGenerator } from "./checkers
 import { DmarcChecker, HeadersChecker, LlmsValidator, SpfChecker } from "./checkers-more";
 import { BrokenLinkChecker } from "./broken-link-checker";
 import { OgChecker } from "./og-checker";
+import { RankChecker } from "./rank-checker";
+import { KeywordTool } from "./keyword-tool";
+import { IndexChecker, SnippetChecker } from "./google-page-tools";
 import { Headers, Llms, Robots, Schema, Serp, type Ctx } from "./tools";
 import { LeadModal, type ScanProblem } from "../lead-modal";
 
@@ -35,6 +38,10 @@ export const VIEWS: Record<ToolSlug, (p: { ctx: Ctx }) => React.ReactNode> = {
   "security-headers-checker": HeadersChecker,
   "open-graph-checker": OgChecker,
   "broken-link-checker": BrokenLinkChecker,
+  "google-rank-checker": RankChecker,
+  "keyword-research": KeywordTool,
+  "google-title-checker": SnippetChecker,
+  "google-index-checker": IndexChecker,
 };
 
 /* One tool on its own page. Everyone (and search engines) sees it and can fill it in. Running it needs an

@@ -4,6 +4,7 @@ import { toast } from "./toast";
 import { TableModal } from "./table-modal";
 import { CopyButton } from "@/components/avara/CopyButtonBlock";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { GUIDES } from "@/lib/scan/guides";
 import { findingKey } from "@/lib/scan/score";
@@ -181,10 +182,29 @@ function FindingDrawer({
           {GUIDES[f.id] && (
             <Link className="fnd-link" href={`/fix/${f.id}`} target="_blank">Step-by-step guide</Link>
           )}
+          <GoogleCheckLink id={f.id} onGo={close} />
         </footer>
       </div>
     </dialog>
   );
+}
+
+/* Findings a live-Google check can confirm: the tool and its button text. In the dashboard it opens the tool in
+   ★ Google rankings (?view=<slug>); elsewhere the public tool page. */
+const GOOGLE_CHECK: Record<string, { slug: string; label: string }> = {
+  noindex: { slug: "google-index-checker", label: "Check if it's on Google" },
+  "crawl-noindex-in-sitemap": { slug: "google-index-checker", label: "Check if it's on Google" },
+  "no-title": { slug: "google-title-checker", label: "See what Google shows" },
+  "title-length": { slug: "google-title-checker", label: "See what Google shows" },
+  "no-description": { slug: "google-title-checker", label: "See what Google shows" },
+  "description-length": { slug: "google-title-checker", label: "See what Google shows" },
+};
+function GoogleCheckLink({ id, onGo }: { id: string; onGo: () => void }) {
+  const path = usePathname();
+  const c = GOOGLE_CHECK[id];
+  if (!c) return null;
+  const inDash = path?.startsWith("/dashboard/");
+  return <Link className="fnd-link" href={inDash ? `?view=${c.slug}` : `/tools/${c.slug}`} target={inDash ? undefined : "_blank"} onClick={inDash ? onGo : undefined}>{c.label}</Link>;
 }
 
 /** On a fixed finding: how its pages did since the fix (Google clicks, else visits, else real-user speed). */

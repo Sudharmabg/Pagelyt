@@ -20,7 +20,11 @@ export type ToolSlug =
   | "llms-txt-validator"
   | "security-headers-checker"
   | "open-graph-checker"
-  | "broken-link-checker";
+  | "broken-link-checker"
+  | "google-rank-checker"
+  | "keyword-research"
+  | "google-title-checker"
+  | "google-index-checker";
 
 export type ToolCategory = "AI visibility" | "Crawling & indexing" | "Search appearance" | "Email security" | "Security & domain" | "Local business";
 
@@ -250,6 +254,27 @@ export const TOOL_LIST: ToolInfo[] = [
     ],
   },
   {
+    slug: "google-index-checker",
+    name: "Is my page on Google?",
+    category: "Crawling & indexing",
+    kind: "checker",
+    blurb: "Check whether a page shows up on Google, what could be keeping it out, and which of your pages Google shows.",
+    title: "Google Index Checker: Is My Page on Google?",
+    description: "Free Google index checker. See whether a page appears in Google's results, check for noindex and canonical problems, and see Search Console's own index status when connected.",
+    h1: "Is my page on Google?",
+    lead: "Check whether a page appears in Google's results, and if not, what might be keeping it out.",
+    about: [
+      "A page that isn't in Google's index can't rank for anything, however good it is. New pages, pages set to noindex by mistake and pages whose canonical points elsewhere are the usual reasons.",
+      "We search Google for your page's address with a site: search, then load the page to check that it answers, isn't set to noindex and doesn't point its canonical somewhere else. If your site is connected to Search Console, we add Google's own verdict for the page and when it was last crawled. You also see the other pages of your site that Google shows.",
+    ],
+    faq: [
+      ["Is a site: search exact?", "No. It's a quick sample of what Google has, and it can miss pages that are indexed. Search Console's URL Inspection is the only exact answer, which is why we add it when your site is connected."],
+      ["My page is new. How long until it's on Google?", "Usually days to a few weeks. Add it to your sitemap, link to it from pages already on Google, and request indexing in Search Console."],
+      ["What does a canonical pointing elsewhere mean?", "The page tells Google another address is the main version, so Google indexes that one instead. That's right for duplicates, but a mistake on a page you want found."],
+      ["Why would a page be set to noindex?", "Often a leftover from a staging site, a plugin setting or a theme option. Remove the noindex tag or header and request indexing again."],
+    ],
+  },
+  {
     slug: "broken-link-checker",
     name: "Broken link checker",
     category: "Crawling & indexing",
@@ -270,6 +295,70 @@ export const TOOL_LIST: ToolInfo[] = [
       ["Why are some links marked \"couldn't verify\"?", "Some sites, such as LinkedIn and Instagram, or sites behind a firewall, turn away automated checkers with 403 or 999. They usually work for visitors; open them yourself to be sure."],
       ["Does it check images too?", "Yes. Every <img> on the crawled pages is tested along with the links, and marked as an image in the results."],
       ["How do I fix a broken link?", "Update it to the page's new address, or remove it. For an old page of your own that others still link to, redirect it (301) to the closest matching page."],
+    ],
+  },
+  {
+    slug: "google-rank-checker",
+    name: "Google rank checker",
+    category: "Search appearance",
+    kind: "checker",
+    blurb: "Type any search and see where your website ranks on Google, who's above you and why they rank higher.",
+    title: "Google Rank Checker: Where Does My Website Rank?",
+    description: "Free Google rank checker. Type any search and see your position in the top 30, page one as searchers see it, and a plain-English comparison with the sites ranking above you.",
+    h1: "Google rank checker",
+    lead: "Type any search your customers use and see where your website ranks on Google, who is above you, and what their pages do differently.",
+    about: [
+      "Knowing your position for the searches that matter tells you whether people can find you, and which pages to improve first. Page one gets almost all the clicks, and the top three get most of those.",
+      "We read Google's live results from a signed-out browser in the country you pick, page by page up to the top 30, and find your site's best result. You also see what else Google shows for the search, such as an AI Overview, map results or People also ask, and you can compare your page with the results above it: words, headings, whether they use the search in their title and H1, and their structured data.",
+    ],
+    faq: [
+      ["Why is my rank different when I search myself?", "Google personalises results by location, past searches and whether you're signed in. We check from a clean, signed-out browser in the country you pick, which is closer to what a new customer sees."],
+      ["How deep does it check?", "The top 30 results (pages one to three). Beyond that, people very rarely click, so it says \"not in the top 30\"."],
+      ["How often are results updated?", "Results for a search are saved for 7 days and shared, so checking the same search again within a week shows the saved result with its date."],
+      ["Does it use Search Console?", "If your site is connected to Google Search Console in Pagelyt, we add Google's own average position, clicks and impressions for that search over the last 28 days."],
+      ["Why do the sites above me rank higher?", "Press \"Compare with them\" and we read your page and the results above it, then point out what they do that yours doesn't: using the search's words in the title and main heading, fuller content, clear subheadings and structured data such as FAQ markup."],
+    ],
+  },
+  {
+    slug: "keyword-research",
+    name: "Keyword research + blog ideas",
+    category: "Search appearance",
+    kind: "checker",
+    blurb: "Find what people search around your topic, how hard page one is, and AI blog ideas built to beat it.",
+    title: "Free Keyword Research Tool with AI Blog Ideas",
+    description: "Free keyword research: related searches and questions from Google, a difficulty estimate from page one, the searches you already show up for, and AI blog post ideas with outlines and JSON-LD.",
+    h1: "Keyword research and blog ideas",
+    lead: "Type a topic and see what people search around it, how hard page one looks, and blog posts you could write to rank for it.",
+    about: [
+      "Writing about what people actually search for, in the words they use, is the surest way to earn search traffic. Each related search is a heading, a section or a post waiting to be written.",
+      "We collect Google's own autocomplete suggestions, related searches and People also ask questions for your topic and sort them by what the searcher wants: to learn, to compare, to buy or to find somewhere nearby. We estimate how hard page one is from who holds it and what Google shows there, and, if your site is connected to Search Console, list the searches you already show up for. Then AI plans blog posts that cover what page one covers plus what it misses, each with an outline, FAQ, meta description and Article JSON-LD to paste.",
+    ],
+    faq: [
+      ["Does it show monthly search volume?", "No. Volume numbers come from paid data. We show what Google itself suggests, which is a reliable sign that people search for it, plus Search Console's numbers for searches your site already appears in when it's connected."],
+      ["How is difficulty worked out?", "It's our own estimate from page one: how many results come from big, well-known sites, how many pages are written for that exact search, and whether Google adds an AI Overview, featured snippet or map results. Easy means a focused page from a smaller site has a real chance."],
+      ["Where do the blog ideas come from?", "AI reads page one, the People also ask questions and the related searches, then plans posts that answer the same questions plus a gap the current results leave. Check every fact and price before you publish."],
+      ["What do I do with the tags?", "Paste them into the new post's <head>: the title, meta description, canonical link, and Article and FAQ structured data. Replace the date and image placeholders."],
+    ],
+  },
+  {
+    slug: "google-title-checker",
+    name: "Google title & snippet checker",
+    category: "Search appearance",
+    kind: "checker",
+    blurb: "See the title and description Google really shows for your page, and whether it rewrote them.",
+    title: "Google Title Rewrite Checker: What Google Really Shows",
+    description: "Free checker that finds your page on Google and compares the title and snippet Google shows with your own title tag and meta description, and explains why Google rewrote them.",
+    h1: "Google title and snippet checker",
+    lead: "Find out whether Google shows your title and meta description as you wrote them, cuts them short, or replaces them with its own.",
+    about: [
+      "Google rewrites a large share of page titles and most meta descriptions. When it does, the words you chose to win the click aren't the ones searchers see.",
+      "We look your page up on Google with a site: search, read the title and snippet it shows, and compare them with your page's title tag, meta description and main heading. You see whether the title is used as written, has your site's name added, is cut off or rewritten (and whether Google borrowed your H1), and whether the snippet is your description, a mix, or page text, with what to change.",
+    ],
+    faq: [
+      ["Why does Google rewrite titles?", "When a title is vague, too long, stuffed with keywords, the same on many pages, or doesn't match what the page is about. Google then often uses the page's main heading (H1) or other prominent text."],
+      ["Why does Google ignore my meta description?", "Google picks the text that best answers each search. If your description is generic or doesn't match what people search for, it shows a passage from the page. It can differ from one search to another, so some rewriting is normal."],
+      ["How soon will Google show my new title?", "After it recrawls the page, often within a few days to a few weeks. Requesting indexing in Search Console can speed it up."],
+      ["Is a site name added to my title a problem?", "No. Google often adds the site's name to the end of a title; that's normal and helps people recognise you."],
     ],
   },
   {

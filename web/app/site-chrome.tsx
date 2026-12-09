@@ -12,7 +12,7 @@ import { CookieSettingsLink } from "./cookie-consent";
 import { TOOLS_BY_SLUG, type ToolSlug } from "./tools/catalog";
 
 /** The footer's "Popular free tools" column: a link from every page to the tools people search for most. */
-const FOOTER_TOOLS: ToolSlug[] = ["spf-checker", "dmarc-checker", "ai-bot-checker", "llms-txt-generator", "llms-txt-validator", "robots-txt-tester", "broken-link-checker", "sitemap-generator", "open-graph-checker", "schema-markup-generator", "security-headers-checker", "security-headers-generator"];
+const FOOTER_TOOLS: ToolSlug[] = ["google-rank-checker", "keyword-research", "spf-checker", "dmarc-checker", "ai-bot-checker", "llms-txt-generator", "llms-txt-validator", "robots-txt-tester", "broken-link-checker", "sitemap-generator", "open-graph-checker", "schema-markup-generator", "security-headers-checker", "security-headers-generator"];
 
 const MENU: [string, string][] = [
   ["How it works", "/how-it-works"],

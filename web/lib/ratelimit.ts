@@ -74,6 +74,16 @@ export const LIMITS = {
     { key: `render:u:${user}`, limit: 20, windowSec: 3600 },
     { key: `render:ip:${ip}`, limit: 30, windowSec: 3600 },
   ],
+  /** Rank checker: each check spends up to 3 searches from the free monthly allowance shared by everyone. */
+  serp: (ip: string, user: string): Rule[] => [
+    { key: `serp:u:${user}`, limit: 10, windowSec: 86400 },
+    { key: `serp:ip:${ip}`, limit: 15, windowSec: 86400 },
+  ],
+  /** AI blog ideas: one OpenAI call each. */
+  ideas: (ip: string, user: string): Rule[] => [
+    { key: `ideas:u:${user}`, limit: 5, windowSec: 86400 },
+    { key: `ideas:ip:${ip}`, limit: 10, windowSec: 86400 },
+  ],
   /** Sitemap pages loaded in a real browser: five pages a batch. */
   /** Broken link checker batches: a paid run is up to about 400 requests (500 pages, 5,000 links). */
   linkBatch: (ip: string, user: string): Rule[] => [

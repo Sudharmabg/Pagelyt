@@ -42,6 +42,25 @@ Cloudflare now recommends Workers with static assets for Next.js. Connect the re
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_OAUTH_PROVIDERS`
    (the other `NEXT_PUBLIC_*` values are in `wrangler.jsonc`).
 
+## Google rank checker (live search results)
+
+The `/tools/google-rank-checker` tool reads live search results from providers' **free** monthly allowances only. Nothing is billed: each provider is counted and skipped once its allowance is used up.
+
+1. Run `supabase/migrations/0028_serp.sql` in the Supabase SQL editor.
+2. Sign up for the free plans and add the keys (any one is enough; they're used in this order):
+   ```
+   npx wrangler secret put BRIGHTDATA_API_KEY     # Bright Data SERP API (Google results)
+   npx wrangler secret put BRIGHTDATA_SERP_ZONE   # the name of your SERP API zone, e.g. serp_api1
+   npx wrangler secret put SERPAPI_KEY            # SerpApi free plan (Google results, 250 a month)
+   npx wrangler secret put BRAVE_SEARCH_KEY       # Brave Search API (its own index, backup; card needed)
+   ```
+3. Set each allowance to what your plan's page says, so we stop before you'd be charged (vars, not secrets): `SERP_LIMIT_BRIGHTDATA` (default 5000), `SERP_LIMIT_SERPAPI` (default 250), `SERP_LIMIT_BRAVE` (default 1000; Brave's $5 monthly credit).
+4. Optional: `SERP_ALERT_TO`, who gets the email when a provider passes 80% (default `CONTACT_EMAIL`). Needs emails on (`EMAILS_ON=1`).
+
+The keyword research tool (`/tools/keyword-research`) uses 1 search per topic (shared with the rank checker's cache) plus Google's free autocomplete, which needs no key. Its AI blog ideas use `OPENAI_API_KEY` (one call each, 5 a day per person); without the key the button says blog ideas aren't switched on.
+
+A check costs 1 search when the site is on page one, up to 3 when it's further down or not in the top 30. Results are shared and saved for 7 days, so a repeated search costs nothing. When every allowance is used up, the tool shows the last saved results with their date, or says when checks come back (the 1st of next month, UTC). Per person: 10 checks a day (15 per IP). Locally, with no Supabase and no keys, it shows made-up results.
+
 ## Domain (`pagelyt.dev`)
 
 The domain is registered with Cloudflare, so its DNS is already in the same account. `pagelyt.dev` is the main

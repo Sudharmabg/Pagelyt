@@ -1,4 +1,4 @@
-import { Accessibility, Activity, Bot, BotMessageSquare, ChartLine, CodeXml, Cookie, Gauge, Lightbulb, ListChecks, MailCheck, Plug, Search, ShieldCheck, Swords, type LucideIcon } from "lucide-react";
+import { TrendingUp, Accessibility, Activity, Bot, BotMessageSquare, ChartLine, CodeXml, Cookie, Gauge, Lightbulb, ListChecks, MailCheck, Plug, Search, ShieldCheck, Swords, type LucideIcon } from "lucide-react";
 
 /** Icon and colour pair for each feature (features-data slugs), shared by the Features menu and the phone menu. */
 export const FEATURE_ICON: Record<string, { icon: LucideIcon; c1: string; c2: string }> = {
@@ -17,7 +17,8 @@ export const FEATURE_ICON: Record<string, { icon: LucideIcon; c1: string; c2: st
   "monitoring-reports": { icon: ChartLine, c1: "#06a5c4", c2: "#7fe3f5" },
   "google-integrations": { icon: Plug, c1: "#e8a400", c2: "#ffd766" },
   "ai-apps": { icon: BotMessageSquare, c1: "#5a46c8", c2: "#4fd6bd" },
+  "google-rankings": { icon: TrendingUp, c1: "#c0560f", c2: "#f7a35c" },
 };
 
 /** Features marked "New" in the menus. */
-export const NEW_FEATURES = new Set(["wcag-checklist", "code-security", "ai-apps"]);
+export const NEW_FEATURES = new Set(["wcag-checklist", "code-security", "ai-apps", "google-rankings"]);

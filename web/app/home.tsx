@@ -14,6 +14,7 @@ import { GoogleSection } from "./home-google";
 import { MonitorSection } from "./home-monitor";
 import { WcagSection } from "./home-wcag";
 import { CodeSection } from "./home-code";
+import { RankSection } from "./home-rank";
 import { AiAppsSection } from "./home-ai";
 import { WelcomeBack } from "./welcome-back";
 import { ReportBento } from "./home-motion";
@@ -297,6 +298,9 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
       {/* 3b. GOOGLE DATA */}
       <GoogleSection />
+
+      {/* 3b2. GOOGLE RANKINGS */}
+      <RankSection />
 
       {/* 3c. AI APPS (MCP) */}
       <AiAppsSection onGo={goAnalyse} />

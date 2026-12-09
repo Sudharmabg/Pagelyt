@@ -47,6 +47,8 @@ import { CommandPalette, ShortcutHelp, useShortcuts, type Cmd } from "./extras";
 import { ComparePanel, DomainPanel, ExportTiles, FindingsExplorer, CrawlPanel, CrawlWhyPanel, ChangePanel, HowScores, ImagesPanel, QuickWins, TechPanel, VitalsPanel, useHistory, type Snap } from "./panels";
 import type { StoredScan } from "@/lib/scan/store";
 import { toolContext } from "@/lib/scan/tools-context";
+import { searchesToCheck } from "@/lib/serp/suggest";
+import { isRankTab, Rankings, RANK_TABS, WhereYouRank, type RankTab } from "./rankings";
 import { DashTool, DashToolGrid, fixableCount, toolsByNeed } from "../tools/dash-tools";
 import { TOOL_LIST, TOOLS_BY_SLUG, type ToolInfo, type ToolSlug } from "../tools/catalog";
 import { TONE, ToolIcon } from "../tools/icons";
@@ -88,6 +90,7 @@ const WHY: Record<ModuleKey | Extra, string> = {
   assistant: "Reports list what is wrong; knowing what to do next is the hard part. Asking in plain words gets you steps for your own site, drawn from the same guides our checks are built on.",
   google: "A report says what is wrong; your Google data says how your traffic is really doing. See where visitors come from, what is growing or dropping, and AI steps to grow it. Fixing the issues on the pages Google already sends people to pays off first, and the searches just off page one are the cheapest traffic to win.",
   monitor: "Websites break without warning: a plugin update, an expired certificate or a host outage. Regular rescans and uptime checks tell you within minutes instead of when a customer complains.",
+  rankings: "Most clicks go to the first few results, and page two gets almost none. Knowing where you rank for the searches your customers type, what Google shows for your pages and whether they are on Google at all tells you which pages to improve and which searches you can realistically win.",
   ai: "People increasingly ask AI assistants which business to choose, and those answers don't show a list of ten links. If you aren't mentioned, you aren't considered, so it is worth knowing where you stand.",
   compare: "Your score means more next to the sites you compete with. Seeing where competitors are ahead shows which fixes will make the biggest difference to winning visitors from them.",
   share: "A clear, branded report makes it easy to show a client what needs fixing and why. Sending it on a schedule also keeps them up to date without extra work.",
@@ -229,7 +232,7 @@ function useLocalFixed(scanId: string) {
 /* The dashboard's sections beyond the areas: the star features, the tools, and details from the scan (opened from
    their Overview cards, not the sidebar).
    Each tool is a view of its own (?view=<tool slug>); "tools" is the grid of all of them. */
-type Extra = "speed" | "pages" | "images" | "tech" | "changes" | "assistant" | "wcag" | "monitor" | "google" | "ai" | "compare" | "share" | "tools";
+type Extra = "speed" | "pages" | "images" | "tech" | "changes" | "assistant" | "wcag" | "monitor" | "google" | "rankings" | "ai" | "compare" | "share" | "tools";
 type View = "overview" | "all" | ModuleKey | Extra | ToolSlug;
 const isTool = (v: string): v is ToolSlug => TOOLS_BY_SLUG.has(v as ToolSlug);
 type Section = { id: Extra; label: string; icon: IconKey; text: string };
@@ -248,6 +251,7 @@ const STAR: Section[] = [
   { id: "wcag", label: "WCAG checklist", icon: "accessibility", text: "Every WCAG 2.2 Level A and AA success criterion for this site: which fail, which our checks found no issues with, and which need a person to check." },
   { id: "monitor", label: "Save & monitor", icon: "monitor", text: "Keep this report in your account, rescan on a schedule and get uptime checks and email alerts." },
   { id: "google", label: "Google data", icon: "google", text: "Connect Search Console, Analytics and Google Ads for an overall view of your traffic: what's growing or dropping and why, AI steps to grow it, and the real clicks, visitors and ad spend behind each issue." },
+  { id: "rankings", label: "Google rankings", icon: "search", text: "Where this site ranks for any search, the keywords around it, the title and snippet Google really shows, and whether a page is on Google at all. Live Google results, free on every plan." },
   { id: "ai", label: "AI visibility", icon: "ai", text: "See whether ChatGPT mentions and cites this site when people ask about its field." },
   { id: "compare", label: "Compare competitors", icon: "compare", text: "Scan up to three competitors and line them up against this report, area by area." },
   { id: "share", label: "Brand & share", icon: "share", text: "Send your client a report with your logo and colours, by link or straight to their inbox." },
@@ -258,6 +262,7 @@ const STAR_ART: Partial<Record<string, { color: string; cta: string; tag: string
   wcag: { color: "#4b44c9", cta: "Open the checklist", tag: "Free", ring: ["keyboard", "device", "check", "search"] },
   monitor: { color: "#0e8f7e", cta: "Save and set alerts", tag: "Alerts", ring: ["mail", "history", "check", "performance"] },
   google: { color: "#2a78d6", cta: "Connect Google", tag: "Live data", ring: ["search", "table", "seo", "performance"] },
+  rankings: { color: "#c0560f", cta: "Check a search", tag: "Live Google", ring: ["seo", "list", "check", "table"] },
   ai: { color: "#b8358e", cta: "Check AI answers", tag: "ChatGPT", ring: ["chat", "geo", "link", "search"] },
   compare: { color: "#d4572a", cta: "Add competitors", tag: "Up to 3", ring: ["table", "performance", "seo", "security"] },
   share: { color: "#14946a", cta: "Brand your report", tag: "Your logo", ring: ["mail", "link", "pdf", "device"] },
@@ -313,6 +318,10 @@ function pitchFor(id: Extra, r: { open: Finding[]; high: number; overall: number
     case "google":
       if (r.gscClicks != null) return { hook: `${r.gscClicks.toLocaleString("en-GB")} Google clicks in 28 days`, text: "Your traffic trends, and AI steps to grow them.", cta: "Open Google data", weight: 3 };
       return { hook: "How is your traffic doing?", text: "Overall traffic insights and steps to grow it.", cta: "Connect Google", weight: r.open.length ? 2.5 : 1 };
+    case "rankings":
+      return r.gscClicks != null
+        ? { hook: "Where do your top searches rank?", text: "Check them on live Google in one click.", cta: "Check rankings", weight: 2.6 }
+        : { hook: "Where do you rank on Google?", text: "Type any search and see your position.", cta: "Check a search", weight: 2.4 };
     case "ai": {
       const g = score("geo");
       return { hook: `AI readiness is ${g}/100`, text: g < 80 ? "Find out if ChatGPT mentions you." : "See whether ChatGPT cites you.", cta: "Check AI answers", weight: g < 80 ? (80 - g) / 10 + 1 : 1.5 };
@@ -500,10 +509,17 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const owner = canEdit; // the owner, or local development
   const star = useMemo(() => STAR.filter((g) => owner || !OWNER_ONLY.has(g.id)), [owner]);
   const tools = useMemo(() => toolsByNeed(remaining), [remaining]);
+  // ★ Google rankings: the site's own details for the four tools, searches worth checking, and a search to run on arrival.
+  const rankCtx = useMemo(() => toolContext(scan.id, scan), [scan]);
+  const rankIdeas = useMemo(() => searchesToCheck(rankCtx, gsc?.queries), [rankCtx, gsc]);
+  const [rankStart, setRankStart] = useState<{ query: string; n: number } | null>(null);
   // The sidebar lists the five tools with the most to fix for this scan, plus the pinned ones; "More tools" opens all.
-  const mainTools = useMemo(() => tools.filter((x, i) => i < MAIN_TOOLS || PINNED_TOOLS.includes(x.t.slug)), [tools]);
+  const mainTools = useMemo(() => {
+    const rest = tools.filter((x) => !isRankTab(x.t.slug));
+    return rest.filter((x, i) => i < MAIN_TOOLS || PINNED_TOOLS.includes(x.t.slug));
+  }, [tools]);
   const order: View[] = useMemo(
-    () => ["overview", "all", ...star.map((s) => s.id), ...mainTools.map((x) => x.t.slug), "tools", ...tools.filter((x) => !mainTools.includes(x)).map((x) => x.t.slug), ...INSIGHTS.map((s) => s.id), ...modules.map((m) => m.key)],
+    () => ["overview", "all", ...star.map((s) => s.id), ...mainTools.map((x) => x.t.slug), "tools", ...tools.filter((x) => !mainTools.includes(x) && !isRankTab(x.t.slug)).map((x) => x.t.slug), ...INSIGHTS.map((s) => s.id), ...modules.map((m) => m.key)],
     [modules, star, tools, mainTools]
   );
 
@@ -512,7 +528,10 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const legacyTool = params.get("view") === "tools" ? params.get("tool") : null;
   // The old ★ Code check page (?view=codecheck) is now part of the Code security area.
   const rawView = params.get("view") === "codecheck" ? "code" : params.get("view");
-  const asked = legacyTool && isTool(legacyTool) ? legacyTool : (rawView ?? "overview");
+  const askedRaw = legacyTool && isTool(legacyTool) ? legacyTool : (rawView ?? "overview");
+  // The four live-Google tools open inside ★ Google rankings, on their own tab.
+  const asked = isRankTab(askedRaw) ? "rankings" : askedRaw;
+  const rankTab: RankTab = isRankTab(askedRaw) ? askedRaw : isRankTab(params.get("rtab")) ? (params.get("rtab") as RankTab) : RANK_TABS[0];
   const view: View = order.includes(asked as View) ? (asked as View) : "overview";
   // On phones the chat widget is a sheet over the page: hold the page still behind it so only the chat scrolls.
   const chatSheet = chat && access === "owner" && view !== "assistant";
@@ -525,6 +544,10 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const setView = useCallback((v: View) => {
     const q = new URLSearchParams(window.location.search);
     q.delete("tool");
+    if (isRankTab(v)) {
+      q.set("rtab", v);
+      v = "rankings";
+    } else if (v !== "rankings") q.delete("rtab");
     if (v === "overview") q.delete("view");
     else q.set("view", v);
     const s = q.toString();
@@ -701,6 +724,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
       case "wcag": return [{ text: <><b>{wcagFail || "✓"}</b> {wcagFail ? (wcagFail === 1 ? "criterion failing" : "criteria failing") : "No failures found"}</>, tone: wcagFail ? "hot" : "ok" }, { text: <><b>{wcagManual}</b> to check by hand</> }, { text: <><b>{wcag.levels.A.pass + wcag.levels.AA.pass}</b> with no issues found</>, tone: "ok" }];
       case "monitor": return [siteId ? { text: <><b>✓</b> Saved to your account</>, tone: "ok" } : { text: "Not saved yet", tone: "hot" }, { text: "Scheduled rescans" }, { text: "Uptime checks and email alerts" }];
       case "google": return [{ text: "Search Console" }, { text: "Analytics" }, { text: "Google Ads" }];
+      case "rankings": return [{ text: "Top 30 positions" }, { text: "Keywords and blog ideas" }, { text: "Title, snippet and index checks" }];
       case "ai": return [{ text: "Checks ChatGPT answers" }, { text: "Mentions and citations" }, siteId ? { text: <><b>✓</b> Ready for {scan.host}</>, tone: "ok" } : { text: "Save the site first", tone: "hot" }];
       case "compare": return [{ text: <>You score <b>{scan.overall}</b></>, tone: scan.overall >= 80 ? "ok" : "hot" }, { text: "Up to 3 competitors" }, { text: "Area by area" }];
       case "share": return [{ text: "Your logo and colours" }, { text: "Share by link" }, { text: canEmail ? "Or email it to your client" : "PDF and print ready" }];
@@ -902,6 +926,8 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
           </p>
         )}
 
+        <WhereYouRank host={scan.host} ideas={rankIdeas} gsc={!!gsc} onCheck={(q) => { setRankStart({ query: q, n: Date.now() }); setView("google-rank-checker"); }} onOpen={setView} />
+
         {pitches.length > 0 && (
           <section className="star-strip" aria-labelledby="star-h">
             <div className="bn bn-more">
@@ -1073,6 +1099,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
       );
     else if (s.id === "tools") content = <DashToolGrid findings={remaining} onOpen={setView} />;
     else if (s.id === "wcag") content = <WcagPanel findings={remaining} wcag={scan.wcag} onFinding={openFinding} />;
+    else if (s.id === "rankings") content = <Rankings ctx={rankCtx} tab={rankTab} onTab={(t) => setView(t)} start={rankTab === "google-rank-checker" ? rankStart : null} suggest={rankIdeas} />;
     else if (!owner) content = signInNote;
     else if (s.id === "assistant") content = access === "owner" ? <Assistant key={scan.id} scan={scan} paid={!!acct?.paid} /> : empty("The assistant needs accounts, which aren't switched on here.");
     else if (s.id === "google")

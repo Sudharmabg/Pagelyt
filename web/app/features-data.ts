@@ -708,6 +708,60 @@ export const FEATURES: Feature[] = [
     ],
     related: ["ai-recommendations", "monitoring-reports"],
   },
+  {
+    slug: "google-rankings",
+    checksTitle: "What you can check",
+    name: "Google Rankings",
+    short: "Your position for any search, keywords, titles and indexing.",
+    title: "Google Rank Checker and Keyword Research for Your Website",
+    description:
+      "See where your website ranks on Google for any search, find keywords worth targeting, check the title and snippet Google shows and whether a page is on Google. Free on every plan.",
+    h1: "See where you rank on Google.",
+    lead: "Type the searches your customers use and see your position on live Google, then find the keywords worth chasing and check what Google shows for your pages.",
+    intro: [
+      "Most clicks go to the first few results on Google, and page two gets almost none. Pagelyt checks live Google results for the searches you care about, in the country you pick, and shows where your site lands in the top 30, which of your pages ranks and who sits above you. One click compares your page with theirs and lists what they do that you don't.",
+      "Keyword research starts from a topic and finds what people actually type around it, from Google's own suggestions, related searches and People also ask. Each search is marked by what the searcher wants, and page one gets an Easy, Medium or Hard rating from who already ranks there. AI blog ideas turn the gaps into posts with an outline, FAQ and ready-made tags.",
+      "Two quick checks cover the rest. The title and snippet checker shows the title and description Google really displays for a page, and whether it rewrote yours. \"Is my page on Google?\" checks that a page is in Google's results and, if not, whether a noindex tag, a canonical pointing elsewhere or a redirect is keeping it out. With Search Console connected, you also see your real positions, clicks and Google's own index verdict.",
+    ],
+    checks: [
+      "Your position in Google's top 30 for any search, by country",
+      "Which of your pages ranks, and who ranks above you",
+      "What the pages above you do better: titles, headings, length, structured data",
+      "Keyword ideas with search intent and page-one difficulty",
+      "AI blog ideas with an outline, FAQ and paste-ready tags",
+      "The title and snippet Google shows, and whether it rewrote yours",
+      "Whether a page is on Google, and what keeps it out if not",
+      "Real positions, clicks and index status from Search Console when connected",
+    ],
+    gains: [
+      ["Know where you stand", "Your real position for the searches that bring customers, not a guess."],
+      ["Pick winnable keywords", "Easy, Medium or Hard from who already holds page one."],
+      ["Fix what Google shows", "Spot rewritten titles and pages that never made it onto Google."],
+    ],
+    faq: [
+      [
+        "Is the Google rank checker free?",
+        "Yes, on every plan, including free accounts. You can run 10 searches a day, and a search checked in the last week comes back instantly from our saved copy.",
+      ],
+      [
+        "Why is my position different when I search myself?",
+        "Google personalises results by location, device and history. Pagelyt checks a clean search in the country you choose, which is closer to what a new customer sees.",
+      ],
+      [
+        "How deep do you check?",
+        "The top 30 results, the first three pages of Google. Past that, very few people ever look.",
+      ],
+      [
+        "Do I need Search Console?",
+        "No. Every check uses live Google results. Connecting Search Console adds your real average positions, clicks and Google's own index status for your pages.",
+      ],
+      [
+        "Where do keyword ideas come from?",
+        "Google's own search suggestions, related searches and People also ask for your topic and country, plus the searches you already appear for when Search Console is connected.",
+      ],
+    ],
+    related: ["google-integrations", "seo"],
+  },
 ];
 
 export const featureBySlug = (slug: string) => FEATURES.find((f) => f.slug === slug);

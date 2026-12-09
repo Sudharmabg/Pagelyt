@@ -28,6 +28,10 @@ const FINDINGS_BY_TOOL: Record<ToolSlug, string[]> = {
   "security-headers-checker": ["hsts", "csp", "clickjacking", "nosniff", "referrer", "version-leak"],
   "open-graph-checker": ["no-og"],
   "broken-link-checker": ["broken-links"],
+  "google-rank-checker": [],
+  "keyword-research": [],
+  "google-title-checker": ["no-title", "title-length", "no-description", "description-length"],
+  "google-index-checker": [],
 };
 
 const RANK = { high: 0, medium: 1, low: 2 } as const;
