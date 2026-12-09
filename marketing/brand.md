@@ -76,7 +76,7 @@ The **Black Friday reel** (`marketing/posts/2026-11-21-black-friday/`) is the re
 - Space between the title and the content, and between items, stays tight and even (about 30–60 px). There should be no leftover empty band at the top or bottom; if a scene looks short, scale the content up rather than leaving blank space.
 - Ribbons and the grid are background only and don't count as content when judging empty space.
 
-**Motion**
+**Motion** (pick the animations from `marketing/animations.md`)
 - **The hook is kinetic:** the hook words slam in one by one in the first second (`Reel.words` + `Reel.slam`), while Neerja says them. Frame 0 still shows the full hook for the cover.
 - **One motion per element, one main animation per scene.** A number counts up, a card slides in, a pill pops, a line turns green. Never fade everything in at once; that's what makes reels look generated.
 - **Big numbers stand alone:** a key number ("0", "96%", "200") is at least 200 px and holds on screen for about 1.5 s before anything else joins it (`Reel.count`).

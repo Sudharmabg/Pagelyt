@@ -20,6 +20,7 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 - [ ] One fix or one point only. If there are two, split them into two posts.
 
 ## Story and pacing
+- [ ] One main animation per scene, picked from `animations.md`; the hook animation differs from the last reel's; the animations used are listed in `notes.md`.
 - [ ] One idea per scene; the whole reel makes one point.
 - [ ] Muted test: the whole reel makes sense from the on-screen text and visuals alone (no burned-in captions on Instagram or LinkedIn).
 - [ ] Something moves or changes at least every ~2 s; no static hold longer than ~3 s, except the end card.
