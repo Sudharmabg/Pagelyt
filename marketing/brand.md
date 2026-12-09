@@ -91,12 +91,34 @@ The **Black Friday reel** (`marketing/posts/2026-11-21-black-friday/`) is the re
 - Because many people watch muted, the **on-screen text and visuals must tell the story on their own**: the hook, the key number and the fix are always written on screen.
 - Burned-in word captions (`?captions`: 2–3 words at a time, 78 px, purple pill) are only for platforms without auto-captions: the Peerlist 16:9 cut, and X if needed.
 
+**Carousel frame** (inspired by high-save "checklist" carousels; Pagelyt colours only)
+- **The same frame on every slide; only the middle changes.** Four small pills sit in fixed corners and never move:
+  - Top-left: `@pagelyt` (white pill, ink text, small logo).
+  - Top-right: a counter, `CHECK 03 / 10` or `03 / 05`. It tells people where they are and pulls them to the end.
+  - Bottom-left: `SAVE FOR YOUR NEXT AUDIT`.
+  - Bottom-right: `SWIPE →`. On the last slide this becomes the CTA pill (`COMMENT SCAN` or `LINK IN BIO`).
+  - Pills are white or the ink colour, 14–18 px uppercase Inter with wide letter-spacing, about 40 px from the edges.
+- **The middle of each slide is one idea:**
+  - A huge 2–3-word title (Archivo, condensed, one word in purple or red).
+  - One subtitle line.
+  - **One** visual: a white card showing the issue itself (a robots.txt line in red with the fixed line in green, a before/after title, a number).
+  - No bullet lists, no paragraphs.
+- **Optional bottom bar** above the corner pills for the takeaway or source ("Source: WebAIM Million 2026"), in muted text.
+- **Edge texture:** faint brand-colour texture on the left and right edges (a soft dot pattern or ribbon tails at about 10–15% opacity). It makes the peach feel designed, not flat. Keep it out of the text area.
+- **Cover slide:**
+  - The hook as the huge title.
+  - A small topic pill above it (`AI SEARCH`).
+  - A `PART 01 →` or `10 CHECKS →` button-pill.
+  - The same corner pills.
+- **Last slide:** one CTA only, with "Pagelyt checks all of these, free" as the one Pagelyt mention.
+- **List carousels** ("10 things that…") can run up to 12 slides (cover + 10 + CTA); others stay 3–8.
+
 ## Formats and sizes
 
 | Platform | Format | Size | Notes |
 |---|---|---|---|
 | Instagram | Reel | 1080×1920, 15–30 s | Hook in the first second. Keep text between y=250 and y=1500 (Instagram's UI covers the rest). Silent version for trending audio. |
-| Instagram | Carousel | 1080×1350 (4:5), 3–8 slides | Slide 1 is the hook, the last slide is the CTA. |
+| Instagram | Carousel | 1080×1350 (4:5), 3–8 slides (list carousels up to 12) | Slide 1 is the hook, the last slide is the CTA. Use the carousel frame above. |
 | LinkedIn | Video | 1080×1350 (4:5) or 1080×1080, 30–60 s | Voice, no burned-in captions (LinkedIn auto-captions); on-screen text carries the story. |
 | LinkedIn | Document (PDF carousel) | 1080×1350 pages | Best organic reach. Built with `assets/linkedin/tools/make-pdf.py`. |
 

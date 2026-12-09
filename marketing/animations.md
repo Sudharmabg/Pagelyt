@@ -76,8 +76,18 @@ Animate with `transform` and `opacity` only, so the centred layout never jumps. 
 
 Keep the end card the same in every reel. It's the brand signature. Only the headline and the one CTA line change.
 
+## 7. The fixed frame (for list reels)
+
+Borrowed from the carousel frame in `brand.md`, for reels that go through a list ("5 things that stop AI from recommending you"):
+- **Counter pill, top-right** (inside the safe area, y ≈ 260): `01 / 05` ticks to `02 / 05` with a quick flip each time a new item starts.
+- **`@pagelyt` pill, top-left:** fixed, never animated.
+- **Same layout for every item:** the item title slams in, its one visual animates (pick from sections 2–4), then everything cross-fades to the next item. Viewers learn the frame once and just follow the middle.
+- **Sound:** one `tick` when the counter changes; the usual `sting`/`ding` on the item's beat.
+- Keep the counter and pills out of the caption area and the platform UI (stay inside y = 250–1500).
+
 ## Always-on accents (use sparingly)
 
 - **Pulse ring:** `box-shadow: 0 0 0 ${8 + 8*Math.sin(u*5)}px` on a highlighted ring or badge.
 - **Live dot:** a pink dot breathing on a dark chip ("Black Friday · Fri 27 Nov").
 - **Ribbons:** the background ribbons drift slowly. They're handled by reel-base, so there's nothing to add.
+- **Edge texture:** a faint dot or ribbon-tail texture on the left and right edges (10–15% opacity), matching the carousel frame. Static, behind everything.
