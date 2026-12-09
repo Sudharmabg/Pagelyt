@@ -26,6 +26,11 @@ The hook is the first line on screen, the first thing Neerja says and the first 
 | **News + stakes** | Something just changed, here's what it costs you | "Google warned us. An update lands this month." |
 | **One line** | A tiny cause, a big effect | "One line in robots.txt can hide your whole site." |
 | **Myth** | What people believe is wrong | "You don't need an AI file to show up in AI Overviews." |
+| **Story** | A tiny real-feeling scene, 2 lines max (label "Example" if made up) | "My friend asked ChatGPT for the best bakery in Bengaluru. It named 3. Yours wasn't one." |
+| **Contrarian** | Two facts that clash | "Ranking #1 on Google. Invisible on Perplexity." |
+| **Confession** | A mistake we or a founder made, told plainly (must be true) | "I launched my site and never checked robots.txt. It blocked everything for a month." |
+
+The 5 options must cover **at least 3 different types**, always including one story, one data (shock stat) and one contrarian or myth.
 
 ## Scoring (out of 10, show it in chat)
 
@@ -46,7 +51,19 @@ These say nothing, so people scroll past them:
 - "5 tips to…"
 - "Meet Pagelyt" / "How Pagelyt works" / "Introducing…"
 
-Hooks that name Pagelyt are banned too.
+Hooks that name Pagelyt are banned too. Also banned: "Here's a tip", "Today I'll show you", "Let's talk about", "Stop scrolling".
+
+## No AI-tells (hooks, voice and captions)
+
+These make a script sound machine-written. Rewrite any line that uses them:
+- "It's not just X, it's Y" / "This isn't about X. It's about Y."
+- "In today's digital landscape", "in the ever-evolving world of", "game-changer", "unlock", "supercharge", "elevate", "seamless", "dive in", "let's dive deep"
+- "Here's the thing:", "The truth is:", "Let that sink in."
+- Three adjectives in a row ("fast, simple and powerful")
+- Every line ending on a question; rhetorical questions back to back
+- Em-dashes in voice lines (Neerja pauses oddly). Use a full stop or `[pause]`.
+
+Write like a person talking to one founder: short words, one fact per line.
 
 ## Truth rules for hooks
 

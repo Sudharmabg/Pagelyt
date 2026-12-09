@@ -62,6 +62,7 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 - [ ] The comment keyword, DM text and UTM links in `notes.md` and `post.json` agree with each other.
 
 ## Caption copy
+- [ ] No AI-tells from `hooks.md` in the voice script or captions.
 - [ ] Keywords: 2–3 from the pillar in `keywords.md`, inside sentences, plus one long-tail question.
 - [ ] Hashtags: Instagram 5 at most from one set; LinkedIn 3–5; X 0–2; none of #fyp #viral #explorepage.
 - [ ] `altText` written in `post.json`, with the main keyword.
