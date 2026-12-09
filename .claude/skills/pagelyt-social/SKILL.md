@@ -17,7 +17,7 @@ Three stages, each with a human gate. **Never publish anything the user has not 
 **House rules for every asset** (details in `marketing/brand.md`, `hooks.md`, `keywords.md`):
 - **Issue first, Pagelyt last.** The post is about the viewer's problem and useful on its own; Pagelyt shows up in at most one scene plus the end card, and one line near the end of the caption. Never a product tour.
 - **One approved hook per asset**, the same on every platform.
-- **Instagram reels are voice-first:** Neerja at +7% in short lines, word captions, a music bed and a few sound effects. Keep the silent cut as a backup.
+- **Reels are voice-first, with no music and no burned-in captions** on Instagram and LinkedIn (both platforms auto-caption the voice). Instagram: Neerja at +7% in short lines plus a few sound effects. LinkedIn: +2%, fuller sentences, no effects. On-screen text must carry the story for muted viewers. Keep the silent cut as a backup.
 - **Keywords over hashtags:** 2–3 keywords in the caption, one long-tail question, alt text, and at most 5 Instagram hashtags from one set.
 
 Arguments: `ideas` (stage 1, the default), `create <idea ids>`, `publish <slug>`, `results` (update the log with numbers the user gives), `daily-ideas` and `daily-reel` (the scheduled runs below).
@@ -74,20 +74,20 @@ For each approved idea, make `marketing/posts/<YYYY-MM-DD>-<slug>/` containing:
   - Keep its contract: `window.setT(seconds)`, `window.DURATION`, optional `window.VOICE = [{src, at}]`, a 1080×1920 stage, key text between y=250 and y=1500.
   - Check frames before the full render: `node record.mjs <reel.html> x.mp4 --width 1080 --height 1920 --scale 1 --times 0.5,3,8 --dir <scratch>`, then Read the PNGs.
   - Full render: `node record.mjs <reel.html> <out.mp4> --width 1080 --height 1920 --scale 1`.
-  - Encoding uses ffmpeg automatically: exact frame timing, H.264 + AAC, about a quarter of the old file size. Add a music bed with `--music <file> --music-volume 0.12`; it loops, sits under the voice and fades out. For the Instagram silent cut, leave out `--music` so the user can add a trending song in the app.
+  - Encoding uses ffmpeg automatically: exact frame timing, H.264 + AAC, about a quarter of the old file size. No music bed (the user doesn't want music); `--music` exists but isn't used.
   - For a LinkedIn cut, render again at `--width 1080 --height 1350` if the layout supports it, or post the 9:16 file.
 - **Carousel or slides:** start from `assets/instagram/post3-ai-search.html` (peach) or `carousel.html` (dark). Render with `node shoot.mjs <jobs.json>` (see `tools/post3.json`). Make the LinkedIn PDF with `python3 assets/linkedin/tools/make-pdf.py` (read it for its arguments).
 - **Screenshots:** must be real product UI. Run the mock site (`npm run dev:mock` in `web/`, port 3100; see `.claude/launch.json`) and capture with `shoot.mjs`, or reuse `assets/instagram/shots/`.
 - **Scene plan (issue first):** hook (kinetic, the approved words) → the problem, made concrete → why it matters (a sourced number) → what to check or fix → *one* Pagelyt scene ("Pagelyt checks this free") → end card with ONE CTA.
-- **Motion and sound:** follow "Motion" and "Sound design" in `brand.md`: `Reel.words` + `Reel.slam` for the hook, `Reel.count` for big numbers, one motion per element, and 3–6 `R.sfx(...)` effects on the Instagram voice cut (`?nosfx` for LinkedIn and Peerlist renders). Render the Instagram voice cut with `--query "?captions" --music ../../media/music/<track>.mp3 --music-volume 0.1` when a track is there.
+- **Motion and sound:** follow "Motion" and "Sound design" in `brand.md`: `Reel.words` + `Reel.slam` for the hook, `Reel.count` for big numbers, one motion per element, and 3–6 `R.sfx(...)` effects on the Instagram voice cut (`?nosfx` for LinkedIn and Peerlist renders). Renders: Instagram `reel-voice.mp4` with no query (voice + effects); LinkedIn `reel-linkedin.mp4` with `--query "?li&nosfx"`; Peerlist from a `?captions&nosfx` cut; silent backup with `?silent`.
 - **Voice:**
   - Write one line per scene in `<post>/voice.txt` (Instagram: short 5–9-word lines, +7% by default) and `voice-li.txt` (LinkedIn: fuller sentences, +2% automatically). Use `[pause]` before reveals. Spell names the way they should sound ("Page-light", "page light dot dev").
   - Run `python3 marketing/tools/tts.py <post>` to make `voice/v1…vN.mp3` (Neerja Expressive, +4%, trimmed to the speech) and `voice/words.js`, which holds clip lengths and word timings. Captions map phonetic spellings back (Pagelyt, pagelyt.dev, 61%); add new ones with `--show "spoken=shown"`. Use `--only 3` to redo one line.
   - The reel loads `voice/words.js` and takes its clip lengths from `VOICE_DATA` (no hand-typed lengths).
   - The Pagelyt cloud environment allows Microsoft's speech server (`speech.platform.bing.com`). If that host is refused, make a silent version with on-screen text and say so.
   - If the user has dropped their own voice or face clips in `marketing/media/`, use those instead.
-- **Captions:** every voice cut for LinkedIn gets word-by-word captions. Include `<script src="../../tools/captions.js">`, `Captions.mount(stage, { top: 1610 })` and `cap.update(t, VOICE)` in `setT`, behind a `?captions` query. See `marketing/posts/2026-11-21-black-friday/reel.html` for the pattern.
-- Always make a **silent** Instagram cut (for trending audio). LinkedIn videos need burned-in captions.
+- **Captions:** Instagram and LinkedIn get **no** burned-in captions (they auto-caption). Only the Peerlist cut (and X if used) gets word-by-word captions. Include `<script src="../../tools/captions.js">`, `Captions.mount(stage, { top: 1610 })` and `cap.update(t, VOICE)` in `setT`, behind a `?captions` query. See `marketing/posts/2026-11-21-black-friday/reel.html` for the pattern.
+- Also make a **silent** Instagram cut as a backup.
 
 **post.json format:**
 

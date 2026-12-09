@@ -11,5 +11,5 @@ Generated with ffmpeg (no samples, no licence needed). Use them in a reel with `
 | `ding.wav` | the fix landing: ✓, "Ready", score up |
 | `thud.wav` | a big number or stamp slamming in |
 
-Rules: one effect per beat (never on every element), only on the Instagram voice cut, under the voice (0.3–0.6 volume).
-Music beds go in `marketing/media/music/` (royalty-free, licence noted in that folder's README): one tense, one upbeat, one calm.
+Rules: one effect per beat (never on every element), only on the Instagram voice cut, under the voice (0.3–0.6 volume). Not on LinkedIn, Peerlist or the silent cut.
+No music beds: reels use voice + these effects only.

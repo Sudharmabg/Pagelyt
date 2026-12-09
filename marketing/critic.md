@@ -21,7 +21,7 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 
 ## Story and pacing
 - [ ] One idea per scene; the whole reel makes one point.
-- [ ] Muted test: the whole reel makes sense from captions and visuals alone.
+- [ ] Muted test: the whole reel makes sense from the on-screen text and visuals alone (no burned-in captions on Instagram or LinkedIn).
 - [ ] Something moves or changes at least every ~2 s; no static hold longer than ~3 s, except the end card.
 - [ ] On-screen text stays up long enough to read: at least 1 s per 3 words.
 - [ ] Voice and picture match: whatever the voice names is on screen while it's said.
@@ -38,8 +38,9 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 - [ ] **Instagram safe zone:** key text and UI stay between y = 250 and y = 1500 (the top bar and caption/buttons cover the rest).
 - [ ] The silent cut tells the whole story without sound.
 
-## Captions (voice cuts with captions)
-- [ ] On every voice cut (Instagram and LinkedIn). 2–3 words at a time, one line, never covering a key UI element or headline.
+## Captions (Peerlist / X cuts only)
+- [ ] Instagram and LinkedIn cuts have **no** burned-in captions (the platforms auto-caption the voice).
+- [ ] Peerlist (and X if used): 2–3 words at a time, one line, never covering a key UI element or headline.
 - [ ] The highlight follows the voice. Spot-check 3 words; drift should be under ~0.15 s.
 - [ ] Names are spelled correctly on screen (Pagelyt, pagelyt.dev, 61%) even when the voice script spells them phonetically.
 
@@ -66,6 +67,5 @@ Record the result in the post's `notes.md` under "Critic pass": one line per sec
 
 ## Sound
 - [ ] Loudness about −14 LUFS and true peak ≤ −1 dBTP (the checker reports both).
-- [ ] Instagram voice cut: music bed under the voice, Neerja clear on a phone speaker; 3–6 sound effects on the key beats, none on every element.
+- [ ] No music on any cut. Instagram voice cut: 3–6 sound effects on the key beats, under the voice, none on every element.
 - [ ] No clipped words at clip starts or ends; at least 0.2 s of air between lines.
-- [ ] If there's music: under the voice (about 12%) and fading out at the end.
