@@ -87,7 +87,7 @@ export const GUIDES: Record<string, Guide> = {
     title: "How to add structured data (JSON-LD)",
     module: "geo",
     summary: "Structured data labels your business, products and FAQs so search and AI systems can read them without guessing.",
-    why: "Structured data is what earns star ratings, prices and FAQ drop-downs in Google, and it gives AI systems unambiguous facts about your name, address and offer.",
+    why: "Structured data is what earns rich results such as star ratings, prices and breadcrumbs in Google, and it gives AI systems unambiguous facts about your name, address and offer.",
     steps: ["Pick the type that fits the page: Organization for the home page, LocalBusiness if you serve a location, FAQPage for questions.", "Generate the snippet and paste it into the page head.", "Test it with Google's Rich Results Test.", "Keep the facts in the markup identical to what is visible on the page."],
     verify: "Paste the page address into Google's Rich Results Test. It should detect your item with no errors.",
     tool: { label: "Generate schema markup", href: "/tools/schema-markup-generator" },
@@ -98,7 +98,7 @@ export const GUIDES: Record<string, Guide> = {
     summary: "Question-and-answer content is what assistants most often lift into their answers.",
     why: "When someone asks an assistant a question you have answered clearly on your site, you become the source it quotes. An FAQ also cuts down repeat questions from customers.",
     steps: ["List the 5 to 8 questions customers actually ask you.", "Use each question as a heading and answer it in two or three sentences.", "Add FAQPage structured data for the same questions.", "Update it whenever the answers change."],
-    verify: "Check that the questions are visible on the page, then run the page through Google's Rich Results Test to confirm the FAQPage markup is valid.",
+    verify: "Check that the questions are visible on the page, then paste the page address into the Schema Markup Validator (validator.schema.org) to confirm the FAQPage markup has no errors. Google's Rich Results Test no longer checks FAQ markup.",
     tool: { label: "Generate FAQ schema", href: "/tools/schema-markup-generator" },
   },
   "no-sitemap": {

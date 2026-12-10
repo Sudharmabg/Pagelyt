@@ -6,6 +6,8 @@ import { ScanError, TOTAL_STAGES, advanceScan, checkUrl } from "../scan";
 import { sitesOverview } from "../scan/agency";
 import { EFFORT_LABEL, effortOf } from "../scan/effort";
 import { GUIDES } from "../scan/guides";
+import { GUIDE_EXTRA } from "../scan/guides-extra";
+import { GUIDE_SEARCH } from "../scan/guides-search";
 import { findingKey } from "../scan/score";
 import { createScan, getScanRow, latestScanForHost, live, rateLimit, recentScanId, saveSite, type ScanRow } from "../scan/store";
 import { MODULE_NAMES, type Finding, type ModuleKey, type ScanResult, type Severity } from "../scan/types";
@@ -46,6 +48,29 @@ const EVIDENCE_CHARS = 400;
 
 const dashboardUrl = (id: string) => `${SITE_URL}/dashboard/${id}`;
 const guideUrl = (id: string) => `${SITE_URL}/fix/${id}`;
+
+/** A whole fix guide for an AI app: the steps (guides.ts), the search layer (short answer, warning texts, the fix per
+    platform; guides-search.ts) and the extras (time, mistakes, FAQ; guides-extra.ts). Optional parts are left out
+    when a guide has none. */
+function guideOut(id: string) {
+  const g = GUIDES[id];
+  const s = GUIDE_SEARCH[id];
+  const x = GUIDE_EXTRA[id];
+  return {
+    title: g.title,
+    ...(s ? { search_title: s.searchTitle, short_answer: s.whatIs, seen_as: s.seenAs } : {}),
+    area: g.module,
+    summary: g.summary,
+    why: g.why,
+    steps: g.steps,
+    ...(s?.platforms ? { platform_fixes: s.platforms.map((p) => ({ platform: p.name, ...(p.where ? { where: p.where } : {}), ...(p.code ? { code: p.code } : {}), ...(p.note ? { note: p.note } : {}) })) } : {}),
+    ...(g.dev ? { developer_snippet: g.dev } : {}),
+    verify: g.verify,
+    ...(x ? { time_needed: x.time, common_mistakes: x.mistakes, faq: x.faq.map(([question, answer]) => ({ question, answer })) } : {}),
+    ...(g.tool ? { tool: { label: g.tool.label, url: `${SITE_URL}${g.tool.href}` } } : {}),
+    guide_url: guideUrl(id),
+  };
+}
 
 const str = (v: unknown, max = 300) => (typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined);
 
@@ -201,7 +226,7 @@ export const TOOLS: Tool[] = [
   {
     name: "get_fix_steps",
     title: "Get the fix guide for an issue",
-    description: "Step-by-step instructions to fix one issue: why it matters, the steps, how to check the fix worked, and a developer snippet where there is one. Pass the finding_id from get_findings. Add site or report_id to also get what this report found for that issue.",
+    description: "Step-by-step instructions to fix one issue: a short plain-English answer, the warning texts other scanners show for it, why it matters, the steps, the exact fix per platform (Nginx, Apache, Cloudflare, WordPress, Shopify, Vercel, Netlify, mail providers and more) where it differs, how to check the fix worked, how long it takes, common mistakes and questions people ask. Pass the finding_id from get_findings. Add site or report_id to also get what this report found for that issue.",
     inputSchema: { type: "object", properties: { finding_id: { type: "string", description: "The finding_id from get_findings or get_report." }, ...SITE_ARGS }, required: ["finding_id"], additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
     async run(user, args) {
@@ -219,7 +244,7 @@ export const TOOLS: Tool[] = [
       return {
         finding_id: id,
         ...(g
-          ? { title: g.title, area: g.module, summary: g.summary, why: g.why, steps: g.steps, verify: g.verify, ...(g.dev ? { developer_snippet: g.dev } : {}), ...(g.tool ? { tool: { label: g.tool.label, url: `${SITE_URL}${g.tool.href}` } } : {}), guide_url: guideUrl(id) }
+          ? guideOut(id)
           : { note: "No written guide for this issue yet; use the fix from the report below." }),
         ...(reportId ? { report_id: reportId, in_this_report: found.map((f) => findingOut(f, new Set())) } : {}),
       };

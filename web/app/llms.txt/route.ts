@@ -1,6 +1,7 @@
 import { FEATURES } from "../features-data";
 import { POSTS } from "../blog-data";
-import { GUIDES } from "@/lib/scan/guides";
+import { GUIDES, GUIDE_ORDER } from "@/lib/scan/guides";
+import { GUIDE_SEARCH } from "@/lib/scan/guides-search";
 import { TOOL_LIST } from "../tools/catalog";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site-config";
 
@@ -40,8 +41,12 @@ export function GET() {
     "## Guides",
     ...POSTS.map((p) => link(p.title, `/blog/${p.slug}`)),
     "",
+    // Fix guides by area, titled the way people ask (the search title), with the one-line summary. Each page opens
+    // with a short quotable answer, the warning texts scanners show, the fix per platform and an FAQ.
+    "## Fix guides",
+    ...GUIDE_ORDER.map((id) => link(GUIDE_SEARCH[id]?.searchTitle ?? GUIDES[id].title, `/fix/${id}`, GUIDES[id].summary)),
+    "",
     "## Optional",
-    ...Object.entries(GUIDES).map(([id, g]) => link(g.title, `/fix/${id}`)),
     link("Privacy", "/privacy"),
     link("Terms", "/terms"),
     "",

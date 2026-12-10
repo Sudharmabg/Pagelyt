@@ -30,9 +30,16 @@ test("a tool's own failure is a result with isError", async () => {
   const r = (await handle(req("tools/call", { name: "get_report", arguments: {} }), user)).result as { isError: boolean; content: { text: string }[] };
   assert.equal(r.isError, true);
   assert.match(r.content[0].text, /site/);
-  const f = (await handle(req("tools/call", { name: "get_fix_steps", arguments: { finding_id: "hsts" } }), user)).result as { isError: boolean; structuredContent: { steps: string[] } };
+  const f = (await handle(req("tools/call", { name: "get_fix_steps", arguments: { finding_id: "hsts" } }), user)).result as {
+    isError: boolean;
+    structuredContent: { steps: string[]; short_answer: string; platform_fixes: { platform: string; code?: string }[]; faq: { question: string }[] };
+  };
   assert.equal(f.isError, false);
   assert.ok(f.structuredContent.steps.length > 0);
+  // the search layer and extras come along: a quotable answer, the fix per platform and the FAQ
+  assert.ok(f.structuredContent.short_answer.length > 100);
+  assert.ok(f.structuredContent.platform_fixes.some((p) => p.platform === "Nginx" && p.code?.includes("Strict-Transport-Security")));
+  assert.ok(f.structuredContent.faq.length >= 4);
 });
 
 test("request shape checks", () => {

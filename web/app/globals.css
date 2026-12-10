@@ -4341,6 +4341,23 @@ button:hover > .arr,
 .guide-why { padding: 1.1rem 1.3rem; border-radius: 16px; background: var(--tc-bg); border-left: 4px solid var(--tc); }
 .guide-why h2 { margin: 0 0 .35rem; font-size: 1.1rem; color: var(--tc); }
 .guide-why p { margin: 0; line-height: 1.6; color: var(--n800, #26313b); }
+/* "You may have seen this as": the scanner wording people search for, as quiet code-like chips */
+.guide-seen h2 { margin: 0 0 .55rem; font-size: .8rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--n600, #5b6670); }
+.guide-seen ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.guide-seen li { padding: .35rem .7rem; border-radius: 9px; background: #fff; border: 1px solid #e6dfd4; font: .82rem/1.4 ui-monospace, Consolas, monospace; color: var(--n800, #26313b); overflow-wrap: anywhere; }
+/* platform tabs: one chip per server/host/provider; the strip scrolls sideways on phones */
+.guide-platforms { display: grid; gap: .75rem; }
+.guide-platforms h2 { margin: 0; }
+.ptabs { display: grid; gap: .75rem; min-width: 0; }
+.ptabs-list { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: thin; padding: 2px 2px 6px; margin: 0 -2px; }
+.ptabs-list button { flex: none; padding: .45rem .9rem; border-radius: 999px; border: 1px solid var(--tc-ring, #e6dfd4); background: #fff; color: var(--tc, #14202b); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
+.ptabs-list button[aria-selected="true"] { background: var(--tc, #14202b); border-color: var(--tc, #14202b); color: #fff; }
+.ptabs-list button:focus-visible { outline: 2px solid #7c5cd6; outline-offset: 2px; }
+@media (hover: hover) { .ptabs-list button[aria-selected="false"]:hover { background: var(--tc-bg, #f4efe7); } }
+.ptabs-panel { display: grid; gap: .6rem; }
+.ptabs-panel[hidden] { display: none; }
+.ptabs-where, .ptabs-note { margin: 0; line-height: 1.55; }
+.ptabs-note { font-size: .92rem; color: var(--n600, #5b6670); }
 .guide-steps { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: .75rem; }
 .guide-steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .9rem; align-items: start; padding: 1rem 1.2rem; background: #fff; border: 1px solid #e6dfd4; border-radius: 14px; line-height: 1.55; scroll-margin-top: 100px; }
 .guide-steps li::before { content: counter(s); display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: var(--tc, #14202b); color: #fff; font-weight: 700; font-size: .9rem; }

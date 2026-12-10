@@ -1,7 +1,7 @@
 import { GUIDES, GUIDE_ORDER } from "./guides";
 
-/* The part of each fix guide that is specific to it: how long it takes, the mistakes people actually make, two
-   questions owners ask, and the guides worth reading next. Kept apart from `guides.ts` (the steps) so each guide
+/* The part of each fix guide that is specific to it: how long it takes, the mistakes people actually make, the
+   questions owners ask (2 to 6), and the guides worth reading next. Kept apart from `guides.ts` (the steps) so each guide
    page has real content of its own rather than only the shared template. `related` is hand-picked, across areas. */
 export type GuideExtra = { time: string; mistakes: string[]; faq: [string, string][]; related: string[] };
 
@@ -16,6 +16,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Does HSTS slow my site down?", "No. It is one small header, and it saves time on repeat visits because the browser skips the redirect from HTTP to HTTPS."],
       ["Can I undo HSTS?", "Yes, by serving a max-age of 0 over HTTPS. Browsers that stored the old value keep it until it expires, which is why you start with a short max-age."],
+      ["Do I need HSTS if I already redirect HTTP to HTTPS?", "Yes. The redirect only happens after the browser has made an unencrypted request, which is the moment an attacker on the same network can step in. HSTS makes the browser go straight to HTTPS on every later visit."],
+      ["What max-age should I use?", "Test with 300 seconds, then use 31536000 (one year). Lighthouse and the browser preload list look for at least a year; Lighthouse suggests two years (63072000)."],
+      ["Should I add preload?", "Only when every subdomain works over HTTPS for good. Preload builds your domain into browsers so even the first visit is protected, but removal takes months."],
     ],
     related: ["csp", "clickjacking", "code-form-http"],
   },
@@ -29,6 +32,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Will a Content-Security-Policy hurt my SEO?", "No. It controls what the browser loads, not what search engines read, as long as the policy does not block your own content."],
       ["Why did my page break after adding it?", "A script, style or font loads from an address the policy does not list. The browser console names each blocked address; allow only the ones you recognise."],
+      ["What is report-only mode?", "You send Content-Security-Policy-Report-Only instead of Content-Security-Policy. The browser logs what it would have blocked but blocks nothing, so you can tune the policy on a live site safely."],
+      ["How do I allow Google Analytics and Tag Manager?", "Add https://www.googletagmanager.com to script-src and https://*.google-analytics.com to connect-src (plus img-src if you use the image pixel). Every other tag you load through Tag Manager needs its own domain too."],
+      ["Is 'unsafe-inline' bad?", "In script-src, yes: it lets injected inline scripts run, which is what a CSP is meant to stop. In style-src it is a much smaller risk and a common compromise. For scripts, use nonces or hashes instead."],
     ],
     related: ["code-risky", "code-no-sri", "hsts"],
   },
@@ -42,6 +48,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["SAMEORIGIN or DENY?", "SAMEORIGIN lets your own pages frame each other and blocks everyone else, which suits most sites. DENY blocks all framing."],
       ["Do I still need X-Frame-Options if I have a CSP?", "frame-ancestors in a Content-Security-Policy is the modern replacement. Sending both also covers older browsers."],
+      ["Will this break my YouTube, Vimeo or map embeds?", "No. The header controls which sites may frame your pages, not which pages you embed. Your own embeds keep working."],
+      ["Is X-Frame-Options deprecated?", "It has been superseded by frame-ancestors in a Content-Security-Policy, but every current browser still honours it. Sending both is the safe choice."],
+      ["My site has to appear inside another site, like a partner portal. What then?", "Use frame-ancestors 'self' https://partner.example.com in your CSP and leave X-Frame-Options off. X-Frame-Options can't list a specific outside site."],
     ],
     related: ["csp", "hsts", "code-risky"],
   },
@@ -54,6 +63,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Can nosniff break my site?", "Only if a file is served with the wrong content type. The browser then refuses to treat it as a script or stylesheet, and fixing the type fixes the page."],
       ["Is it worth doing on a static site?", "Yes. It is one line, and it protects against mistakes with any file that visitors or editors can upload later."],
+      ["What does nosniff actually do?", "It stops the browser second-guessing the Content-Type your server sends. A file declared as text or an image is never run as a script or stylesheet, even if its contents look like one."],
+      ["Is X-Content-Type-Options still needed?", "Yes. It is still in the OWASP recommended headers and in most security scans, and browsers still use it to block mislabelled scripts and stylesheets."],
+      ["What other values can it have?", "None. nosniff is the only valid value; anything else is ignored."],
     ],
     related: ["hsts", "csp", "referrer"],
   },
@@ -66,6 +78,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Which value should I use?", "strict-origin-when-cross-origin is a sensible default: the full address inside your site, only your domain when visitors leave, and nothing when going from HTTPS to HTTP."],
       ["Will it affect my analytics?", "Not for visits to your own site. Other sites will see only your domain as the source, which is what most reports use anyway."],
+      ["Don't browsers already do this by default?", "Current Chrome, Firefox, Edge and Safari default to strict-origin-when-cross-origin. Setting it yourself covers older browsers and in-app browsers, and makes your intent explicit to scanners."],
+      ["Does Referrer-Policy affect SEO or backlinks?", "No. Search engines don't rely on the referrer header, and the sites you link to still see your domain as the source."],
+      ["When would I use no-referrer?", "On pages whose address itself is private, such as password reset or order tracking links. You can set it per page, or per link with rel=\"noreferrer\"."],
     ],
     related: ["hsts", "nosniff", "no-cookie-consent"],
   },
@@ -79,6 +94,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Do AI assistants actually read llms.txt?", "Support is still emerging and differs by tool, so treat it as a cheap helper rather than a guarantee."],
       ["Where does the file go?", "At the root of the site, so it opens at yourdomain.com/llms.txt as plain text."],
+      ["What should an llms.txt file contain?", "A title with your business name, a one-line summary in a quote block, then short Markdown lists of links to your key pages, each with a few words on what it covers. Keep it factual and short; it isn't a place for keywords."],
+      ["Is llms.txt the same as robots.txt?", "No. robots.txt tells crawlers what they may visit. llms.txt is a reading guide that points AI tools at your best pages. It doesn't allow or block anything."],
+      ["Does llms.txt help SEO?", "Not for Google rankings; Google has said it doesn't use it. Its value is giving AI assistants that do read it an accurate summary of your site."],
     ],
     related: ["ai-blocked", "no-structured-data", "no-sitemap"],
   },
@@ -92,6 +110,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Should I allow every AI crawler?", "That is your choice. Allowing them lets assistants cite you. Many owners block training crawlers but allow the ones that fetch pages to answer questions."],
       ["How do I test the change?", "Open yourdomain.com/robots.txt and read it, then rescan with Pagelyt or use the robots.txt tester."],
+      ["What is the difference between GPTBot and OAI-SearchBot?", "GPTBot collects pages that may be used to train OpenAI's models. OAI-SearchBot fetches pages for ChatGPT search answers and citations. You can block the first and allow the second."],
+      ["Does blocking Google-Extended remove me from Google?", "No. Google-Extended only controls whether your content is used for Gemini. Google Search, including AI Overviews, uses the normal Googlebot."],
+      ["My robots.txt allows the bots, so why are they still blocked?", "A CDN or security service may be blocking them first. Cloudflare in particular can block AI crawlers by default; check its AI crawler settings, and any security plugin's bot rules."],
     ],
     related: ["no-llms", "no-sitemap", "no-faq"],
   },
@@ -105,6 +126,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Which type should I start with?", "Organization (or LocalBusiness) on the homepage, then Article on posts and Product on product pages."],
       ["How do I check it?", "Paste the page address into Google's Rich Results Test or the Schema Markup Validator and fix any errors it lists."],
+      ["Does structured data improve rankings?", "Not directly. It makes pages eligible for rich results such as prices, stars and breadcrumbs, which can lift clicks, and it helps search and AI systems get your facts right."],
+      ["JSON-LD, Microdata or RDFa?", "JSON-LD. Google recommends it, it sits in one script block rather than being woven through your HTML, and it is the easiest to maintain."],
+      ["Can structured data get me a penalty?", "Only if it describes things that aren't on the page, such as made-up reviews. Keep every fact in the markup visible on the page too."],
     ],
     related: ["no-faq", "no-og", "no-description"],
   },
@@ -118,6 +142,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How many questions do I need?", "Five to eight good ones is plenty. Clear answers matter more than the count."],
       ["Do I need FAQ markup?", "It helps machines read the page, but the visible question-and-answer text is what actually gets quoted."],
+      ["Does Google still show FAQ rich results?", "No. Google stopped showing FAQ drop-downs in search results in 2026. It still reads FAQPage markup to understand the page, and AI tools still quote clear question-and-answer text."],
+      ["Where should the FAQ go on the page?", "Near the bottom of the page it supports, such as a service or product page, with each question as a heading. A separate FAQ page is fine for general questions."],
     ],
     related: ["no-structured-data", "no-llms", "no-title"],
   },
@@ -131,6 +157,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Does a sitemap guarantee my pages get indexed?", "No. It helps search engines find pages, but they still decide which are worth indexing."],
       ["How often should it update?", "Automatically whenever you publish or change a page, with the real last-changed date for each."],
+      ["Where do I submit my sitemap?", "In Google Search Console under Indexing → Sitemaps, and in Bing Webmaster Tools under Sitemaps. Bing's index also feeds ChatGPT search and Copilot."],
+      ["Which pages should be in it?", "Only pages you want in search results: no redirects, no 404s, no pages marked noindex and no duplicate addresses. Each address should be the canonical one."],
+      ["Does a sitemap have a size limit?", "Yes: 50,000 addresses or 50 MB uncompressed per file. Larger sites split it into several sitemaps listed in a sitemap index file."],
     ],
     related: ["broken-links", "no-canonical", "ai-blocked"],
   },
@@ -144,6 +173,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Does the description affect ranking?", "Not directly, but a clear one lifts the click rate, and people clicking your result is a good sign."],
       ["Will Google always show mine?", "Not always. It sometimes rewrites the text to match the search, but a good description is still shown often."],
+      ["Why does Google show different text from my description?", "Google rewrites descriptions when another passage on the page matches the search better. A specific description that matches what the page offers is used more often."],
+      ["Should every page have a different description?", "Yes. Duplicate descriptions look alike in results and give Google no reason to use them. Start with your most visited pages."],
+      ["Do AI assistants use the meta description?", "Some use it as a short summary of the page when deciding what to read or cite, so a plain, factual description helps there too."],
     ],
     related: ["no-title", "no-og", "no-canonical"],
   },
@@ -157,6 +189,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How long should a title be?", "Around 50 to 60 characters so it is not cut off, with the main topic first."],
       ["Should it include my brand?", "Usually at the end, after the topic, separated by a dash or a pipe."],
+      ["Why does Google show a different title from mine?", "Google may rewrite titles that are too long, stuffed with keywords, the same across many pages or don't match the page. A clear, unique title close to the page's main heading is usually kept."],
+      ["Should the title match the H1?", "They don't have to be identical, but they should be about the same thing. The title is for search results and tabs; the H1 is the heading people see on the page."],
+      ["Does changing a title affect rankings?", "It can, because the title is a strong signal of what the page is about. Change titles for pages that underperform, and watch Search Console for a few weeks."],
     ],
     related: ["no-description", "no-canonical", "no-og"],
   },
@@ -170,6 +205,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["When do I need a canonical?", "Whenever the same content opens at more than one address: with and without www, with a trailing slash, or with tracking parameters."],
       ["Does it replace a redirect?", "No. A redirect sends visitors away. A canonical only tells search engines which version to prefer."],
+      ["Should a page have a canonical pointing to itself?", "Yes. A self-referencing canonical is good practice: it tells search engines which address to use when tracking codes or other parameters create copies."],
+      ["Will Google always follow my canonical?", "No. It's a strong hint, not an order. Google may choose another address if your internal links, sitemap and redirects point somewhere else, so keep them consistent."],
+      ["Canonical or noindex for duplicate pages?", "Canonical when the copy is the same content you want ranked under another address. noindex when the page shouldn't appear in search at all. Don't use both on the same page."],
     ],
     related: ["no-sitemap", "no-title", "broken-links"],
   },
@@ -183,6 +221,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Do Open Graph tags help SEO?", "Not directly, but better-looking shares earn more clicks and links, which do help."],
       ["Do I need Twitter card tags too?", "Most platforms read Open Graph. Add twitter:card if you want a large image on X."],
+      ["How do I refresh an old link preview?", "Use the platform's inspector: LinkedIn Post Inspector, Facebook's Sharing Debugger (Scrape Again). WhatsApp and Slack refresh on their own, usually within a day."],
+      ["What size should the og:image be?", "1200 by 630 pixels works almost everywhere. Keep important text away from the edges, because some apps crop to a square, and keep the file under a few hundred kilobytes."],
+      ["Why is my image not showing?", "Common causes: a relative address instead of a full https URL, an image behind a login or blocked by robots.txt, or a file that is too large."],
     ],
     related: ["no-title", "no-description", "no-structured-data"],
   },
@@ -196,6 +237,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How long should alt text be?", "Usually one short sentence, under about 125 characters, describing what matters about the image."],
       ["What about charts and diagrams?", "Give a short alt, and put the full data or takeaway in the text around the image."],
+      ["Do decorative images need alt text?", "They need an empty alt attribute (alt=\"\") so screen readers skip them. Leaving alt out entirely makes many screen readers read the file name."],
+      ["Does alt text help SEO?", "Yes, for image search especially. Google uses alt text, along with the surrounding text, to understand what an image shows. Write it for people first, without stuffing keywords."],
+      ["Should I use AI to write alt text?", "It can give a first draft, but check each one. Tools describe what is visible, not why the image is on the page, which is what good alt text explains."],
     ],
     related: ["form-labels", "no-lazy", "no-og"],
   },
@@ -209,6 +253,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Is a placeholder enough?", "No. It vanishes when the visitor types and is not reliably read out. Use a real label."],
       ["Can I hide a label visually?", "Yes, with a visually-hidden style, but keep it in the page so assistive technology can read it."],
+      ["What about aria-label?", "aria-label gives a field an accessible name without visible text. Use it only when a visible label really doesn't fit, such as a single search box with a search button; a visible label helps everyone."],
+      ["Do checkboxes and radio buttons need labels?", "Yes, each one. Wrap a group in a fieldset with a legend, so screen readers announce the question as well as each option."],
     ],
     related: ["a11y-alt", "code-form-http", "no-cookie-consent"],
   },
@@ -222,6 +268,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What must a privacy policy include?", "What you collect, why, who you share it with, how long you keep it, and how people can ask to see or delete their data."],
       ["Do I need one if I only have a contact form?", "Yes. Anything that collects personal data, including a contact form or analytics, needs one."],
+      ["Can I use a privacy policy generator?", "As a starting point, yes. Edit the result so it matches what your site really collects, including analytics, ads, forms, email tools and payment providers."],
+      ["Where should the privacy policy link go?", "In the footer of every page, next to forms that collect personal data, in sign-up and checkout flows, and in your cookie banner."],
+      ["How often should I update it?", "Whenever you add a tool that collects data, such as new analytics, chat or advertising, and review it at least once a year. Show the date it was last updated."],
     ],
     related: ["no-cookie-consent", "form-labels", "code-form-http"],
   },
@@ -235,6 +284,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Do all cookies need consent?", "Strictly necessary ones, such as keeping someone signed in, do not. Analytics and advertising cookies usually do."],
       ["Does this apply outside Europe?", "Many regions have similar rules, so a clear consent choice is the safest approach for an international audience."],
+      ["What is Google Consent Mode v2?", "A way for Google tags to adjust to the visitor's choice. Since March 2024 Google requires it for advertisers measuring or personalising ads for visitors in the European Economic Area, and it keeps some modelled measurement when people decline."],
+      ["Do I need a banner if I only use Google Analytics?", "In the EU and UK, yes: analytics cookies aren't strictly necessary, so they need consent first. Elsewhere it depends on local law; a banner is the safe default."],
+      ["Is a 'by using this site you accept cookies' notice enough?", "Not in the EU or UK. Consent has to be an active choice, with rejecting as easy as accepting, and the cookies must wait until then."],
     ],
     related: ["no-privacy-policy", "referrer", "form-labels"],
   },
@@ -248,6 +300,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How do I know which services to include?", "List everything that sends mail as your domain: your mailbox provider, newsletter, billing and CRM tools."],
       ["~all or -all?", "Start with ~all while you test, then move to -all once you are sure the list is complete."],
+      ["Can I have two SPF records?", "No. Two TXT records starting with v=spf1 make SPF fail for every message. Merge them into one record with an include: for each service."],
+      ["What is the 10 DNS lookup limit?", "Receivers stop evaluating an SPF record after 10 DNS lookups and treat it as an error. Each include:, a, mx and redirect counts, including nested ones, so remove services you no longer use."],
+      ["Is SPF enough on its own?", "No. SPF breaks when mail is forwarded and doesn't protect the From address people see. Pair it with DKIM and DMARC; Gmail and Yahoo expect all three from bulk senders."],
     ],
     related: ["spf-open", "no-dmarc", "no-dkim"],
   },
@@ -261,6 +316,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Why would a record end in +all?", "Usually it was copied from an old example or a host added it to avoid bounces. It means \"anyone may send as me\", so the record protects nothing."],
       ["Will changing it stop my own mail?", "Not if every service you use is listed with an include: or ip4: entry. Check the include tree in the SPF checker before you switch."],
+      ["Is +all ever acceptable?", "No. It tells receivers that every server on the internet is allowed to send as you, which is the opposite of what SPF is for."],
+      ["What about ?all?", "?all means neutral: no opinion either way. It is nearly as weak as +all. Use ~all while testing and -all once your list is complete."],
+      ["How do I find every service that sends as my domain?", "Add a DMARC record with a rua address and read the reports for a couple of weeks. They list every server sending as you, including tools people forgot about."],
     ],
     related: ["no-spf", "no-dmarc", "dmarc-none"],
   },
@@ -274,6 +332,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How long should I stay at p=none?", "Two to four weeks of reports is usually enough to find every service that sends mail as you. Busy domains with many tools may need longer."],
       ["Is quarantine enough?", "It sends failing mail to spam, which protects most people. Reject is stronger because the mail never arrives at all."],
+      ["Will p=reject block my own email?", "Only mail that fails both SPF and DKIM alignment. That is why you read reports first and fix every real sender before tightening. Reports keep arriving after the change, so a missed tool shows up quickly."],
+      ["What does pct= do?", "It applies the policy to that percentage of failing mail; the rest is treated one step softer. pct=25 with quarantine lets you start small and raise it."],
+      ["Do Gmail and Yahoo require p=reject?", "No. Their bulk-sender rules need a DMARC record, and p=none meets that. Quarantine or reject is what actually stops people spoofing your domain."],
     ],
     related: ["no-dmarc", "no-dkim", "no-spf"],
   },
@@ -287,6 +348,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What is a DKIM selector?", "The name in front of ._domainkey (such as google or selector1). Providers choose it, so you can have several keys side by side."],
       ["Why does the checker say no key was found when I have one?", "Selectors can't be listed, so we try the common ones. If your provider uses another name, look up that exact selector or check a sent email's headers."],
+      ["1024-bit or 2048-bit key?", "2048-bit where your DNS host accepts long TXT records, which almost all do now. 1024-bit keys are considered weak."],
+      ["Does every service need its own DKIM?", "Yes. Each service that sends as your domain (mailbox, newsletter, help desk, billing) signs with its own key and selector, so turn it on in each one."],
+      ["What is the difference between DKIM and SPF?", "SPF checks which server sent the message; DKIM checks a signature on the message itself. DKIM survives forwarding and SPF doesn't, so DMARC is far more reliable with DKIM on."],
     ],
     related: ["no-dmarc", "dmarc-none", "no-spf"],
   },
@@ -300,6 +364,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Which policy should I start with?", "p=none to watch the reports, then quarantine, then reject once all your legitimate mail passes."],
       ["Do I need DMARC if I rarely send email?", "Yes. It also stops other people spoofing your domain."],
+      ["What does the 550-5.7.26 bounce mean?", "Gmail rejected the message because it failed authentication: it didn't pass SPF or DKIM in line with your domain, or failed your DMARC policy. Set up SPF and DKIM for the sending service, then add DMARC."],
+      ["Does Gmail require DMARC?", "Since February 2024 Gmail and Yahoo require a DMARC record (p=none is enough) from anyone sending more than about 5,000 messages a day to their users. Microsoft brought in similar rules for Outlook.com in 2025. Smaller senders are strongly encouraged to have one."],
+      ["Where do DMARC reports go and how do I read them?", "To the address in rua=, as zipped XML files, usually once a day per receiver. A DMARC report reader (several are free) turns them into a list of who sent mail as you and whether it passed."],
     ],
     related: ["no-spf", "dmarc-none", "no-dkim"],
   },
@@ -313,6 +380,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Do broken links hurt SEO?", "A few do little harm, but many waste crawl time and frustrate visitors, which hurts both."],
       ["Should I redirect or fix the link?", "If a page moved, fix the link and add a permanent (301) redirect from the old address."],
+      ["301 or 302 redirect?", "301 when a page has moved for good, so search engines pass its ranking to the new address. 302 only for short-term moves, such as a page under maintenance."],
+      ["How do I find broken links?", "Run a site crawl such as our broken link checker, and look at Search Console → Pages → Not found (404) for addresses Google tried that no longer work."],
+      ["Should I redirect every 404 to the home page?", "No. Google treats that as a soft 404, and visitors land somewhere they didn't expect. Redirect to the closest matching page, or let the 404 stand if nothing fits."],
     ],
     related: ["no-sitemap", "no-canonical", "slow-response"],
   },
@@ -326,6 +396,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What is a good server response time?", "Under about 600 milliseconds for the first byte is a good target."],
       ["Will a CDN fix it?", "Often, for cached pages, because visitors are served from a nearby location instead of your origin server."],
+      ["What is TTFB?", "Time to First Byte: the time from the browser asking for a page to the first byte of the reply arriving. It includes the network trip, any redirects and the time your server spends building the page."],
+      ["Does TTFB affect Core Web Vitals?", "Indirectly. It isn't one of the three Core Web Vitals, but a slow TTFB delays everything after it, including Largest Contentful Paint."],
+      ["Is cheap shared hosting the problem?", "Often. If TTFB stays slow with caching on and little traffic, the server is overloaded or far from your visitors. Better hosting, or a CDN that caches whole pages, fixes that."],
     ],
     related: ["no-compression", "no-lazy", "broken-links"],
   },
@@ -339,6 +412,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Gzip or Brotli?", "Brotli compresses smaller and modern browsers support it. Most hosts can serve both."],
       ["How do I check it is working?", "Look for content-encoding: br or gzip in the response headers."],
+      ["Should I compress images with gzip too?", "No. JPEG, PNG, WebP and AVIF are already compressed, so gzip saves almost nothing and costs CPU. Compress text files: HTML, CSS, JavaScript, JSON, XML and SVG."],
+      ["Does compression slow the server down?", "Hardly. Compressing text takes very little CPU at normal levels, and CDNs and many servers cache the compressed version. The download time saved is far bigger."],
     ],
     related: ["slow-response", "no-lazy", "a11y-alt"],
   },
@@ -352,6 +427,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Is loading=\"lazy\" enough?", "For most sites, yes. It is built into modern browsers."],
       ["Which images should not be lazy-loaded?", "The first image visitors see, usually the hero, should load straight away."],
+      ["Should I lazy-load background images?", "loading=\"lazy\" only works on <img> and <iframe>. Background images in CSS load when the element is styled; switch large ones to <img> if you need them lazy."],
+      ["Does lazy loading hurt SEO?", "Not with native loading=\"lazy\". Google renders the page and sees the images. Old JavaScript lazy-loaders that hide the real address in data-src can hide images from crawlers."],
     ],
     related: ["a11y-alt", "no-compression", "slow-response"],
   },
@@ -365,6 +442,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["How do I know the new version is safe?", "Read the release notes, update a copy of the site, test the key pages and forms, then publish."],
       ["What if no fixed version exists?", "Replace the library or apply the vendor's workaround, and add a Content-Security-Policy to limit the damage."],
+      ["Is my site hacked if it uses a vulnerable library?", "Not necessarily. It means a known way in exists. Whether it can be used depends on how your pages use the library, but because the flaws are public, it's worth updating soon."],
+      ["Can I just hide the version number?", "No. Attackers test the behaviour, not the label, and hiding it leaves the flaw in place. Update the library instead."],
     ],
     related: ["code-eol-lib", "code-no-sri", "csp"],
   },
@@ -378,6 +457,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What does end of life mean?", "The maintainers no longer publish fixes, so any new flaw stays open."],
       ["Can I keep using it for now?", "Short term, with other protections in place, but plan the move because the risk only grows."],
+      ["When did AngularJS reach end of life?", "Google ended long-term support for AngularJS on 31 December 2021. No security fixes have been released by Google since."],
+      ["Which jQuery versions are still supported?", "Only the current major version gets fixes. jQuery 1.x and 2.x are long out of support, and old 3.x minor versions should be updated to the latest 3.x or later."],
     ],
     related: ["code-vuln-lib", "csp", "code-risky"],
   },
@@ -391,6 +472,9 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What should I do first?", "Revoke or rotate the key with its provider, then remove it from your code."],
       ["Where should secrets live?", "On the server, in environment variables, never in code that is sent to browsers."],
+      ["Is a Firebase or Google Maps key in my JavaScript a problem?", "Those keys are designed to be public, but you should restrict them: limit the Maps key to your domains, and protect Firebase data with security rules. Secret keys, like Stripe's sk_live_ keys, must never be public."],
+      ["Will deleting the key from my code fix it?", "No. Copies stay in old builds, caches and git history, and bots may already have it. Revoke or rotate it in the service first."],
+      ["How do I stop this happening again?", "Keep secrets in server environment variables, add a secret scanner (such as GitHub secret scanning or gitleaks) to your repository, and review what your bundler exposes to the browser."],
     ],
     related: ["code-source-map", "code-form-http", "csp"],
   },
@@ -404,6 +488,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Are source maps dangerous?", "They reveal your original code, comments and file names, which makes it easier to find weaknesses."],
       ["Can I keep them for debugging?", "Yes. Upload them to your error-tracking tool instead of serving them publicly."],
+      ["How do I check if my site exposes source maps?", "Open one of your JavaScript files and look at the last line for //# sourceMappingURL=. Then try the same address with .map on the end; if it downloads, it's public."],
+      ["What are hidden source maps?", "Maps that are built but not referenced from your scripts. Browsers don't find them, and you upload them privately to an error tracker such as Sentry."],
     ],
     related: ["code-secret", "code-vuln-lib", "csp"],
   },
@@ -417,6 +503,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What does Subresource Integrity do?", "The browser checks the downloaded file against your hash and refuses to run it if it was changed."],
       ["What if the CDN updates the file?", "Pin a specific version in the address so the hash always matches."],
+      ["How do I generate an integrity hash?", "cdnjs and jsDelivr show a copy-with-SRI option. For your own files, run: openssl dgst -sha384 -binary file.js | openssl base64 -A, and prefix the result with sha384-."],
+      ["Why is crossorigin=\"anonymous\" needed?", "The browser can only check the hash of a file from another domain if it is fetched with CORS. Without crossorigin, the check fails and the file is blocked."],
     ],
     related: ["code-vuln-lib", "csp", "code-risky"],
   },
@@ -430,6 +518,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["What is the safest fix?", "Write values with textContent or your framework's normal binding, which treats them as text and not as HTML."],
       ["Can a Content-Security-Policy help?", "Yes. A strict policy limits what injected code can do, but fix the code as well."],
+      ["Is innerHTML always unsafe?", "No. It's unsafe with text you didn't write, such as the address, form input or data from an API. For your own fixed HTML it's fine; for anything else use textContent or DOMPurify."],
+      ["Do frameworks like React protect against this?", "Mostly. React escapes text by default, but dangerouslySetInnerHTML, href=\"javascript:…\" links and direct DOM code can still open the hole."],
     ],
     related: ["code-risky", "csp", "code-vuln-lib"],
   },
@@ -443,6 +533,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Why are inline handlers a problem?", "They force you to allow inline scripts in your Content-Security-Policy, which weakens it."],
       ["What replaces document.write?", "Create elements and add them with DOM methods such as createElement and append."],
+      ["Is eval() always dangerous?", "It's dangerous with any input that someone else can influence, and it forces 'unsafe-eval' in your CSP. There's almost always a safer option, such as JSON.parse for data."],
+      ["Third-party scripts use document.write. What can I do?", "Ask the vendor for an async version (most offer one), load the script with async or defer, or replace the tool. You can't fix code you don't control."],
     ],
     related: ["csp", "code-dom-xss", "code-no-sri"],
   },
@@ -456,6 +548,8 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     faq: [
       ["Why does it matter if the page itself is HTTPS?", "What visitors type goes to the form's own address, so an HTTP address sends it unencrypted."],
       ["How do I fix it?", "Change the action to an https:// address or a relative path, and add a redirect from HTTP to HTTPS."],
+      ["Why does Chrome say the form is not secure when my page has HTTPS?", "Because the form sends its data to an http:// address. The page is encrypted, but the submission isn't, so Chrome warns before sending."],
+      ["Does this affect SEO?", "Not directly, but the warning puts people off submitting, so you lose sign-ups and enquiries. It also exposes their data on shared networks."],
     ],
     related: ["hsts", "form-labels", "code-secret"],
   },

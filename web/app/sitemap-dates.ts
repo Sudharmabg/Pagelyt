@@ -6,50 +6,81 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/how-it-works": "2026-11-22",
   "/pricing": "2026-11-14",
   "/use-cases": "2026-11-05",
-  "/tools": "2026-11-22",
-  "/fix": "2026-11-11",
-  "/blog": "2026-11-08",
+  "/tools": "2026-12-05",
+  "/fix": "2026-12-10",
+  "/blog": "2026-12-05",
   "/consultation": "2026-11-14",
   "/faq": "2026-11-10",
-  "/about": "2026-12-02",
+  "/about": "2026-12-05",
   "/contact": "2026-11-05",
   "/bot": "2026-11-11",
   "/privacy": "2026-11-20",
   "/terms": "2026-11-05",
-  "/fix/": "2026-11-26",
-  "/features/": "2026-12-02",
-  "/blog/": "2026-12-02",
-  "/tools/": "2026-12-02",
-  "/blog/what-is-geo-generative-engine-optimisation": "2026-11-22",
+  "/fix/": "2026-12-10",
+  "/features/": "2026-12-09",
+  "/blog/": "2026-12-05",
+  "/tools/": "2026-12-09",
+  "/blog/what-is-geo-generative-engine-optimisation": "2026-12-05",
   "/blog/core-web-vitals-explained": "2026-12-02",
   "/blog/why-is-my-website-slow": "2026-11-22",
-  "/blog/technical-seo-checklist": "2026-11-22",
+  "/blog/technical-seo-checklist": "2026-12-05",
   "/blog/website-security-checklist": "2026-11-22",
   "/blog/website-accessibility-checklist": "2026-12-02",
-  "/blog/free-website-audit-what-to-check": "2026-11-22",
-  "/blog/why-is-my-website-not-showing-on-google": "2026-11-22",
-  "/blog/how-to-get-cited-in-google-ai-overviews": "2026-11-22",
-  "/blog/robots-txt-for-ai-crawlers": "2026-12-02",
-  "/blog/what-is-llms-txt": "2026-12-02",
+  "/blog/free-website-audit-what-to-check": "2026-12-05",
+  "/blog/why-is-my-website-not-showing-on-google": "2026-12-05",
+  "/blog/how-to-get-cited-in-google-ai-overviews": "2026-12-05",
+  "/blog/robots-txt-for-ai-crawlers": "2026-12-05",
+  "/blog/what-is-llms-txt": "2026-12-05",
   "/blog/schema-markup-guide": "2026-12-02",
-  "/blog/pagespeed-insights-score-explained": "2026-12-02",
+  "/blog/pagespeed-insights-score-explained": "2026-12-05",
   "/blog/spf-dkim-dmarc-explained": "2026-11-22",
-  "/blog/image-optimisation-for-website-speed": "2026-11-22",
-  "/blog/meta-title-and-description-guide": "2026-12-02",
-  "/blog/can-chatgpt-see-my-website": "2026-12-05",
-  "/blog/javascript-ai-crawlers": "2026-12-05",
-  "/blog/hreflang-explained": "2026-12-05",
-  "/blog/how-to-get-your-website-on-chatgpt": "2026-12-05",
+  "/blog/image-optimisation-for-website-speed": "2026-12-05",
+  "/blog/meta-title-and-description-guide": "2026-12-05",
   "/blog/google-search-console-setup-guide": "2026-11-22",
   "/blog/google-analytics-4-setup-guide": "2026-11-22",
   "/blog/google-ads-setup-guide": "2026-11-22",
+  "/fix/hsts": "2026-12-10",
+  "/fix/csp": "2026-12-10",
+  "/fix/clickjacking": "2026-12-10",
+  "/fix/nosniff": "2026-12-10",
+  "/fix/referrer": "2026-12-10",
+  "/fix/no-llms": "2026-12-10",
+  "/fix/ai-blocked": "2026-12-10",
+  "/fix/no-structured-data": "2026-12-10",
+  "/fix/no-faq": "2026-12-10",
+  "/fix/no-sitemap": "2026-12-10",
+  "/fix/no-description": "2026-12-10",
+  "/fix/no-title": "2026-12-10",
+  "/fix/no-canonical": "2026-12-10",
+  "/fix/no-og": "2026-12-10",
+  "/fix/a11y-alt": "2026-12-10",
+  "/fix/form-labels": "2026-12-10",
+  "/fix/no-privacy-policy": "2026-12-10",
+  "/fix/no-cookie-consent": "2026-12-10",
+  "/fix/no-spf": "2026-12-10",
+  "/fix/spf-open": "2026-12-10",
+  "/fix/no-dmarc": "2026-12-10",
+  "/fix/dmarc-none": "2026-12-10",
+  "/fix/no-dkim": "2026-12-10",
+  "/fix/broken-links": "2026-12-10",
+  "/fix/slow-response": "2026-12-10",
+  "/fix/no-compression": "2026-12-10",
+  "/fix/no-lazy": "2026-12-10",
+  "/fix/code-vuln-lib": "2026-12-10",
+  "/fix/code-eol-lib": "2026-12-10",
+  "/fix/code-secret": "2026-12-10",
+  "/fix/code-source-map": "2026-12-10",
+  "/fix/code-no-sri": "2026-12-10",
+  "/fix/code-dom-xss": "2026-12-10",
+  "/fix/code-risky": "2026-12-10",
+  "/fix/code-form-http": "2026-12-10",
 };
-export const SITEMAP_DEFAULT_DATE = "2026-12-02";
+export const SITEMAP_DEFAULT_DATE = "2026-12-10";
 /** Per blog post: first published and last updated (YYYY-MM-DD). */
 export const POST_DATES: Record<string, { published: string; updated: string }> = {
   "what-is-geo-generative-engine-optimisation": {
     "published": "2026-11-08",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "core-web-vitals-explained": {
     "published": "2026-11-08",
@@ -61,7 +92,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "technical-seo-checklist": {
     "published": "2026-11-08",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "website-security-checklist": {
     "published": "2026-11-08",
@@ -73,23 +104,23 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "free-website-audit-what-to-check": {
     "published": "2026-11-08",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "why-is-my-website-not-showing-on-google": {
     "published": "2026-11-09",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "how-to-get-cited-in-google-ai-overviews": {
     "published": "2026-11-09",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "robots-txt-for-ai-crawlers": {
     "published": "2026-11-09",
-    "updated": "2026-12-02"
+    "updated": "2026-12-05"
   },
   "what-is-llms-txt": {
     "published": "2026-11-09",
-    "updated": "2026-12-02"
+    "updated": "2026-12-05"
   },
   "schema-markup-guide": {
     "published": "2026-11-09",
@@ -97,7 +128,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "pagespeed-insights-score-explained": {
     "published": "2026-11-09",
-    "updated": "2026-12-02"
+    "updated": "2026-12-05"
   },
   "spf-dkim-dmarc-explained": {
     "published": "2026-11-09",
@@ -105,11 +136,11 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "image-optimisation-for-website-speed": {
     "published": "2026-11-09",
-    "updated": "2026-11-22"
+    "updated": "2026-12-05"
   },
   "meta-title-and-description-guide": {
     "published": "2026-11-09",
-    "updated": "2026-12-02"
+    "updated": "2026-12-05"
   },
   "google-search-console-setup-guide": {
     "published": "2026-11-14",
@@ -122,21 +153,148 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   "google-ads-setup-guide": {
     "published": "2026-11-14",
     "updated": "2026-11-22"
+  }
+};
+/** Per fix guide: first published and last updated (YYYY-MM-DD). */
+export const GUIDE_DATES: Record<string, { published: string; updated: string }> = {
+  "hsts": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
   },
-  "can-chatgpt-see-my-website": {
-    "published": "2026-12-05",
-    "updated": "2026-12-05"
+  "csp": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
   },
-  "javascript-ai-crawlers": {
-    "published": "2026-12-05",
-    "updated": "2026-12-05"
+  "clickjacking": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
   },
-  "hreflang-explained": {
-    "published": "2026-12-05",
-    "updated": "2026-12-05"
+  "nosniff": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
   },
-  "how-to-get-your-website-on-chatgpt": {
+  "referrer": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-llms": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "ai-blocked": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-structured-data": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-faq": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-sitemap": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-description": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-title": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-canonical": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-og": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "a11y-alt": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "form-labels": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-privacy-policy": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-cookie-consent": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-spf": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "spf-open": {
     "published": "2026-12-05",
-    "updated": "2026-12-05"
+    "updated": "2026-12-10"
+  },
+  "no-dmarc": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "dmarc-none": {
+    "published": "2026-12-05",
+    "updated": "2026-12-10"
+  },
+  "no-dkim": {
+    "published": "2026-12-05",
+    "updated": "2026-12-10"
+  },
+  "broken-links": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "slow-response": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-compression": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "no-lazy": {
+    "published": "2026-11-06",
+    "updated": "2026-12-10"
+  },
+  "code-vuln-lib": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-eol-lib": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-secret": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-source-map": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-no-sri": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-dom-xss": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-risky": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
+  },
+  "code-form-http": {
+    "published": "2026-11-22",
+    "updated": "2026-12-10"
   }
 };

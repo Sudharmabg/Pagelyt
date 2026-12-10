@@ -26,6 +26,7 @@ export default function FixIndex() {
   const listLd = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
+    "@id": `${SITE_URL}/fix#collection`,
     name: "Website fix guides",
     url: `${SITE_URL}/fix`,
     description: metadata.description,

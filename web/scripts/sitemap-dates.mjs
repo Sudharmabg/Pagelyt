@@ -26,7 +26,7 @@ const day = (files) => {
 const page = (route) => `app${route}/page.tsx`;
 const statics = ["/features", "/how-it-works", "/pricing", "/use-cases", "/tools", "/fix", "/blog", "/consultation", "/faq", "/about", "/contact", "/bot", "/privacy", "/terms"];
 const groups = {
-  "/fix/": ["lib/scan/guides.ts", "app/fix/[id]/page.tsx", "app/fix/guide-browser.tsx"],
+  "/fix/": ["lib/scan/guides.ts", "lib/scan/guides-extra.ts", "app/fix/[id]/page.tsx", "app/fix/guide-browser.tsx"],
   "/features/": ["app/features-data.ts", "app/features/[slug]/page.tsx"],
   "/blog/": ["app/blog-data.ts", "app/blog-posts-google.ts", "app/blog-posts-more.ts", "app/blog/[slug]/page.tsx"],
   "/tools/": ["app/tools/catalog.ts", "app/tools/[slug]/page.tsx"],
@@ -48,7 +48,7 @@ const git = (args) => {
   }
 };
 for (const file of POST_FILES) {
-  const lines = readFileSync(file, "utf8").split("\n");
+  const lines = readFileSync(file, "utf8").split(/\r?\n/);
   const starts = [];
   lines.forEach((l, i) => {
     const m = /^\s{4}slug: "([^"]+)"/.exec(l);
@@ -65,6 +65,37 @@ for (const file of POST_FILES) {
   });
 }
 
+/* Each fix guide gets its own dates the same way: its block in guides.ts (the steps) and in guides-extra.ts (time,
+   mistakes, FAQ). published = the first commit that added its key to guides.ts, updated = the newest line in either
+   block. They feed the guide's "Updated" line, TechArticle schema, Open Graph times and sitemap lastmod. */
+const GUIDE_FILES = ["lib/scan/guides.ts", "lib/scan/guides-extra.ts"];
+const guideDates = {};
+const guideUpdated = {};
+for (const file of GUIDE_FILES) {
+  // CRLF too: with git's autocrlf on, Windows checkouts have \r\n line endings
+  const lines = readFileSync(file, "utf8").split(/\r?\n/);
+  const starts = [];
+  lines.forEach((l, i) => {
+    const m = /^ {2}"?([a-z0-9-]+)"?: \{$/.exec(l);
+    if (m) starts.push([m[1], i + 1]);
+  });
+  // a block ends at the next key, or at the "};" that closes the record
+  const close = lines.findIndex((l, i) => i + 1 > (starts.at(-1)?.[1] ?? 0) && l.startsWith("};")) + 1 || lines.length;
+  starts.forEach(([id, from], k) => {
+    const to = k + 1 < starts.length ? starts[k + 1][1] - 1 : close;
+    const times = [...git(["blame", "--line-porcelain", "-L", `${from},${to}`, "--", file]).matchAll(/^committer-time (\d+)$/gm)].map((m) => +m[1]);
+    const d = times.length ? new Date(Math.max(...times) * 1000).toISOString().slice(0, 10) : today;
+    if (!guideUpdated[id] || d > guideUpdated[id]) guideUpdated[id] = d;
+  });
+}
+for (const [id, updated] of Object.entries(guideUpdated)) {
+  const key = /^[a-z]+$/.test(id) ? `  ${id}: {` : `  "${id}": {`;
+  const first = git(["log", "--reverse", "--format=%cs", "-S", key, "--", "lib/scan/guides.ts"]).trim().split("\n")[0];
+  const published = first || today;
+  guideDates[id] = { published, updated: updated < published ? published : updated };
+  out[`/fix/${id}`] = guideDates[id].updated;
+}
+
 const fallback = day(["."]) || new Date().toISOString().slice(0, 10);
 
 const rows = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v || fallback)},`).join("\n");
@@ -78,6 +109,8 @@ ${rows}
 export const SITEMAP_DEFAULT_DATE = ${JSON.stringify(fallback)};
 /** Per blog post: first published and last updated (YYYY-MM-DD). */
 export const POST_DATES: Record<string, { published: string; updated: string }> = ${JSON.stringify(postDates, null, 2)};
+/** Per fix guide: first published and last updated (YYYY-MM-DD). */
+export const GUIDE_DATES: Record<string, { published: string; updated: string }> = ${JSON.stringify(guideDates, null, 2)};
 `
 );
 console.log(`wrote app/sitemap-dates.ts (${Object.keys(out).length} entries)`);
