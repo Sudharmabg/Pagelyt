@@ -1,13 +1,13 @@
 {
   "slug": "2026-12-09-spam-update",
-  "hook": "Google's spam update started yesterday. Your site might be the spam.",
+  "hook": "Google's spam update is rolling out now. Your site might be the spam.",
   "instagram": {
     "type": "reel",
     "media": [
       "reel-voice.mp4"
     ],
     "cover": "cover.png",
-    "caption": "Google's spam update started yesterday. Your site might be the spam.\n\nMost small business sites aren't spammy. But a hacked site can carry hidden spam pages for months, and the owner never sees them. Google does.\n\nThe December 2026 spam update is global, covers all languages and may take about a week to roll out. Google hasn't said what it targets.\n\nIs my website hacked? Check 3 things today:\n1. Search site:yourdomain.com and look for pages you never made\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\nComment SPAM and I'll send you the full checklist.\n\nSources in the first comment 👇\nFree website checks at pagelyt.dev\n\n#googleupdate #seo #websitesecurity #smallbusiness #searchconsole",
+    "caption": "Google's spam update is rolling out now. Your site might be the spam.\n\nMost small business sites aren't spammy. But a hacked site can carry hidden spam pages for months, and the owner never sees them. Google does.\n\nThe December 2026 spam update is global, covers all languages and may take about a week to roll out. Google hasn't said what it targets.\n\nIs my website hacked? Check 3 things today:\n1. Search site:yourdomain.com and look for pages you never made\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\nComment SPAM and I'll send you the full checklist.\n\nSources in the first comment 👇\nFree website checks at pagelyt.dev\n\n#googleupdate #seo #websitesecurity #smallbusiness #searchconsole",
     "firstComment": "📌 Sources\n\n1. Google Search Status Dashboard: December 2026 spam update, started 8 Dec, global, all languages, rollout up to ~1 week\nstatus.search.google.com\n\n2. Google: Fix the Japanese keyword hack (how hacked sites get hidden spam pages, and the site: search + Security Issues check)\nweb.dev/articles/fix-the-japanese-keyword-hack\n\n3. Google Search Console Help: Security issues report\nsupport.google.com/webmasters/answer/9044101\n\n4. Google Search Console Help: Manual actions report\nsupport.google.com/webmasters/answer/9044175\n\nNews coverage: Search Engine Watch, \"Google December 2026 spam update is rolling out now\"\nsearchenginewatch.com/google-releases-the-december-2026-spam-update/",
     "pinFirstComment": true,
     "altText": "Reel about Google's December 2026 spam update: how a hacked website can hide spam pages, and three checks: a site: search, Search Console Security issues and Manual actions.",
@@ -28,8 +28,8 @@
       "reel-linkedin.mp4"
     ],
     "cover": "cover-linkedin.png",
-    "title": "Google's spam update started yesterday",
-    "caption": "Google's spam update started yesterday. Your site might be the spam.\n\nNot because you did anything wrong. Hacked sites often carry hidden spam pages (pills, casinos, pages in Japanese) that the owner never sees. Google does.\n\nWhat's confirmed about the December 2026 spam update:\n→ Started 8 Dec, global, all languages\n→ Rollout may take about a week\n→ Google hasn't said what it targets\n\nThree checks worth 5 minutes this week:\n1. Search site:yourdomain.com and look for pages you didn't create\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\n\"No issues detected\" on both is what you want.\n\nComment SPAM and I'll send you the full checklist. Sources in the first comment.\n\nWhen did your team last check Search Console?\n\n#SEO #GoogleSearch #WebsiteSecurity #SmallBusiness #SearchConsole",
+    "title": "Google's spam update is rolling out now",
+    "caption": "Google's spam update is rolling out now. Your site might be the spam.\n\nNot because you did anything wrong. Hacked sites often carry hidden spam pages (pills, casinos, pages in Japanese) that the owner never sees. Google does.\n\nWhat's confirmed about the December 2026 spam update:\n→ Started 8 Dec, global, all languages\n→ Rollout may take about a week\n→ Google hasn't said what it targets\n\nThree checks worth 5 minutes this week:\n1. Search site:yourdomain.com and look for pages you didn't create\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\n\"No issues detected\" on both is what you want.\n\nComment SPAM and I'll send you the full checklist. Sources in the first comment.\n\nWhen did your team last check Search Console?\n\n#SEO #GoogleSearch #WebsiteSecurity #SmallBusiness #SearchConsole",
     "firstComment": "📌 Sources\n\n1. Google Search Status Dashboard: December 2026 spam update, started 8 Dec, global, all languages, rollout up to ~1 week\nhttps://status.search.google.com\n\n2. Google: Fix the Japanese keyword hack (how hacked sites get hidden spam pages, and the site: search + Security Issues check)\nhttps://web.dev/articles/fix-the-japanese-keyword-hack\n\n3. Google Search Console Help: Security issues report\nhttps://support.google.com/webmasters/answer/9044101\n\n4. Google Search Console Help: Manual actions report\nhttps://support.google.com/webmasters/answer/9044175\n\nNews coverage: Search Engine Watch, \"Google December 2026 spam update is rolling out now\"\nhttps://searchenginewatch.com/google-releases-the-december-2026-spam-update/\n\nFree website check: https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=spam-update"
   },
   "peerlist": {
@@ -37,7 +37,7 @@
     "media": [
       "peerlist-16x9.mp4"
     ],
-    "caption": "Google's December 2026 spam update started yesterday (8 Dec). Global, all languages, up to ~1 week to roll out. Google hasn't said what it targets.\n\nThe risk most founders miss: a hacked site quietly serving spam pages (the classic \"Japanese keyword hack\"). You never see them; Googlebot does.\n\n5-minute check:\n1. site:yourdomain.com, look for pages you didn't make\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\nSources in the comments. Free website check 👉 https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=spam-update\n\n#seo #websecurity #buildinpublic #webdev",
+    "caption": "Google's December 2026 spam update started on 8 Dec and is rolling out now. Global, all languages, up to ~1 week to roll out. Google hasn't said what it targets.\n\nThe risk most founders miss: a hacked site quietly serving spam pages (the classic \"Japanese keyword hack\"). You never see them; Googlebot does.\n\n5-minute check:\n1. site:yourdomain.com, look for pages you didn't make\n2. Search Console → Security issues\n3. Search Console → Manual actions\n\nSources in the comments. Free website check 👉 https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=spam-update\n\n#seo #websecurity #buildinpublic #webdev",
     "firstComment": "📌 Sources\n\n1. Google Search Status Dashboard: December 2026 spam update, started 8 Dec, global, all languages, rollout up to ~1 week\nstatus.search.google.com\n\n2. Google: Fix the Japanese keyword hack (how hacked sites get hidden spam pages, and the site: search + Security Issues check)\nweb.dev/articles/fix-the-japanese-keyword-hack\n\n3. Google Search Console Help: Security issues report\nsupport.google.com/webmasters/answer/9044101\n\n4. Google Search Console Help: Manual actions report\nsupport.google.com/webmasters/answer/9044175\n\nNews coverage: Search Engine Watch, \"Google December 2026 spam update is rolling out now\"\nsearchenginewatch.com/google-releases-the-december-2026-spam-update/",
     "note": "No Peerlist API: post by hand."
   },
@@ -45,7 +45,7 @@
     "media": [
       "reel-captions.mp4"
     ],
-    "caption": "Google's spam update started yesterday.\n\nYour site might be the spam.\n\nHacked sites hide spam pages the owner never sees. Check:\n→ site:yourdomain.com\n→ Search Console → Security issues\n→ Search Console → Manual actions",
+    "caption": "Google's spam update is rolling out now.\n\nYour site might be the spam.\n\nHacked sites hide spam pages the owner never sees. Check:\n→ site:yourdomain.com\n→ Search Console → Security issues\n→ Search Console → Manual actions",
     "reply": "Source: Google Search Status Dashboard, December 2026 spam update (started 8 Dec, global, all languages, up to ~1 week). Google hasn't said what it targets.\n\nGuide to hidden spam pages: web.dev/articles/fix-the-japanese-keyword-hack"
   }
 }

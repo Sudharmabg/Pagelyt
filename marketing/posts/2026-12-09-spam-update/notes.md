@@ -1,6 +1,6 @@
 # "Your site might be the spam" (Google December 2026 spam update, 9 Dec 2026)
 
-Hook A (approved): "Google's spam update started yesterday. Your site might be the spam." Keyword: SPAM.
+Hook A (approved): "Google's spam update is rolling out now. Your site might be the spam." Keyword: SPAM.
 
 Facts (news coverage of the Search Status Dashboard; the dashboard itself is blocked from the cloud session):
 - Started 8 Dec 2026, 12:29 AM PST. Global, all languages. Rollout may take up to about a week (~15 Dec).

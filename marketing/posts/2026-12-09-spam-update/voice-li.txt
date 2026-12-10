@@ -1,5 +1,5 @@
 # LinkedIn: same hook, fuller sentences, +2%.
-Google's spam update started yesterday. And your site might be the spam.
+Google's spam update is rolling out now. And your site might be the spam.
 Not because you did anything wrong. Hacked sites often carry hidden spam pages that the owner never sees.
 You will not see them. [pause] But Google does.
 The update is global, covers all languages, and may take about a week to roll out. [pause] Google hasn't said what it targets.
