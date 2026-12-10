@@ -32,3 +32,9 @@ Sources: pinned first comment in `post.json` (dashboard, web.dev guide, Search C
 ## Reply templates
 - "Will this update hit my site?": "Google hasn't said what it targets. If your site follows Google's spam policies and isn't hacked, there's nothing special to do. The 3 checks tell you if it's hacked."
 - "My traffic dropped": "Wait until the rollout ends (~15 Dec) before changing things, then check Search Console's Manual actions and Security issues first."
+
+## Revision (10 Dec): Instagram cut only
+- "hid" was heard as "hit": line 2 is now "Someone hacked it, and planted hidden spam pages."
+- Scene 5 shortened (no pauses, typing in ~1 s, third tick on "actions"); end line "Comment spam for the checklist." Instagram cut 38.1 s → 32.4 s.
+- Example pill is now dark and reads "Example · not real data"; flip card faces get translateZ so the front never shows through.
+- LinkedIn and Peerlist cuts were NOT re-rendered (user asked for the Instagram cut only); they still use the older voice lines.

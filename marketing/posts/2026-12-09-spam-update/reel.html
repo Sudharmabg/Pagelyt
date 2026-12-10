@@ -15,7 +15,7 @@
 <style>
   h2 { font-size:104px; }
   .arcs { top:1170px; }
-  .ex { display:inline-block; padding:10px 20px; border-radius:99px; background:#fff; color:var(--muted); font:700 24px/1 Inter; letter-spacing:.1em; text-transform:uppercase; box-shadow:0 6px 18px rgba(18,48,63,.08); }
+  .ex { display:inline-block; padding:14px 28px; border-radius:99px; background:var(--ink); color:#fff; font:800 30px/1 Inter; letter-spacing:.1em; text-transform:uppercase; box-shadow:0 6px 18px rgba(18,48,63,.08); }
   .srcp { background:#fffaf5; padding:12px 24px; border-radius:99px; box-shadow:0 8px 24px rgba(18,48,63,.08); }
   /* 1 · hook */
   .live { display:inline-flex; align-items:center; gap:18px; padding:18px 32px; border-radius:99px; background:var(--ink); color:#fff; font:800 30px/1 Inter; letter-spacing:.1em; box-shadow:0 20px 40px rgba(18,48,63,.25); }
@@ -26,8 +26,8 @@
   /* 2 · flip card */
   .flipwrap { perspective:2400px; width:900px; height:660px; }
   .flip { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
-  .face { position:absolute; inset:0; backface-visibility:hidden; border-radius:40px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.14), 0 0 0 1px rgba(18,48,63,.05); overflow:hidden; text-align:left; }
-  .face.back { transform:rotateY(180deg); }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateZ(1px); border-radius:40px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.14), 0 0 0 1px rgba(18,48,63,.05); overflow:hidden; text-align:left; }
+  .face.back { transform:rotateY(180deg) translateZ(1px); }
   .bar { display:flex; align-items:center; gap:12px; padding:22px 28px; background:#f6efe8; }
   .bar i { width:18px; height:18px; border-radius:50%; background:#e3d3c4; }
   .bar span { margin-left:14px; flex:1; padding:12px 22px; border-radius:99px; background:#fff; font:600 26px/1 "JetBrains Mono", monospace; color:var(--muted); }
@@ -115,7 +115,7 @@
         <div>/激安-時計-通販</div>
       </div>
     </div></div>
-    <span class="ex">Example</span>
+    <span class="ex">Example · not real data</span>
   </div></section>
 
   <!-- 3 · you don't see them, Google does -->
@@ -126,7 +126,7 @@
       <div class="card"><h4>You see</h4><div class="eye" style="background:#68cea7"><svg><use href="#eyeo"/></svg></div><div class="big" style="color:var(--green)">6</div><small>normal pages</small></div>
       <div class="card"><h4>Google sees</h4><div class="eye" style="background:var(--red)"><svg><use href="#bot"/></svg></div><div class="big" style="color:var(--red)" id="gcount">6</div><small>pages indexed</small></div>
     </div>
-    <span class="ex">Example</span>
+    <span class="ex">Example · not real data</span>
   </div></section>
 
   <!-- 4 · facts -->
@@ -213,12 +213,12 @@ R.on("sc4", (u, len) => { const tq = at(3, LI ? "google" : "and", .55, len);
 // 5 · rows in; "site:yourdomain.com" types on "one", each row ticks as it is spoken
 const QRY = "site:yourdomain.com";
 R.on("sc5", (u, len) => {
-  const t1 = at(4, "one", .2, len), t2 = at(4, "two", .55, len), t3 = at(4, "three.", .8, len);
+  const t1 = at(4, "one", .2, len), t2 = at(4, "two", .55, len), t3 = at(4, LI ? "three." : "three,", .8, len);
   const rows = [...$("ck").children];
   rows.forEach((r, i) => { const q = ramp(u, .1 + i * .15, .45 + i * .15); r.style.opacity = clamp(q * 1.5); r.style.transform = `translateY(${(1 - out(q)) * 50}px)`; });
-  const ty = ramp(u, t1 + .3, t1 + 1.6); $("typed").textContent = QRY.slice(0, Math.ceil(ty * QRY.length));
+  const ty = ramp(u, t1 + .2, t1 + 1.1); $("typed").textContent = QRY.slice(0, Math.ceil(ty * QRY.length));
   $("caret").style.opacity = Math.sin(u * 10) > 0 ? 1 : 0;
-  [t2 - .2, t3 - .2, t3 + 1.3].forEach((t, i) => { const n = rows[i].querySelector(".n"), done = u >= t;
+  [t2 - .2, t3 - .2, at(4, "actions", .95, len) + .3].forEach((t, i) => { const n = rows[i].querySelector(".n"), done = u >= t;
     n.classList.toggle("ok", done); n.textContent = done ? "✓" : String(i + 1);
     n.style.transform = `scale(${done ? lerp(1.4, 1, ramp(u, t, t + .3)) : 1})`;
     rows[i].style.boxShadow = !done && u > [t1, t2, t3][i] ? "0 0 0 6px rgba(106,48,189,.25), 0 24px 60px rgba(18,48,63,.11)" : ""; });
@@ -235,7 +235,7 @@ R.on("sc6", (u) => {
 const L = (id) => R.S[id][1] - R.S[id][0];
 R.sfx("sting", "sc1", at(0, "your", .5, L("sc1")) + .5, .45)
  .sfx("whoosh", "sc2", at(1, LI ? "hacked" : "someone", .35, L("sc2")), .5)
- .sfx("tick", "sc5", at(4, "two", .55, L("sc5")) - .2, .5).sfx("tick", "sc5", at(4, "three.", .8, L("sc5")) - .2, .5).sfx("tick", "sc5", at(4, "three.", .8, L("sc5")) + 1.3, .5)
+ .sfx("tick", "sc5", at(4, "two", .55, L("sc5")) - .2, .5).sfx("tick", "sc5", at(4, LI ? "three." : "three,", .8, L("sc5")) - .2, .5).sfx("tick", "sc5", at(4, "actions", .95, L("sc5")) + .3, .5)
  .sfx("ding", "sc6", .5, .35);
 R.start();
 </script>
