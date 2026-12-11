@@ -8,6 +8,7 @@ import { ToolIcon } from "../tools/icons";
 import { RankChecker } from "../tools/rank-checker";
 import { KeywordTool } from "../tools/keyword-tool";
 import { IndexChecker, SnippetChecker } from "../tools/google-page-tools";
+import { RankAbout } from "../tools/rank-about";
 
 /* ★ Google rankings (?view=rankings): the four live-Google tools as tabs, pre-filled for this site.
    The tab is ?rtab=<slug> in the address; the old ?view=<slug> links to these tools land here too. */
@@ -76,6 +77,7 @@ export function Rankings({ ctx, tab, onTab, start, suggest }: { ctx: ToolContext
           <small>{LINE[tab]}</small>
         </div>
         <div className="tshell-body">
+          <RankAbout slug={tab} name={t.name} />
           <div className="tools">
             <p className="tctx" role="status">Pre-filled for <b>{ctx.host}</b>. Each check uses live Google results; repeat checks within a week come from our saved copy.</p>
             {tab === "google-rank-checker" ? (

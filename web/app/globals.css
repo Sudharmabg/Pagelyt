@@ -12701,6 +12701,9 @@ html:has(.hn-modal[open]) { overflow: hidden; }
 .rkt-tab:focus-visible { outline: 3px solid color-mix(in srgb, var(--tc, #c0560f) 45%, transparent); outline-offset: 2px; }
 .rkt-tab:active { transform: scale(.98); }
 .rkt .tshell { margin: 0; }
+.rkt-about { display: grid; gap: .4rem; margin: 0 0 1rem; padding: .9rem 1rem .9rem 1rem; list-style: none; border-radius: 12px; background: color-mix(in srgb, #c0560f 6%, #fff); border-left: 3px solid #c0560f; color: #4a3b2e; font-size: .92rem; line-height: 1.5; }
+.rkt-about li { position: relative; padding-left: 1.1rem; overflow-wrap: anywhere; }
+.rkt-about li::before { content: ""; position: absolute; left: 0; top: .6em; width: 6px; height: 6px; border-radius: 50%; background: #c0560f; }
 @media (max-width: 760px) {
   .rkt-tabs { display: flex; overflow-x: auto; scrollbar-width: none; position: sticky; top: var(--dash-head-h, 0px); z-index: 5; }
   .rkt-tabs::-webkit-scrollbar { display: none; }

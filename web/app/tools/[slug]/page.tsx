@@ -10,6 +10,7 @@ import { TONE, ToolIcon } from "../icons";
 import { ToolView } from "../tool-view";
 import { ToolSample } from "../samples";
 import { ToolSteps } from "../tool-steps";
+import { RankAbout } from "../rank-about";
 import { TOOL_ANSWERS } from "../../answers";
 import { QuickAnswer, TopicLinks } from "../../seo-bits";
 import { guidesForTool } from "@/lib/scan/guides-extra";
@@ -114,6 +115,7 @@ export default async function ToolPage({ params }: { params: Promise<{ slug: str
                 <small>{t.category === "Email security" ? "We look up DNS from our server" : t.kind === "checker" ? "We fetch the site from our server" : "Runs in your browser"}</small>
               </div>
               <div className="tshell-body">
+                <RankAbout slug={t.slug} name={t.name} />
                 <ToolView slug={t.slug} name={t.name} />
               </div>
             </div>
