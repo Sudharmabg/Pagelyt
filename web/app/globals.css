@@ -6515,14 +6515,24 @@ html:not(.js) .pv-fix li { opacity: 1; transform: none; }
 .tf-chips button[aria-pressed="true"]::before { background: #fff; }
 .tf-chips button:focus-visible { outline: 3px solid var(--i400); outline-offset: 2px; }
 
+/* a carousel at every width: native horizontal scroll with snap points, 3 cards in view (2 on tablets, 1 on
+   phones). The padding leaves room for the hover lift and shadow, which the scroller would otherwise clip. */
 .tf-feat {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 24px);
-  margin: 24px 0 0;
-  padding: 0;
+  --tf-gap: clamp(14px, 2vw, 24px);
+  --tf-per: 3;
+  display: flex;
+  gap: var(--tf-gap);
+  margin: 14px -14px 0;
+  padding: 10px 14px 30px;
   list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 14px;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
+.tf-feat::-webkit-scrollbar { display: none; }
+.tf-feat > li { flex: 0 0 calc((100% - (var(--tf-per) - 1) * var(--tf-gap)) / var(--tf-per)); min-width: 0; scroll-snap-align: start; }
 .tf-card {
   position: relative;
   display: flex;
@@ -6576,13 +6586,11 @@ html:not(.js) .pv-fix li { opacity: 1; transform: none; }
 
 .hl-tools-cta { justify-content: center; margin-top: 30px; }
 @media (max-width: 960px) {
-  .tf-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tf-feat { --tf-per: 2; }
 }
 @media (max-width: 640px) {
-  /* phones: one swipeable row instead of 13 stacked cards */
-  .tf-feat { display: flex; gap: 12px; margin: 18px -16px 0; padding: 4px 16px 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; }
-  .tf-feat::-webkit-scrollbar { display: none; }
-  .tf-feat > li { flex: 0 0 min(84%, 320px); scroll-snap-align: start; }
+  /* phones: one card at a time */
+  .tf-feat { --tf-per: 1; --tf-gap: 12px; margin: 10px -16px 0; padding: 6px 16px 20px; scroll-padding: 0 16px; }
   .tf-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin-left: -16px; margin-right: -16px; padding: 2px 16px 6px; scrollbar-width: none; }
   .tf-chips::-webkit-scrollbar { display: none; }
   .tf-chips button { flex: none; }
@@ -8951,9 +8959,10 @@ i.rv-them { background: repeating-linear-gradient(45deg, var(--d-line) 0 4px, tr
 .rail-arr:focus-visible { outline: 3px solid var(--i400); outline-offset: 2px; }
 .tf-wrap .rail-nav { margin-top: 0; }
 
+.rail-play svg path { fill: none; }
+.rail-play[aria-pressed="true"] svg path { fill: currentColor; stroke-width: 1.6; }
 @media (max-width: 640px) {
-  .tf-feat > li { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-  .tf-feat { scroll-padding: 0; overscroll-behavior-x: contain; }
+  .tf-feat > li { scroll-snap-stop: always; }
 }
 @media (max-width: 720px) {
   .vs-cards { scroll-padding: 0; overscroll-behavior-x: contain; padding-bottom: 14px; }

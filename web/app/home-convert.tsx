@@ -244,7 +244,8 @@ export function Compare({ onGo }: { onGo: () => void }) {
   );
 }
 
-/* ---------- free tools: every tool as a card with an example result, filterable by category.
+/* ---------- free tools: every tool as a card with an example result, filterable by category, in a carousel
+   (3 cards on wide screens, 2 on tablets, 1 on phones) that steps forward on its own.
    Hovering (or focusing) a card replays its example. ---------- */
 export function ToolGrid() {
   const [cat, setCat] = useState<ToolCategory | "All">("All");
@@ -269,7 +270,7 @@ export function ToolGrid() {
             </li>
           ))}
         </ul>
-        <RailNav key={`nav-${cat}`} rail={rail} count={shown.length} label="Choose a tool card" />
+        <RailNav key={`nav-${cat}`} rail={rail} count={shown.length} label="Choose a tool card" auto={4500} />
       </div>
       <div className="btn-row hl-tools-cta">
         <Link className="btn" href="/tools">
