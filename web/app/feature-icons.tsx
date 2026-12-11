@@ -19,6 +19,3 @@ export const FEATURE_ICON: Record<string, { icon: LucideIcon; c1: string; c2: st
   "ai-apps": { icon: BotMessageSquare, c1: "#5a46c8", c2: "#4fd6bd" },
   "google-rankings": { icon: TrendingUp, c1: "#c0560f", c2: "#f7a35c" },
 };
-
-/** Features marked "New" in the menus. */
-export const NEW_FEATURES = new Set(["wcag-checklist", "code-security", "ai-apps", "google-rankings"]);

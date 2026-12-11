@@ -18,7 +18,6 @@ import { RankSection } from "./home-rank";
 import { AiAppsSection } from "./home-ai";
 import { WelcomeBack } from "./welcome-back";
 import { ReportBento } from "./home-motion";
-import { AREA_COUNT, inWords } from "./counts";
 import { GuidesCarousel, WorksWith, type GuideCard } from "./home-media";
 import { ScanPreview, type ModScore } from "./ui";
 import { LeadModal, type ScanProblem, type ScanStart } from "./lead-modal";
@@ -35,31 +34,6 @@ const BASE: ModScore[] = [
   { name: "Accessibility", score: 87 },
 ];
 
-
-const AUDIENCE = {
-  biz: {
-    sub: `Pagelyt gives you one clear score across ${inWords(AREA_COUNT)} areas, with every fix explained in plain English and ranked by impact. Nothing to install.`,
-    cta: "Analyse My Website",
-    adv: [
-      "Free to start, nothing to install",
-      `${AREA_COUNT} areas, 1 clear score`,
-      "Fixes ranked by impact",
-      "Plain English, no jargon",
-      "Rescanned every week, free",
-    ],
-  },
-  agency: {
-    sub: "Audit client websites in minutes, then monitor every site you manage.",
-    cta: "Analyse a Client Site",
-    adv: [
-      "Audit any client site from a URL",
-      "White-label PDF reports on Business",
-      "Weekly rescans for every client site",
-      "Fixes ranked by impact",
-      "Competitor benchmarks from Professional",
-    ],
-  },
-};
 
 export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
   const [url, setUrl] = useState("");
@@ -161,8 +135,6 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
     window.setTimeout(() => document.getElementById("hero-url")?.focus(), 450);
   };
 
-  const copy = AUDIENCE.biz;
-
   return (
     <main id="top">
       <SiteNav />
@@ -174,7 +146,8 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
           <WelcomeBack />
           <HeroTitle />
           <p className="sub" data-r style={{ ["--d" as string]: 1 }}>
-            {copy.sub}
+            Find out why you&rsquo;re not showing up on Google or in AI answers. SEO, speed, WCAG accessibility and
+            keyword analysis, with exactly what to fix first.
           </p>
 
           <div data-r style={{ ["--d" as string]: 2 }}>
@@ -202,22 +175,6 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
           <div data-r style={{ ["--d" as string]: 3 }}>
             <StatsBar />
-          </div>
-
-          <div className="hero-badge" data-r style={{ ["--d" as string]: 3 }}>
-            <a
-              href="https://saasearch.io/product/pagelyt?utm_source=badge&utm_medium=referral&utm_campaign=verified_badge&ref=saasearch"
-              target="_blank"
-              rel="noopener"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="https://saasearch.io/api/badge/pagelyt?theme=dark&variant=verified"
-                alt="Verified on SaaSearch"
-                height={48}
-                loading="lazy"
-              />
-            </a>
           </div>
 
           <div className="hero-prev2" data-r style={{ ["--d" as string]: 4 }}>

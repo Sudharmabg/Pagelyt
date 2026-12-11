@@ -57,7 +57,7 @@ export function WcagSection({ onGo }: { onGo: () => void }) {
       <div className="container">
         <div className="hw-wrap" data-r>
           <div className="hw-copy">
-            <p className="hw-eyebrow"><span className="hw-new">New</span>WCAG 2.2 checklist</p>
+            <p className="hw-eyebrow">WCAG 2.2 checklist</p>
             <h2 className="title" id="hw-h">See what blocks WCAG 2.2 AA, rule by rule.</h2>
             <p className="lead">
               Every report now includes a checklist of all {TOTAL.A + TOTAL.AA} Level A and AA success criteria for your homepage. You

@@ -10,9 +10,7 @@ export const ROTATOR = ["SEO", "Page Speed", "AI Search", "Google Search Console
 
 /** Product facts only: no usage counts. */
 export const STATS: { n: number; prefix?: string; suffix?: string; label: string }[] = [
-  { n: AREA_COUNT, label: "areas checked in every scan" },
   { n: FREE_TOOLS.length, label: "free SEO and AI tools" },
-  { n: 1, suffix: " URL", label: "is all the setup you need" },
   { n: 3, label: "Google tools: Search Console, Analytics, Ads" },
   { n: 55, label: "WCAG 2.2 A and AA rules mapped" },
 ];

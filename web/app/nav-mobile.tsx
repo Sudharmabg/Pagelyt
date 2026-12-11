@@ -7,7 +7,6 @@ import { useSignedInUser } from "@/lib/use-signed-in";
 import { SignInLink } from "@/app/sign-in-modal";
 import { AREA_COUNT } from "./counts";
 import { FeatureIcon, GooglePills, areaLabel, splitFeatures, type MenuFeature } from "./features-menu";
-import { NEW_FEATURES } from "./feature-icons";
 
 type Item = { name: string; href: string };
 
@@ -82,7 +81,6 @@ export function NavMobile({ features, tools, links }: { features: MenuFeature[];
                     <FeatureIcon slug={f.slug} />
                     <b>
                       {areaLabel(f)}
-                      {NEW_FEATURES.has(f.slug) && <span className="dd-new">New</span>}
                     </b>
                   </Link>
                 ))}
@@ -96,7 +94,6 @@ export function NavMobile({ features, tools, links }: { features: MenuFeature[];
                         <FeatureIcon slug={f.slug} />
                         <b>
                           {f.name}
-                          {NEW_FEATURES.has(f.slug) && <span className="dd-new">New</span>}
                         </b>
                       </Link>
                     ))}

@@ -97,7 +97,7 @@ export function RankSection() {
       <div className="container">
         <div className="hrk-wrap" data-r>
           <div className="hrk-copy">
-            <p className="hcs-eyebrow hrk-eyebrow"><span className="hcs-new">New</span>Google rankings</p>
+            <p className="hcs-eyebrow hrk-eyebrow">Google rankings</p>
             <h2 className="title" id="hrk-h">Where do you rank on Google?</h2>
             <p className="lead">
               Type the search your customers use and see your position on live Google. Then find the keywords worth

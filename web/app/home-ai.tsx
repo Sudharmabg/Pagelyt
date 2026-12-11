@@ -61,7 +61,7 @@ export function AiAppsSection({ onGo }: { onGo: () => void }) {
       <div className="container">
         <div className="hai-wrap" data-r>
           <div className="hai-copy">
-            <p className="hcs-eyebrow"><span className="hcs-new">New</span>AI apps (MCP)</p>
+            <p className="hcs-eyebrow">AI apps (MCP)</p>
             <h2 className="title" id="hai-h">Ask Claude or ChatGPT about your site.</h2>
             <p className="lead">
               Connect Pagelyt to the AI app you already use. Ask what&apos;s hurting your score, what to fix first, or to rescan

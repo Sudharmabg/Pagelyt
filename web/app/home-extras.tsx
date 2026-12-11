@@ -56,10 +56,18 @@ export function TrustRow() {
             </li>
           ))}
         </ul>
-        <div style={{ display: "flex", justifyContent: "center", marginTop: 28 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: 14, marginTop: 28 }}>
           <a href="https://twelve.tools" target="_blank" rel="noopener">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="https://twelve.tools/badge1-light.svg" alt="Featured on Twelve Tools" width="148" height="40" />
+          </a>
+          <a
+            href="https://saasearch.io/product/pagelyt?utm_source=badge&utm_medium=referral&utm_campaign=verified_badge&ref=saasearch"
+            target="_blank"
+            rel="noopener"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="https://saasearch.io/api/badge/pagelyt?theme=dark&variant=verified" alt="Verified on SaaSearch" height={40} loading="lazy" style={{ height: 40, width: "auto", display: "block" }} />
           </a>
         </div>
       </div>

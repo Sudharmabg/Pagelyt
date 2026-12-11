@@ -72,7 +72,7 @@ export function CodeSection({ onGo }: { onGo: () => void }) {
           </figure>
 
           <div className="hcs-copy">
-            <p className="hcs-eyebrow"><span className="hcs-new">New</span>Code security</p>
+            <p className="hcs-eyebrow">Code security</p>
             <h2 className="title" id="hcs-h">See what your JavaScript gives away.</h2>
             <p className="lead">
               Every visitor downloads your site&apos;s JavaScript, and anyone can read it. Pagelyt reads the same files a real browser

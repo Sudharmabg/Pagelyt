@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MODULE_NAMES, type ModuleKey } from "@/lib/scan/types";
 import { AREA_COUNT } from "./counts";
-import { FEATURE_ICON, NEW_FEATURES } from "./feature-icons";
+import { FEATURE_ICON } from "./feature-icons";
 
 export type MenuFeature = { slug: string; name: string; short: string; area?: string; pills?: string[] };
 
@@ -112,7 +112,6 @@ export function FeaturesMenu({ features, google, tools }: { features: MenuFeatur
                   <span className="dd-item-tx">
                     <b>
                       {areaLabel(f)}
-                      {NEW_FEATURES.has(f.slug) && <span className="dd-new">New</span>}
                     </b>
                     <small>{areaHint(f)}</small>
                   </span>
@@ -129,7 +128,6 @@ export function FeaturesMenu({ features, google, tools }: { features: MenuFeatur
                     <Link href={`/features/${f.slug}`} className="dd-chip" style={tone(f.slug)} title={f.short}>
                       <FeatureIcon slug={f.slug} />
                       <span>{f.name}</span>
-                      {NEW_FEATURES.has(f.slug) && <span className="dd-new">New</span>}
                     </Link>
                   </li>
                 ))}
