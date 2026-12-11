@@ -92,7 +92,7 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
               <h2 className="title" id="gp-h">
                 Three integrations. Connect any of them.
               </h2>
-              <p className="lead">Each one adds its own numbers to your report. All three are read-only and come with the Professional and Business plans.</p>
+              <p className="lead">Each one adds its own numbers to your report. All three are read-only and free with a Pagelyt account.</p>
               <ul className="gp-cards">
                 {f.products.map((p, i) => (
                   <li key={p.key} className={`gp-card gp-${p.key}`} style={{ ["--i" as string]: i }}>

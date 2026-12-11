@@ -250,7 +250,7 @@ export const TOOL_LIST: ToolInfo[] = [
     faq: [
       ["Where do I put the file?", "Upload it to the root of your site so it opens at https://yourdomain.com/sitemap.xml, add a Sitemap: line to robots.txt, and submit it in Google Search Console."],
       ["Why are priority and changefreq missing?", "Google ignores both. It does use lastmod when it is accurate, so we add it only when your server reports when a page last changed."],
-      ["How many pages can it crawl?", "Up to 100 pages on a free account and 1,000 on paid plans."],
+      ["How many pages can it crawl?", "Up to 1,000 pages, free."],
     ],
   },
   {
@@ -290,7 +290,7 @@ export const TOOL_LIST: ToolInfo[] = [
       "This checker follows the links between your pages like a search engine, then tests every address those pages link to, on your site and others, including images. It separates real breakages (404, 410, server errors, no answer) from redirects and from sites that simply refuse automated checks, and shows the page and link text for each, so you know exactly what to edit.",
     ],
     faq: [
-      ["How many pages and links can it check?", "Free accounts check up to 25 pages and 300 links per run; paid plans up to 500 pages and 5,000 links. You can stop at any time and see the results so far."],
+      ["How many pages and links can it check?", "Up to 500 pages and 5,000 links per run, free. You can stop at any time and see the results so far."],
       ["What counts as a broken link?", "An address that returns 404 (not found), 410 (gone), a 5xx server error, or doesn't answer at all. Redirects work, so they're listed separately."],
       ["Why are some links marked \"couldn't verify\"?", "Some sites, such as LinkedIn and Instagram, or sites behind a firewall, turn away automated checkers with 403 or 999. They usually work for visitors; open them yourself to be sure."],
       ["Does it check images too?", "Yes. Every <img> on the crawled pages is tested along with the links, and marked as an image in the results."],
@@ -439,7 +439,7 @@ export const TOOL_LIST: ToolInfo[] = [
     faq: [
       ["What's the difference between required and recommended?", "Without a required field Google won't show the rich result at all. Recommended fields make it more complete and more likely to be shown."],
       ["Does it check microdata?", "We count microdata (itemtype attributes) so you know it's there, but only validate JSON-LD, the format Google recommends."],
-      ["How many pages can I check?", "Up to 10 URLs at a time on a free account, and 100 on paid plans."],
+      ["How many pages can I check?", "Up to 100 URLs at a time, free."],
     ],
   },
   {

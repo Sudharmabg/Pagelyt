@@ -1,10 +1,5 @@
 import type { CodeSummary, Finding } from "@/lib/scan/types";
 
-/** The Code security area shows "New" badges until this date (30 days from launch). */
-export const CODE_NEW_UNTIL = Date.UTC(2026, 11, 22);
-export const CODE_IS_NEW = Date.now() < CODE_NEW_UNTIL;
-export const CodeNewPill = () => (CODE_IS_NEW ? <span className="wc-new">New</span> : null);
-
 /** Counts for the banner chip, Overview card and Code security page: libraries from the summary, issues from the open findings
     (so ticking a fix off updates them). */
 export function codeCounts(open: Finding[], code: CodeSummary | null | undefined) {

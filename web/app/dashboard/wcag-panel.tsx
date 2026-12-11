@@ -1,14 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { criterionUrl, wcagSummary, WCAG_NEW_UNTIL, WCAG_VERSION, type CriterionRow, type CriterionStatus, type LevelCount, type WcagLevel, type WcagSummary } from "@/lib/scan/wcag";
+import { criterionUrl, wcagSummary, WCAG_VERSION, type CriterionRow, type CriterionStatus, type LevelCount, type WcagLevel, type WcagSummary } from "@/lib/scan/wcag";
 import type { Finding, ScanResult } from "@/lib/scan/types";
 import { WCAG_ABOUT } from "@/lib/scan/wcag-about";
-
-/** Whether the "New" badges still show (read once per page load). */
-export const WCAG_IS_NEW = Date.now() < WCAG_NEW_UNTIL;
-
-export const NewPill = () => (WCAG_IS_NEW ? <span className="wc-new">New</span> : null);
 
 /* A level's share of criteria as a donut: failing (red) then no issues found (green); the rest is "by hand". */
 export function LevelRing({ level, c, size = 56 }: { level: WcagLevel; c: LevelCount; size?: number }) {

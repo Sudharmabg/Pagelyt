@@ -24,7 +24,7 @@ const day = (files) => {
 };
 
 const page = (route) => `app${route}/page.tsx`;
-const statics = ["/features", "/how-it-works", "/pricing", "/use-cases", "/tools", "/fix", "/blog", "/consultation", "/faq", "/about", "/contact", "/bot", "/privacy", "/terms"];
+const statics = ["/features", "/how-it-works", "/use-cases", "/tools", "/fix", "/blog", "/consultation", "/faq", "/about", "/contact", "/bot", "/privacy", "/terms"];
 const groups = {
   "/fix/": ["lib/scan/guides.ts", "lib/scan/guides-extra.ts", "app/fix/[id]/page.tsx", "app/fix/guide-browser.tsx"],
   "/features/": ["app/features-data.ts", "app/features/[slug]/page.tsx"],

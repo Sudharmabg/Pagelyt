@@ -23,7 +23,7 @@ const n = (x: number) => x.toLocaleString("en-GB");
 const FAQ: [string, string][] = [
   [
     "Are Pagelyt's SEO and AI tools really free?",
-    `Yes. All ${TOOL_LIST.length} tools are free with a Pagelyt account. No credit card, nothing to install. Paid plans only raise the limits on the tools that check many pages or links: the bulk schema checker checks ${n(BULK_SCHEMA.free)} pages free (${n(BULK_SCHEMA.paid)} on paid plans), the sitemap generator crawls ${n(SITEMAP.free)} pages (${n(SITEMAP.paid)}), the broken link checker crawls ${n(BROKEN_LINKS.free.pages)} pages and tests ${n(BROKEN_LINKS.free.links)} links (${n(BROKEN_LINKS.paid.pages)} and ${n(BROKEN_LINKS.paid.links)}), and the llms.txt validator tests ${n(LLMS_LINKS.free)} links (${n(LLMS_LINKS.paid)}).`,
+    `Yes. All ${TOOL_LIST.length} tools are free with a Pagelyt account. No credit card, nothing to install. The tools that check many pages or links have generous limits: the bulk schema checker checks ${n(BULK_SCHEMA.paid)} pages at a time, the sitemap generator crawls ${n(SITEMAP.paid)} pages, the broken link checker crawls ${n(BROKEN_LINKS.paid.pages)} pages and tests ${n(BROKEN_LINKS.paid.links)} links, and the llms.txt validator tests ${n(LLMS_LINKS.paid)} links.`,
   ],
   [
     "Why do I need an account?",

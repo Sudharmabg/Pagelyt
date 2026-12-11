@@ -4,7 +4,6 @@ export const SITEMAP_DATES: Record<string, string> = {
   "": "2026-12-02",
   "/features": "2026-11-22",
   "/how-it-works": "2026-11-22",
-  "/pricing": "2026-11-14",
   "/use-cases": "2026-11-05",
   "/tools": "2026-12-05",
   "/fix": "2026-12-10",

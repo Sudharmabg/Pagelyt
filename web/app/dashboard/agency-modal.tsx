@@ -69,7 +69,7 @@ export function AgencyModal({ onAnswered }: { onAnswered: (a: AccountInfo) => vo
       <div className="lm-body">
       <h2 id="agency-h">One quick question</h2>
       <p className="lm-sub">Are you an agency or freelancer managing websites for clients?</p>
-      <p className="lm-fine">Agencies get a dashboard with every client site, score trends and bulk rescans on any paid plan.</p>
+      <p className="lm-fine">Agencies get a dashboard with every client site, score trends and bulk rescans, free.</p>
       {err && <p className="lm-err" role="alert">{err}</p>}
       <div className="lm-act">
         <button type="button" className="btn ghost" disabled={busy} onClick={() => answer("owner")}>No, it&rsquo;s my own site</button>

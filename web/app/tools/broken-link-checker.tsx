@@ -189,7 +189,7 @@ export function BrokenLinkChecker({ ctx }: { ctx: Ctx }) {
           <button className="btn" type="submit">Find broken links</button>
         )}
       </form>
-      <p className="tnote">We start from the address you enter, follow the links between your pages, then check every link and image they contain, on your site and others. Free accounts check up to {BROKEN_LINKS.free.pages} pages and {BROKEN_LINKS.free.links} links; paid plans {BROKEN_LINKS.paid.pages} pages and {n(BROKEN_LINKS.paid.links)} links.</p>
+      <p className="tnote">We start from the address you enter, follow the links between your pages, then check every link and image they contain, on your site and others. It checks up to {BROKEN_LINKS.paid.pages} pages and {n(BROKEN_LINKS.paid.links)} links per run, free.</p>
       <ErrorNote p={err} />
       {stage && (
         <section className="tres" aria-label="Broken link results" aria-live="polite">

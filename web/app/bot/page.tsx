@@ -50,7 +50,7 @@ export default function BotPage() {
               <h2>When it visits.</h2>
               <p>
                 PagelytBot does not crawl the web on its own. It only visits a website when a person asks for a report on
-                it, when an owner has scheduled rescans of their own site, or when a paid account compares its site with a
+                it, when an owner has scheduled rescans of their own site, or when an account compares its site with a
                 competitor. Each report makes a small, fixed number of requests and then stops.
               </p>
             </div>

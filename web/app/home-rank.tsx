@@ -101,7 +101,7 @@ export function RankSection() {
             <h2 className="title" id="hrk-h">Where do you rank on Google?</h2>
             <p className="lead">
               Type the search your customers use and see your position on live Google. Then find the keywords worth
-              chasing and check what Google shows for your pages. Free on every plan.
+              chasing and check what Google shows for your pages. Free.
             </p>
             <ul className="hcs-points hrk-points">
               {POINTS.map((p, i) => (

@@ -13,7 +13,7 @@ const NOTE: Record<string, string> = {
 export const hasGoogleNote = (slug: string) => slug in NOTE;
 
 export function GoogleStrip({ slug }: { slug?: string }) {
-  const text = (slug && NOTE[slug]) || "Connect Search Console, Google Analytics and Google Ads to see the real searches, visitors and ad spend on every issue in your report, with AI insights. Read-only, on Professional and Business.";
+  const text = (slug && NOTE[slug]) || "Connect Search Console, Google Analytics and Google Ads to see the real searches, visitors and ad spend on every issue in your report, with AI insights. Read-only and free.";
   return (
     <section className="sec tight" aria-labelledby="gstrip-h">
       <div className="container">

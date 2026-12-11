@@ -1,6 +1,5 @@
 import Home from "./home";
 import { POSTS } from "./blog-data";
-import { PLANS } from "./content";
 import { JsonLd, founderLd } from "./json-ld";
 import { CONTACT_EMAIL, FOUNDER_ID, ORG_ID, SITE_ALT_NAMES, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, SOCIAL_PROFILES, WEBSITE_ID } from "./site-config";
 
@@ -46,12 +45,7 @@ export default function Page() {
                 "Scheduled monitoring and PDF reports",
               ],
               url: SITE_URL,
-              offers: PLANS.map((p) => ({
-                "@type": "Offer",
-                name: p.name[0] + p.name.slice(1).toLowerCase(),
-                price: p.price.replace(/[^0-9]/g, ""),
-                priceCurrency: "INR",
-              })),
+              offers: { "@type": "Offer", name: "Free", price: "0", priceCurrency: "INR" },
             },
           ],
         }}

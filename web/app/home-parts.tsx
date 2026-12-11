@@ -114,38 +114,12 @@ export function Glance() {
       </div>
       <Link className="gt g6" href="/features/monitoring-reports">
         <span className="gnum">Daily</span>
-        <p>scans on Business, weekly on Professional</p>
+        <p>scans if you want them, free (weekly by default)</p>
       </Link>
       <Link className="gt g7" href="/features/ai-recommendations">
         <span className="gnum">AI fixes</span>
         <p>in plain English, ranked by impact</p>
       </Link>
-    </div>
-  );
-}
-
-/* ---------- oversized price beside a checklist ---------- */
-export function PriceBlock() {
-  const lines = [
-    "Monthly scheduled scans",
-    "Advanced performance, SEO and GEO analysis",
-    "AI recommendations in plain English",
-    "Basic uptime monitoring",
-    "Three months of historical reports",
-    "Monthly intelligence reports and PDF downloads",
-  ];
-  return (
-    <div className="priceblock">
-      <div className="pb-left">
-        <span className="pb-from">From</span>
-        <span className="pb-price">₹999</span>
-        <span className="pb-per">/ website / year</span>
-      </div>
-      <ul className="pb-list">
-        {lines.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
-      </ul>
     </div>
   );
 }

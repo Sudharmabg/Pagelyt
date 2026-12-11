@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { PRICING_ON } from "../site-config";
 import { useMemo, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { AiBotReport } from "@/lib/tools/ai-bots";
@@ -40,7 +39,6 @@ export function ErrorNote({ p }: { p: Problem | null }) {
     <p className="terr" role="alert">
       {p.error}
       {p.signedOut && <> <SignInLink stay>Sign in again</SignInLink></>}
-      {p.upgrade && PRICING_ON && <> <Link href="/pricing">See plans</Link></>}
     </p>
   );
 }

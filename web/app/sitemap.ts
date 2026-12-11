@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { FEATURES } from "./features-data";
 import { POSTS } from "./blog-data";
 import { GUIDES } from "@/lib/scan/guides";
-import { PRICING_ON, SITE_URL } from "./site-config";
+import { SITE_URL } from "./site-config";
 import { TOOL_LIST } from "./tools/catalog";
 import { SITEMAP_DATES, SITEMAP_DEFAULT_DATE } from "./sitemap-dates";
 
@@ -15,7 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/features",
     "/how-it-works",
-    ...(PRICING_ON ? ["/pricing"] : []),
     "/use-cases",
     "/tools",
     "/fix",

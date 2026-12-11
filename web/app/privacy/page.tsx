@@ -23,7 +23,7 @@ export default function PrivacyPage() {
       <main>
         <PageHero
           h1="Privacy Policy."
-          lead="Last updated 20 November 2026. This page explains what Pagelyt collects and why."
+          lead="Last updated 11 December 2026. This page explains what Pagelyt collects and why."
         />
         <section className="sec">
           <div className="container legal">
@@ -31,7 +31,7 @@ export default function PrivacyPage() {
             <ul>
               <li>Website addresses you submit for analysis, and the public results we measure from them.</li>
               <li>Contact details you give us, such as your name and email address, when you write to us or request a consultation.</li>
-              <li>Account and billing details when paid plans are available.</li>
+              <li>Account details, and billing details for the consultations you book.</li>
               <li>Basic usage data, such as pages visited and device type, to keep the service reliable.</li>
             </ul>
             <h2>How we use it</h2>

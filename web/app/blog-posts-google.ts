@@ -85,7 +85,7 @@ export const GOOGLE_POSTS: Post[] = [
         ],
       },
       {
-        p: "Google data comes with the Professional and Business plans. You can disconnect any time from your account page, which deletes the stored data and access.",
+        p: "Google data is free with a Pagelyt account. You can disconnect any time from your account page, which deletes the stored data and access.",
       },
       { h2: "What you can do with it in Pagelyt" },
       {
@@ -223,7 +223,7 @@ export const GOOGLE_POSTS: Post[] = [
         ],
       },
       {
-        p: "Google data comes with the Professional and Business plans. Disconnect any time from your account page.",
+        p: "Google data is free with a Pagelyt account. Disconnect any time from your account page.",
       },
       { h2: "What you can do with it in Pagelyt" },
       {
@@ -352,7 +352,7 @@ export const GOOGLE_POSTS: Post[] = [
         ],
       },
       {
-        p: "Google data comes with the Professional and Business plans. Disconnect any time from your account page.",
+        p: "Google data is free with a Pagelyt account. Disconnect any time from your account page.",
       },
       { h2: "What you can do with it in Pagelyt" },
       {

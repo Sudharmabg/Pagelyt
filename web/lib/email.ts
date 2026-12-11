@@ -329,7 +329,7 @@ export async function sendBookingToVisitor(b: BookingMail, ics: string, manageUr
           b.meet_url && kind !== "link" ? `Join the call: ${b.meet_url}` : kind !== "link" ? "Sudharma will email you the video call link before the session." : "",
           "",
           "The attached calendar file adds it to your calendar.",
-          "Payment: nothing to pay now. We email an invoice after booking (subscribers' free annual session is applied there).",
+          "Payment: nothing to pay now. We email an invoice after booking.",
           "",
           `Need to cancel? ${manageUrl}`,
           "To change the time, just reply to this email.",

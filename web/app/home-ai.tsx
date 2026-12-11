@@ -65,7 +65,7 @@ export function AiAppsSection({ onGo }: { onGo: () => void }) {
             <h2 className="title" id="hai-h">Ask Claude or ChatGPT about your site.</h2>
             <p className="lead">
               Connect Pagelyt to the AI app you already use. Ask what&apos;s hurting your score, what to fix first, or to rescan
-              after a change, and get answers from your real reports. On every plan.
+              after a change, and get answers from your real reports. Free.
             </p>
             <ul className="hcs-points">
               {POINTS.map((p, i) => (

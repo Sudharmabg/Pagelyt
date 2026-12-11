@@ -23,7 +23,7 @@ export default function TermsPage() {
       <main>
         <PageHero
           h1="Terms of Service."
-          lead="Last updated 5 November 2026. By using Pagelyt you agree to these terms."
+          lead="Last updated 11 December 2026. By using Pagelyt you agree to these terms."
         />
         <section className="sec">
           <div className="container legal">
@@ -37,10 +37,11 @@ export default function TermsPage() {
               Scores and recommendations are guidance based on automated checks and publicly available information.
               They are not a guarantee of search rankings, security or legal compliance.
             </p>
-            <h2>Plans and billing</h2>
+            <h2>Cost and billing</h2>
             <p>
-              Paid plans are billed annually per website, in Indian rupees. Prices and features are shown on the
-              pricing page and may change for future billing periods.
+              Website analysis, monitoring, reports and tools are free with a Pagelyt account. Consultations are the
+              only paid service: each is charged at the price shown when you book, in Indian rupees, and invoiced by
+              email after booking.
             </p>
             <h2>Consultations</h2>
             <p>

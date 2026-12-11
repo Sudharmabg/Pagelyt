@@ -5,7 +5,6 @@ import Link from "next/link";
 import { FileText, Globe, LayoutDashboard, Link2, Mail, Palette, Plug, ShieldCheck, UserRound } from "lucide-react";
 import { AiApps } from "./ai-apps";
 import { RailLayout } from "../side-rail";
-import { PRICING_ON } from "../site-config";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -152,7 +151,6 @@ export function Account() {
 
   const scoreOf = (id: string | null) => scans.find((r) => r.id === id)?.overall ?? null;
   const lastOf = (id: string | null) => scans.find((r) => r.id === id)?.created_at ?? null;
-  const planName = acct ? acct.plan.charAt(0).toUpperCase() + acct.plan.slice(1) : "";
   const display = user?.name ?? email.split("@")[0];
 
   const tabs = [
@@ -257,14 +255,14 @@ export function Account() {
           {
             id: "plan",
             label: "Plan and profile",
-            hint: "Your plan and account type",
+            hint: "Your account type",
             icon: UserRound,
             content: (
               <div className="acct-pane">
                 {acct && (
                   <section className="panel" aria-labelledby="acct-plan-h">
-                    <h2 id="acct-plan-h">Plan and profile</h2>
-                    <p className="acct-planline"><b>{planName}</b>{acct.paid ? " · paid plan" : " · free"}</p>
+                    <h2 id="acct-plan-h">Your account</h2>
+                    <p className="acct-planline"><b>Free account</b> · every feature included</p>
                     <label className="as-f">
                       I am
                       <select value={acct.accountType ?? ""} onChange={(e) => e.target.value && void setType(e.target.value as "agency" | "owner")}>
@@ -273,10 +271,8 @@ export function Account() {
                         <option value="agency">An agency or freelancer with client sites</option>
                       </select>
                     </label>
-                    {acct.accountType === "agency" && !acct.paid && <p className="panel-note">The agency dashboard comes with any paid plan.</p>}
                     <div className="acct-links">
                       <Link className="fnd-link" href="/account/brand">Brand settings</Link>
-                      {!acct.paid && PRICING_ON && <Link className="fnd-link" href="/pricing">Compare plans</Link>}
                       <Link className="fnd-link" href="/consultation">Book a consultation</Link>
                     </div>
                   </section>
@@ -312,7 +308,7 @@ export function Account() {
           <h1>{firstName(display)}&rsquo;s account</h1>
           <p>
             {email}
-            {acct && <span className={`acct-plan${acct.paid ? " paid" : ""}`}>{planName} plan</span>}
+            {acct && <span className="acct-plan">Free account</span>}
           </p>
         </div>
         <div className="acct-hero-act">
@@ -502,7 +498,7 @@ function GoogleAccount() {
           <button type="button" className="dash-btn" style={{ justifySelf: "start" }} onClick={() => void off()} disabled={busy}>{busy ? "Disconnecting…" : "Disconnect Google"}</button>
         </>
       ) : (
-        <p className="panel-note">See the real clicks, visitors and ad spend behind each issue. Open a saved site&rsquo;s report and choose <b>Google data</b> to connect Search Console, Analytics and Google Ads{g.allowed ? "" : " (Professional and Business plans)"}.</p>
+        <p className="panel-note">See the real clicks, visitors and ad spend behind each issue. Open a saved site&rsquo;s report and choose <b>Google data</b> to connect Search Console, Analytics and Google Ads.</p>
       )}
       {err && <p className="panel-note" role="alert">{err}</p>}
     </section>

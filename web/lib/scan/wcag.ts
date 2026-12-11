@@ -219,9 +219,6 @@ export function wcagSummary(findings: Finding[], tested?: string[]): WcagSummary
   return { rows, levels: { A: count("A"), AA: count("AA") }, bestPractice };
 }
 
-/** The checklist launched on 2026-11-20; its "New" badges hide themselves after this date. */
-export const WCAG_NEW_UNTIL = Date.UTC(2026, 11, 20);
-
 /** Every A and AA criterion with its status and the issues behind it, as CSV rows (header first). */
 export function wcagCsvRows(s: WcagSummary): string[][] {
   const label: Record<CriterionStatus, string> = { fail: "Failing", pass: "No issues found", manual: "Check by hand" };

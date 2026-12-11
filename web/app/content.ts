@@ -172,7 +172,7 @@ export const STEPS = [
     n: "STEP 04",
     t: "Keep Improving",
     d: [
-      "Upgrade to a subscription to unlock scheduled scans, monitoring, historical comparisons and automated intelligence reports.",
+      "Save your site for free scheduled scans, monitoring, historical comparisons and automated intelligence reports.",
     ],
   },
 ];
@@ -208,7 +208,7 @@ export const REC_QS = [
 export const CONTINUOUS = [
   {
     t: "Scheduled Website Scans",
-    d: "Automatically analyse your website according to your subscription plan.",
+    d: "Automatically rescan your website daily, weekly or monthly, free.",
   },
   {
     t: "Historical Comparisons",
@@ -327,95 +327,6 @@ export const CONSULTS = [
 /** Session choices in the consultation form. The request API only accepts these exact labels. */
 export const SESSIONS = CONSULTS.map((c) => `${c.t} · ${c.mins} min · ${c.p}`);
 
-export const PLANS = [
-  {
-    name: "FREE",
-    price: "₹0",
-    per: "/ year",
-    for: "For anyone who wants to understand their website.",
-    head: "Includes:",
-    items: [
-      "Initial website analysis.",
-      "Basic website health checks.",
-      "Basic performance analysis.",
-      "Basic technical SEO analysis.",
-      "Basic GEO analysis.",
-      "Basic security checks.",
-      "Basic accessibility checks.",
-      "Limited AI recommendations.",
-      "Basic intelligence report.",
-    ],
-    cta: "Start Free",
-  },
-  {
-    name: "ESSENTIAL",
-    price: "₹999",
-    per: "/ website / year",
-    for: "For website owners who want to maintain their websites.",
-    head: "Everything in Free, plus:",
-    items: [
-      "Advanced website health analysis.",
-      "Advanced performance analysis.",
-      "Advanced SEO analysis.",
-      "GEO analysis.",
-      "Security analysis.",
-      "Accessibility analysis.",
-      "Domain and DNS intelligence.",
-      "Content intelligence.",
-      "AI recommendations.",
-      "Monthly scheduled scans.",
-      "Basic uptime monitoring.",
-      "Three months of historical reports.",
-      "Monthly intelligence reports.",
-      "PDF report downloads.",
-    ],
-    cta: "Choose Essential",
-  },
-  {
-    name: "PROFESSIONAL",
-    price: "₹2,499",
-    per: "/ website / year",
-    for: "For growing businesses and professionals who want deeper website intelligence.",
-    head: "Everything in Essential, plus:",
-    badge: "MOST POPULAR",
-    items: [
-      "Advanced GEO analysis.",
-      "Advanced accessibility analysis.",
-      "Weekly scheduled scans.",
-      "Advanced uptime monitoring.",
-      "Twelve months of historical comparisons.",
-      "Website change detection.",
-      "Competitor intelligence.",
-      "Google Search Console, Analytics (GA4) and Google Ads data on every fix, with AI insights.",
-      "AI Website Assistant.",
-      "Advanced AI recommendations.",
-      "Custom alerts.",
-      "One complimentary 30-minute consultation per subscription year.",
-    ],
-    cta: "Choose Professional",
-  },
-  {
-    name: "BUSINESS",
-    price: "₹4,999",
-    per: "/ website / year",
-    for: "For businesses and agencies that want comprehensive website intelligence.",
-    head: "Everything in Professional, plus:",
-    items: [
-      "Daily scheduled scans.",
-      "Advanced competitor intelligence.",
-      "Advanced monitoring.",
-      "Twenty-four months of historical reports.",
-      "Advanced security checks.",
-      "White-label PDF reports.",
-      "Multiple client website management capabilities.",
-      "Advanced reporting.",
-      "Priority support.",
-      "One complimentary 60-minute consultation per subscription year.",
-    ],
-    cta: "Choose Business",
-  },
-];
-
 export const FAQS: [string, string][] = [
   [
     "What is Pagelyt?",
@@ -438,8 +349,8 @@ export const FAQS: [string, string][] = [
     `Yes. All ${TOOL_LIST.length} tools, including the llms.txt generator, AI bot checker and schema markup generator, are free with a Pagelyt account. Tools that open pages in a real browser are rate limited to keep them fast.`,
   ],
   [
-    "Is the initial website analysis free?",
-    "Yes. You can start with a free website analysis and explore the findings before choosing a subscription.",
+    "Is the website analysis free?",
+    "Yes. The analysis is free, and so are monitoring, reports, Google data and every tool. The only thing we charge for is a consultation, if you want one.",
   ],
   [
     "Do I need to install anything?",
@@ -451,35 +362,31 @@ export const FAQS: [string, string][] = [
   ],
   [
     "Can I use Pagelyt from Claude or ChatGPT?",
-    "Yes. Pagelyt has an MCP server, on every plan. Add it as a connector in Claude or ChatGPT, or use an API key from Account → AI apps in Cursor, VS Code or Claude Code. Then ask about your scores, issues and fixes, or start a rescan, in plain chat. Apps can't change settings or delete anything.",
+    "Yes. Pagelyt has an MCP server, free for every account. Add it as a connector in Claude or ChatGPT, or use an API key from Account → AI apps in Cursor, VS Code or Claude Code. Then ask about your scores, issues and fixes, or start a rescan, in plain chat. Apps can't change settings or delete anything.",
   ],
   [
     "Can Pagelyt monitor multiple websites?",
-    "Yes. Each website requires its own subscription. You can purchase multiple website subscriptions according to your requirements.",
+    "Yes. Save as many websites as you need to your free account, and each one is rescanned on its own schedule. Agencies get a dashboard with every client site in one place.",
   ],
   [
     "How frequently does Pagelyt scan my website?",
-    "Scan frequency depends on your subscription plan. Different plans provide different scheduled scanning intervals.",
+    "Every saved website is rescanned weekly by default. You can change it to daily or monthly at any time, free.",
   ],
   [
     "Can I compare my website with competitors?",
-    "Yes. Supported subscription plans include competitor intelligence features that analyse publicly observable website characteristics.",
+    "Yes. Competitor comparisons are free: compare your site with rivals area by area, using publicly observable website characteristics.",
   ],
   [
     "Can I download my website reports?",
-    "Yes. Pagelyt provides downloadable PDF reports according to your subscription plan.",
+    "Yes. Every report can be downloaded as a PDF, including branded PDFs for agencies, free.",
   ],
   [
     "How do monthly intelligence reports work?",
     "Pagelyt generates a periodic summary of your website's findings, improvements, changes and recommendations and delivers it to your registered email address.",
   ],
   [
-    "Can I book a consultation without purchasing a subscription?",
-    "Yes. You can book a standalone one-on-one consultation without subscribing to Pagelyt.",
-  ],
-  [
-    "Do Professional and Business plans include consultations?",
-    "Yes. Professional includes one 30-minute consultation, while Business includes one 60-minute consultation per subscription year.",
+    "Do consultations cost extra?",
+    "Yes. A one-on-one consultation with our founder is the only paid part of Pagelyt. You can book one without an account, and pay later by invoice.",
   ],
   [
     "Does Pagelyt guarantee better Google rankings?",

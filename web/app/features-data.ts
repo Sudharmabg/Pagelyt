@@ -1,4 +1,4 @@
-import { PRICING_ON, SITE_URL } from "./site-config";
+import { SITE_URL } from "./site-config";
 import { AREA_COUNT, AREA_LIST, capWords } from "./counts";
 
 export type Feature = {
@@ -187,7 +187,7 @@ export const FEATURES: Feature[] = [
       ],
       [
         "Can Pagelyt make ChatGPT recommend my site?",
-        "No tool can promise that. Pagelyt removes the technical barriers and, on paid plans, checks whether ChatGPT mentions and cites your site so you can track progress.",
+        "No tool can promise that. Pagelyt removes the technical barriers and checks whether ChatGPT mentions and cites your site so you can track progress.",
       ],
     ],
     related: ["seo", "ai-recommendations"],
@@ -315,7 +315,7 @@ export const FEATURES: Feature[] = [
       ],
       [
         "Is the WCAG checklist free?",
-        "Yes. The checklist, the WCAG tags on every finding and the CSV download are on every plan, including free.",
+        "Yes. The checklist, the WCAG tags on every finding and the CSV download are all free.",
       ],
       [
         "Which pages does it check?",
@@ -457,7 +457,7 @@ export const FEATURES: Feature[] = [
       ],
       [
         "Is the code check free?",
-        "Yes. It runs in every scan, on every plan, including free.",
+        "Yes. It runs in every scan, free.",
       ],
     ],
     related: ["security", "wcag-checklist"],
@@ -496,8 +496,8 @@ export const FEATURES: Feature[] = [
         "Only publicly observable website data, such as page speed, metadata, structure and visible technology signals.",
       ],
       [
-        "Which plans include competitor analysis?",
-        "Competitor intelligence is included from the Professional plan, with advanced comparisons on Business.",
+        "Does competitor analysis cost extra?",
+        "No. Competitor intelligence is free with a Pagelyt account.",
       ],
     ],
     related: ["seo", "monitoring-reports"],
@@ -535,7 +535,7 @@ export const FEATURES: Feature[] = [
       ],
       [
         "Can I share recommendations with a developer?",
-        "Yes. Reports include evidence and suggested actions, and PDF downloads are available on paid plans.",
+        "Yes. Reports include evidence and suggested actions, and you can download them as PDFs, free.",
       ],
     ],
     related: ["performance", "seo"],
@@ -570,11 +570,11 @@ export const FEATURES: Feature[] = [
     faq: [
       [
         "How often does Pagelyt scan my website?",
-        "Every website you save is rescanned weekly by default, on every plan. You can switch a site to daily or monthly, or pause it, from its Save and monitor page.",
+        "Every website you save is rescanned weekly by default, free. You can switch a site to daily or monthly, or pause it, from its Save and monitor page.",
       ],
       [
         "Can I download reports?",
-        "Yes. PDF reports are available on paid plans, with white-label PDFs on Business.",
+        "Yes. PDF reports are free, including white-label PDFs with your own brand.",
       ],
     ],
     related: ["website-health", "competitor-intelligence"],
@@ -642,8 +642,8 @@ export const FEATURES: Feature[] = [
     ],
     faq: [
       [
-        "Which plans include the Google integrations?",
-        "Search Console, Analytics and Google Ads come with the Professional and Business plans.",
+        "Do the Google integrations cost extra?",
+        "No. Search Console, Analytics and Google Ads data is free with a Pagelyt account.",
       ],
       [
         "What can Pagelyt do in my Google account?",
@@ -667,7 +667,7 @@ export const FEATURES: Feature[] = [
     short: "Ask Claude, ChatGPT or Cursor about your reports.",
     title: "Pagelyt MCP Server: Use Claude, ChatGPT and Cursor with Your Reports",
     description:
-      "Connect Claude, ChatGPT, Cursor or VS Code to Pagelyt with MCP. Ask about your scores, issues and fixes, and start rescans from chat. On every plan.",
+      "Connect Claude, ChatGPT, Cursor or VS Code to Pagelyt with MCP. Ask about your scores, issues and fixes, and start rescans from chat. Free.",
     h1: "Ask Claude or ChatGPT about your website.",
     lead: "Connect Pagelyt to the AI app you already use, then ask what's hurting your score, what to fix first or to rescan after a change.",
     intro: [
@@ -694,8 +694,8 @@ export const FEATURES: Feature[] = [
         "Any app that supports MCP. Claude and ChatGPT connect with one click as a custom connector. Cursor, VS Code, Claude Code and Claude Desktop use an API key from Account → AI apps.",
       ],
       [
-        "Which plans include the MCP server?",
-        "Every plan, including free accounts. Scans started from an AI app count towards the same limits as scans started from the dashboard.",
+        "Does the MCP server cost extra?",
+        "No. It's free for every account. Scans started from an AI app count towards the same limits as scans started from the dashboard.",
       ],
       [
         "What can an AI app do in my account?",
@@ -715,7 +715,7 @@ export const FEATURES: Feature[] = [
     short: "Your position for any search, keywords, titles and indexing.",
     title: "Google Rank Checker and Keyword Research for Your Website",
     description:
-      "See where your website ranks on Google for any search, find keywords worth targeting, check the title and snippet Google shows and whether a page is on Google. Free on every plan.",
+      "See where your website ranks on Google for any search, find keywords worth targeting, check the title and snippet Google shows and whether a page is on Google. Free.",
     h1: "See where you rank on Google.",
     lead: "Type the searches your customers use and see your position on live Google, then find the keywords worth chasing and check what Google shows for your pages.",
     intro: [
@@ -741,7 +741,7 @@ export const FEATURES: Feature[] = [
     faq: [
       [
         "Is the Google rank checker free?",
-        "Yes, on every plan, including free accounts. You can run 10 searches a day, and a search checked in the last week comes back instantly from our saved copy.",
+        "Yes, free for every account. You can run 10 searches a day, and a search checked in the last week comes back instantly from our saved copy.",
       ],
       [
         "Why is my position different when I search myself?",
@@ -853,12 +853,12 @@ export const USE_CASES = [
     h: "Repeatable website audits for freelancers",
     p: "Generate professional website audits for clients in minutes. Use clear findings and evidence to scope improvement work and show results.",
     points: ["Audit any client site from a URL", "Shareable PDF reports", "Show before and after progress"],
-    link: PRICING_ON ? ["/pricing", "Compare plans"] : ["/features", "See all features"],
+    link: ["/features", "See all features"],
   },
   {
     slug: "agencies",
     h: "Website monitoring for digital agencies",
-    p: "Manage multiple client websites, monitor changes and deliver consistent website intelligence reports. White-label PDF reports are available on the Business plan.",
+    p: "Manage multiple client websites, monitor changes and deliver consistent website intelligence reports. White-label PDF reports are included, free.",
     points: ["Multi-website monitoring", "White-label PDF reports", "Competitor benchmarking"],
     link: ["/features/competitor-intelligence", "See competitor analysis"],
   },

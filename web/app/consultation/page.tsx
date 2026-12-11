@@ -1,7 +1,6 @@
 import { Arrow } from "../arrow";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PRICING_ON } from "../site-config";
 import { JsonLd, crumbLd, faqLd } from "../json-ld";
 import { PageHero } from "../page-shell";
 import { SiteFooter, SiteNav } from "../site-chrome";
@@ -31,12 +30,12 @@ const WHO: [string, string][] = [
 ];
 
 const FAQ: [string, string][] = [
+  ["Is Pagelyt itself free?", "Yes. Reports, monitoring, Google data and every tool are free with a Pagelyt account. A consultation is the only thing we charge for."],
   ["Do I pay when I book?", "No. Booking is free and confirmed straight away. We email an invoice after you book, and you pay before or after the call."],
   ["What timezone are the times in?", "Your own. The picker reads your device's timezone and shows every free slot in it. Your confirmation email and calendar file use it too."],
   ["How do I join the call?", "It's a video call. Sudharma emails the link before the session, and it is added to your calendar event."],
   ["Can I cancel or change the time?", "Yes. Cancel any time with the link in your confirmation email. To move it, reply to that email and we'll find a new slot."],
   ["Do I need an account?", "No. Anyone can book. If you're signed in, your details are filled in for you."],
-  ["I'm a subscriber. How do I use my free session?", "Book as usual while signed in. Professional plans include one 30-minute session a year and Business plans one 60-minute session, applied on the invoice."],
 ];
 
 export default async function ConsultationPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
@@ -59,7 +58,7 @@ export default async function ConsultationPage({ searchParams }: { searchParams:
           {agency && (
             <p className="agency-note" role="status">
               <b>Managing sites for clients?</b> The agency dashboard (every client site, score trends, bulk rescans, competitor
-              comparisons and branded PDF reports) comes with any paid plan. Book a call or <Link href="/contact">contact us</Link>{" "}
+              comparisons and branded PDF reports) is free with a Pagelyt account. Book a call or <Link href="/contact">contact us</Link>{" "}
               and we&rsquo;ll set your account up.
             </p>
           )}
@@ -76,11 +75,6 @@ export default async function ConsultationPage({ searchParams }: { searchParams:
                 planning your website&rsquo;s next steps, you get practical guidance for your site, not a sales pitch.
               </p>
               <SessionCards />
-              <div className="benefit">
-                <b>Subscription benefit:</b> Professional subscribers get one 30-minute consultation a year and Business
-                subscribers one 60-minute consultation a year. Book as usual and it comes off the invoice.{" "}
-                {PRICING_ON && <Link href="/pricing">See plans</Link>}
-              </div>
             </div>
             <div className="cons-vis" id="book">
               <Booker />

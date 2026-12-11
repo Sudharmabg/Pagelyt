@@ -60,6 +60,8 @@ const nextConfig: NextConfig = {
       // One feature page per scored area: the combined pages split in two.
       { source: "/features/seo-geo", destination: "/features/seo", permanent: true },
       { source: "/features/security-accessibility", destination: "/features/security", permanent: true },
+      // Everything is free (only consultations are charged), so the pricing page is gone.
+      { source: "/pricing", destination: "/", permanent: true },
     ];
   },
   // Security headers on every page. (The Pagelyt scan checks for exactly these.)

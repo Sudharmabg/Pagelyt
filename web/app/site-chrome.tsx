@@ -6,7 +6,7 @@ import { NavMobile } from "./nav-mobile";
 import { FeaturesMenu, type MenuFeature } from "./features-menu";
 import { FREE_TOOLS } from "./home-data";
 import { MainCta } from "./main-cta";
-import { CONTACT_EMAIL, PRICING_ON } from "./site-config";
+import { CONTACT_EMAIL } from "./site-config";
 import { SignInLink } from "@/app/sign-in-modal";
 import { CookieSettingsLink } from "./cookie-consent";
 import { TOOLS_BY_SLUG, type ToolSlug } from "./tools/catalog";
@@ -16,10 +16,9 @@ const FOOTER_TOOLS: ToolSlug[] = ["google-rank-checker", "keyword-research", "sp
 
 const MENU: [string, string][] = [
   ["How it works", "/how-it-works"],
-  ["Pricing", "/pricing"],
   ["Consultation", "/consultation"],
   ["Blog", "/blog"],
-].filter(([, href]) => PRICING_ON || href !== "/pricing") as [string, string][];
+];
 
 // Features menu: every feature (Google data gets its own card on desktop), then the free tools.
 const MENU_FEATURES: MenuFeature[] = FEATURES.map(({ slug, name, short, area, products }) => ({ slug, name, short, area, pills: products?.map((p) => p.name) }));
@@ -101,7 +100,6 @@ export function SiteFooter() {
             <Link href="/fix">Fix guides</Link>
             <Link href="/blog">Blog</Link>
             <SignInLink>Sign in</SignInLink>
-            {PRICING_ON && <Link href="/pricing">Pricing</Link>}
             <Link href="/faq">FAQ</Link>
           </nav>
           <nav aria-label="Company">

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FOUNDER, ORG_ID, PRICING_ON, SITE_URL } from "../site-config";
+import { FOUNDER, ORG_ID, SITE_URL } from "../site-config";
 import { JsonLd, crumbLd, founderLd, orgRef } from "../json-ld";
 import { CtaBand } from "../page-shell";
 import { Arcs } from "../art";
@@ -406,11 +406,6 @@ export default function AboutPage() {
             </ul>
             <p className="ab-more" data-r>
               Read the <Link href="/use-cases">use cases</Link>, explore the <Link href="/features">features</Link>
-              {PRICING_ON && (
-                <>
-                  , see <Link href="/pricing">pricing</Link>
-                </>
-              )}
               , or <Link href="/contact">get in touch</Link>. We read every message.
             </p>
           </div>

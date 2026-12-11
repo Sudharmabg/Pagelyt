@@ -106,7 +106,7 @@ export function BulkSchemaChecker({ ctx }: { ctx: Ctx }) {
   return (
     <div className="tcheck">
       <form className="tform" onSubmit={run}>
-        <Field label="Pages to check" hint={`One address per line. Free accounts check up to ${BULK_SCHEMA.free} at a time; paid plans ${BULK_SCHEMA.paid}.`}>
+        <Field label="Pages to check" hint={`One address per line, up to ${BULK_SCHEMA.paid} at a time.`}>
           {(id) => <textarea id={id} rows={6} placeholder={"https://example.com/\nhttps://example.com/products/blue-mug"} value={text} onChange={(e) => setText(e.target.value)} required spellCheck={false} />}
         </Field>
         <div className="tload">
@@ -284,7 +284,7 @@ export function SitemapGenerator({ ctx }: { ctx: Ctx }) {
           <button className="btn" type="submit">Generate sitemap</button>
         )}
       </form>
-      <p className="tnote">No sitemap yet? That&rsquo;s fine: we start from your homepage and follow its links. Free accounts crawl up to {SITEMAP.free} pages; paid plans {SITEMAP.paid.toLocaleString("en-GB")}. Sites built with JavaScript are loaded in a real browser instead (slower): up to {SITEMAP_RENDER.free} pages free, {SITEMAP_RENDER.paid} on paid plans. You can stop at any time and download the sitemap for the pages found so far.</p>
+      <p className="tnote">No sitemap yet? That&rsquo;s fine: we start from your homepage and follow its links. We crawl up to {SITEMAP.paid.toLocaleString("en-GB")} pages, free. Sites built with JavaScript are loaded in a real browser instead (slower), up to {SITEMAP_RENDER.paid} pages. You can stop at any time and download the sitemap for the pages found so far.</p>
       <ErrorNote p={err} />
       {pages && (
         <section className="tres" aria-label="Sitemap results" aria-live="polite">

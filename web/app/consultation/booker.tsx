@@ -227,8 +227,7 @@ export function Booker() {
         <legend>3. Your details</legend>
         {user && (
           <p className="bk-note">
-            Signed in as <b>{user.email}</b>. Professional and Business subscribers&rsquo; free annual session is applied
-            on the invoice.
+            Signed in as <b>{user.email}</b>. Your details are filled in for you.
           </p>
         )}
         <label>

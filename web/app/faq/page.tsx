@@ -11,7 +11,7 @@ import { MainCta } from "../main-cta";
 export const metadata: Metadata = {
   title: "Pagelyt FAQ: Website Analysis, GEO, Plans and Consultations",
   description:
-    "Answers about how Pagelyt analyses websites, what GEO means, how scans and reports work, what the plans include and how consultations work.",
+    "Answers about how Pagelyt analyses websites, what GEO means, how scans and reports work, what is free and how consultations work.",
   alternates: { canonical: "/faq" },
 };
 

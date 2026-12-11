@@ -54,7 +54,7 @@ import { TOOL_LIST, TOOLS_BY_SLUG, type ToolInfo, type ToolSlug } from "../tools
 import { TONE, ToolIcon } from "../tools/icons";
 import { SignInLink } from "@/app/sign-in-modal";
 import { BannerFx } from "./banner-fx";
-import { NewPill, WcagCardBody, WcagPanel, WcagStarArt, WcagStrip } from "./wcag-panel";
+import { WcagCardBody, WcagPanel, WcagStarArt, WcagStrip } from "./wcag-panel";
 import { wcagSummary } from "@/lib/scan/wcag";
 
 /* One plain-English line per area, shown at the top of its breakdown. */
@@ -251,7 +251,7 @@ const STAR: Section[] = [
   { id: "wcag", label: "WCAG checklist", icon: "accessibility", text: "Every WCAG 2.2 Level A and AA success criterion for this site: which fail, which our checks found no issues with, and which need a person to check." },
   { id: "monitor", label: "Save & monitor", icon: "monitor", text: "Keep this report in your account, rescan on a schedule and get uptime checks and email alerts." },
   { id: "google", label: "Google data", icon: "google", text: "Connect Search Console, Analytics and Google Ads for an overall view of your traffic: what's growing or dropping and why, AI steps to grow it, and the real clicks, visitors and ad spend behind each issue." },
-  { id: "rankings", label: "Google rankings", icon: "search", text: "Where this site ranks for any search, the keywords around it, the title and snippet Google really shows, and whether a page is on Google at all. Live Google results, free on every plan." },
+  { id: "rankings", label: "Google rankings", icon: "search", text: "Where this site ranks for any search, the keywords around it, the title and snippet Google really shows, and whether a page is on Google at all. Live Google results, free." },
   { id: "ai", label: "AI visibility", icon: "ai", text: "See whether ChatGPT mentions and cites this site when people ask about its field." },
   { id: "compare", label: "Compare competitors", icon: "compare", text: "Scan up to three competitors and line them up against this report, area by area." },
   { id: "share", label: "Brand & share", icon: "share", text: "Send your client a report with your logo and colours, by link or straight to their inbox." },
@@ -900,7 +900,6 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
               <span className="dc-head">
                 <span className="dc-ico" aria-hidden="true"><AreaIcon k="accessibility" size={18} /></span>
                 <span className="dc-title"><span className="dc-name">WCAG 2.2</span></span>
-                <NewPill />
               </span>
               <WcagCardBody s={wcag} />
               <span className="dc-foot">
@@ -960,7 +959,6 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
                           <span className="sx-name">{g.label}</span>
                           <span className="sx-tags">
                             <span className={`sx-tag${needsPlan(g.id) ? " sx-paid" : ""}`}>{needsPlan(g.id) ? "Paid plans" : art?.tag ?? "Star"}</span>
-                            {g.id === "wcag" && <NewPill />}
                           </span>
                         </span>
                         {g.id === "wcag" ? <WcagStarArt s={wcag} /> : <b className="sx-hook">{p.hook}</b>}
