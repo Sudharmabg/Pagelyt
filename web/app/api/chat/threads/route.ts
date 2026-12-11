@@ -2,7 +2,7 @@ import { userFromRequest } from "@/lib/auth";
 import { listThreads } from "@/lib/ai/chat-store";
 import { getScanRow } from "@/lib/scan/store";
 
-/* Ask Pagelyt's History list: the signed-in owner's saved chats for this report's website, newest first. */
+/* Beacon's History list: the signed-in owner's saved chats for this report's website, newest first. */
 const no = (error: string, status: number) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 export async function GET(req: Request) {

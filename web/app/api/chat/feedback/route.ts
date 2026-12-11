@@ -2,7 +2,7 @@ import { userFromRequest } from "@/lib/auth";
 import { setFeedback, validUuid } from "@/lib/ai/chat-store";
 import { rateLimit } from "@/lib/scan/store";
 
-/* Thumbs up / down on one of the signed-in user's Ask Pagelyt answers: { messageId, value: 1 | -1 | 0 } (0 clears it). */
+/* Thumbs up / down on one of the signed-in user's Beacon answers: { messageId, value: 1 | -1 | 0 } (0 clears it). */
 const no = (error: string, status: number) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 export async function POST(req: Request) {

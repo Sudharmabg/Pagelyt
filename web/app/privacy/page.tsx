@@ -50,7 +50,7 @@ export default function PrivacyPage() {
               If you choose Connect Google, Pagelyt asks for read-only access to Google Search Console and your Google
               account&rsquo;s email address. We read search performance (clicks, impressions, click rate and position by
               page and search) and Google&rsquo;s index status for your site&rsquo;s pages, and show them next to your
-              report&rsquo;s findings, in your dashboard and in answers from the Pagelyt Assistant. If you also connect
+              report&rsquo;s findings, in your dashboard and in answers from Beacon, Pagelyt&rsquo;s chat helper. If you also connect
               Google Analytics, we ask for read-only Analytics access and read visits, engaged visits, page views and
               traffic sources by page for your site&rsquo;s property, and show them in your dashboard and your downloaded
               PDF report. If you connect Google Ads, Google asks for Google Ads access (Google offers no read-only
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
               <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>,
               including the Limited Use requirements. We use Google data only to provide the features you see. We do not
               sell it, use it for advertising, or let people read it except with your permission, for security, or where
-              the law requires it. We do not use it to train AI models. When you ask the Pagelyt Assistant a question,
+              the law requires it. We do not use it to train AI models. When you ask Beacon, Pagelyt&rsquo;s chat helper, a question,
               or press Analyse with AI on the Analytics or Google Ads tab, a summary of these numbers and your report&rsquo;s findings
               is sent to our AI provider (OpenAI) only to write that answer or those insights for you.
             </p>

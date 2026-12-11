@@ -10,13 +10,16 @@ import type { Finding } from "@/lib/scan/types";
 import { AGENCY_UPSELL } from "./agency-modal";
 import { AreaIcon } from "./icons";
 import { track } from "@/lib/analytics";
+import { BeaconIcon } from "../beacon-icon";
+import type { BeaconTip } from "@/lib/beacon-tips";
 
-/* Pagelyt Assistant: website-optimisation questions about this report, answered from the report, the fix guides and
+/* Beacon (Pagelyt's chat helper, formerly "Ask Pagelyt"): website-optimisation questions about this report, answered from the report, the fix guides and
    the blog (see lib/ai/chat.ts). Every question and answer is saved to the owner's account per site (api/chat,
    migration 0015); History lists the saved chats and the last one reopens. The open chat is also cached for the tab,
-   so the full "Ask Pagelyt" view and the small chat widget (only one of them is ever on screen) share it instantly.
+   so the full Beacon view and the small chat widget (only one of them is ever on screen) share it instantly.
    Extras: thumbs up/down and Regenerate on answers, "+ Finding" to ask about one of the report's findings, and voice
-   input where the browser has speech recognition. */
+   input where the browser has speech recognition. `tip`: Beacon's proactive line for the view the owner is on
+   (lib/beacon-tips.ts), shown as Beacon's newest message with its follow-up questions; not saved to the chat. */
 
 type Source = { title: string; url: string };
 type Msg = { id?: string; role: "user" | "assistant"; content: string; sources?: Source[]; finding?: string; feedback?: 1 | -1 | null; time?: string };
@@ -152,9 +155,11 @@ type Props = {
   mini?: boolean;
   onExpand?: () => void;
   onClose?: () => void;
+  /** Beacon's tip for the current view, shown until a question is asked. */
+  tip?: BeaconTip | null;
 };
 
-export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
+export function Assistant({ scan, paid, mini, onExpand, onClose, tip }: Props) {
   // Only rendered for the owner, which is known in the browser, so sessionStorage is safe to read here.
   const [cache] = useState<Cache | null>(() => (typeof window === "undefined" ? null : load(scan.id)));
   const [msgs, setMsgs] = useState<Msg[]>(cache?.m ?? []);
@@ -171,6 +176,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
   const [pickQ, setPickQ] = useState("");
   const [canTalk, setCanTalk] = useState(false);
   const [listening, setListening] = useState(false);
+  const [tipShown, setTipShown] = useState(true); // hidden once a question is asked in this chat
   const ctl = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
@@ -316,6 +322,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
     rec.current?.stop();
     setErr(null);
     setPick(false);
+    setTipShown(false);
     const about = opt.finding !== undefined ? opt.finding : finding;
     const before = msgs;
     const now = new Date().toISOString();
@@ -348,7 +355,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
           setQ(question);
           setFinding(about);
         }
-        setErr({ text: j.error || "The assistant couldn't answer just now.", upgrade: j.upgrade });
+        setErr({ text: j.error || "Beacon couldn't answer just now.", upgrade: j.upgrade });
         return;
       }
       const t = r.headers.get("x-chat-thread");
@@ -475,13 +482,26 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
     return acc;
   }, []);
   const sev = { high: "Important", medium: "Worth fixing", low: "Minor" } as const;
+  const tipRow = tip && tipShown && !opening && (
+    <div className="asst-row assistant asst-tiprow">
+      <span className="asst-av" aria-hidden="true"><BeaconIcon size={14} /></span>
+      <div className="asst-col">
+        <div className="asst-msg assistant asst-tipmsg"><p>{tip.text}</p></div>
+        {tip.asks.length > 0 && (
+          <div className="asst-next" aria-label="Questions Beacon can answer">
+            {tip.asks.map((t) => <button key={t} type="button" className="asst-chip" onClick={() => { track("beacon_tip_ask", { where: "dashboard" }); void ask(t, { finding: null }); }}>{t}</button>)}
+          </div>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div className={`panel asst${mini ? " asst-mini" : ""}`}>
       <header className="asst-head">
-        <span className="asst-badge" aria-hidden="true"><AreaIcon k="chat" size={mini ? 18 : 20} /></span>
+        <span className="asst-badge" aria-hidden="true"><BeaconIcon size={mini ? 18 : 20} /></span>
         <div className="asst-title">
-          <b>Ask Pagelyt</b>
+          <b>Beacon</b>
           <span><i className="asst-live" aria-hidden="true" />Knows {scan.host}&rsquo;s report · score {scan.overall}</span>
         </div>
         <div className="asst-head-act">
@@ -548,7 +568,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
             </button>
           )}
           {onExpand && (
-            <button type="button" className="asst-icon" onClick={onExpand} disabled={busy} aria-label="Open the full Ask Pagelyt view" title={busy ? "Wait for the answer to finish" : "Open full view"}>
+            <button type="button" className="asst-icon" onClick={onExpand} disabled={busy} aria-label="Open the full Beacon view" title={busy ? "Wait for the answer to finish" : "Open full view"}>
               <Svg d={I.expand} />
             </button>
           )}
@@ -567,12 +587,13 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
           ) : (
             <div className="asst-empty">
               <div className="asst-hello">
-                <span className="asst-orb" aria-hidden="true"><AreaIcon k="chat" size={mini ? 20 : 26} /></span>
+                <span className="asst-orb" aria-hidden="true"><BeaconIcon size={mini ? 20 : 26} /></span>
                 <div>
-                  <p className="asst-hi">Hi! Ask anything about improving <span>{scan.host}</span>.</p>
+                  <p className="asst-hi">Hi, I&rsquo;m Beacon. Ask anything about improving <span>{scan.host}</span>.</p>
                   <p>I know this report, every Pagelyt fix guide and our blog. I only answer website-optimisation questions: SEO, speed, accessibility, security and AI search.</p>
                 </div>
               </div>
+              {tipRow}
               <div className="asst-cards">
                 {(mini ? groups.slice(0, 1).concat({ ...groups[2], qs: groups[2].qs.slice(0, 1) }) : groups).map((g, gi) => (
                   <section key={g.title} className="asst-card" style={{ ["--c" as string]: g.color, ["--i" as string]: gi }} aria-label={g.title}>
@@ -591,7 +612,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
         ) : (
           msgs.map((m, i) => (
             <div key={m.id ?? i} className={`asst-row ${m.role}`}>
-              {m.role === "assistant" && <span className="asst-av" aria-hidden="true"><AreaIcon k="chat" size={14} /></span>}
+              {m.role === "assistant" && <span className="asst-av" aria-hidden="true"><BeaconIcon size={14} /></span>}
               <div className="asst-col">
                 <div className={`asst-msg ${m.role}`}>
                   {m.role === "user" ? (
@@ -602,7 +623,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
                   ) : m.content ? (
                     <Md text={m.content} />
                   ) : (
-                    <p className="asst-typing" role="status"><span className="asst-shimmer">Pagelyt is thinking</span><i /><i /><i /></p>
+                    <p className="asst-typing" role="status"><span className="asst-shimmer">Beacon is thinking</span><i /><i /><i /></p>
                   )}
                 </div>
                 {m.role === "assistant" && !!m.sources?.length && !!m.content && !(busy && i === msgs.length - 1) && (
@@ -636,6 +657,7 @@ export function Assistant({ scan, paid, mini, onExpand, onClose }: Props) {
             </div>
           ))
         )}
+        {msgs.length > 0 && !busy && tipRow}
       </div>
 
       <div className="asst-bottom">

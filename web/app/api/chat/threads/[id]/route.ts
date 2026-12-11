@@ -1,7 +1,7 @@
 import { userFromRequest } from "@/lib/auth";
 import { deleteThread, getThread, listMessages } from "@/lib/ai/chat-store";
 
-/* One saved Ask Pagelyt chat: GET its messages, DELETE it. Only the signed-in user's own threads. */
+/* One saved Beacon chat: GET its messages, DELETE it. Only the signed-in user's own threads. */
 const no = (error: string, status: number) => Response.json({ error }, { status, headers: { "cache-control": "no-store" } });
 
 export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }) {

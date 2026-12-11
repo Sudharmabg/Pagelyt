@@ -8881,6 +8881,80 @@ i.rv-them { background: repeating-linear-gradient(45deg, var(--d-line) 0 4px, tr
 .asst-fab:active { transform: scale(.97); }
 .asst-fab.open { background: var(--d-ink); color: var(--d-card); }
 
+/* Beacon's proactive tip (dashboard and homepage): the Ask button pulses and a preview chip sits above it. Nothing
+   opens by itself; the chip opens the chat, × dismisses it. Still under reduced motion. */
+.beacon-chip { position: fixed; right: 20px; bottom: 82px; z-index: 46; display: flex; align-items: flex-start; gap: 2px; width: max-content; max-width: min(320px, calc(100vw - 32px)); padding: 4px; border-radius: 16px 16px 4px 16px; background: #fff; color: #1f1640; border: 1px solid #e4daf7; box-shadow: 0 18px 40px -16px rgba(74, 36, 150, .45); }
+.beacon-chip-t { display: grid; gap: 2px; min-width: 0; padding: .55rem .4rem .55rem .75rem; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 12px; }
+.beacon-chip-t:hover { background: #f6f1ff; }
+.beacon-chip-t b { font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: #7b3fe0; }
+.beacon-chip-t span { font-size: .88rem; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.beacon-chip-x { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin: 2px; border: 0; border-radius: 9px; background: none; color: #6b5f8a; cursor: pointer; }
+.beacon-chip-x:hover { background: #f1ebfb; color: #1f1640; }
+.beacon-chip-t:focus-visible, .beacon-chip-x:focus-visible { outline: 2px solid #7b3fe0; outline-offset: 1px; }
+.dash.dark .beacon-chip { background: var(--d-card, #1c1830); color: var(--d-ink, #f1edfa); border-color: var(--d-line, #3a3256); }
+@media (prefers-reduced-motion: no-preference) {
+  .beacon-chip { animation: beacon-in .35s cubic-bezier(.2, .8, .2, 1) .8s both; transform-origin: 100% 100%; }
+  .beacon-pulse::before { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 0 rgba(168, 63, 208, .55); animation: beacon-pulse 2s ease-out infinite; pointer-events: none; }
+}
+.beacon-pulse { position: fixed; }
+.beacon-pulse::after { content: ""; position: absolute; top: 2px; right: 4px; width: 10px; height: 10px; border-radius: 50%; background: #ffb020; box-shadow: 0 0 0 2px #fff; }
+@keyframes beacon-in { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes beacon-pulse { 70% { box-shadow: 0 0 0 14px rgba(168, 63, 208, 0); } 100% { box-shadow: 0 0 0 0 rgba(168, 63, 208, 0); } }
+@media (max-width: 900px) { .dash .beacon-chip { right: 16px; bottom: calc(156px + env(safe-area-inset-bottom)); } }
+@media print { .beacon-chip { display: none; } }
+
+/* Beacon on the homepage (beacon-home.tsx): the guided helper, no AI. Phones: above the sticky "Analyse" bar. */
+.bhome-fab { z-index: 61; }
+.bhome-fab.open { background: #1f1640; color: #fff; }
+.bhome-chip-wrap { z-index: 61; }
+.bhome-pop { position: fixed; right: 20px; bottom: 84px; z-index: 61; display: flex; flex-direction: column; width: min(380px, calc(100vw - 40px)); height: min(560px, calc(100dvh - 120px)); border-radius: 22px; background: #fff; color: #1f1640; border: 1px solid #e4daf7; box-shadow: 0 30px 70px -20px rgba(52, 23, 95, .5); overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) { .bhome-pop { animation: beacon-in .22s cubic-bezier(.2, .8, .2, 1) both; transform-origin: 100% 100%; } }
+.bhome-head { display: flex; align-items: center; gap: .7rem; padding: .85rem .8rem .85rem 1rem; background: linear-gradient(135deg, #7b3fe0 0%, #a83fd0 55%, #d0418f 100%); color: #fff; }
+.bhome-badge { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: rgba(255, 255, 255, .18); }
+.bhome-title { display: grid; line-height: 1.2; flex: 1; min-width: 0; }
+.bhome-title b { font-size: 1rem; }
+.bhome-title span { font-size: .8rem; opacity: .85; }
+.bhome-x { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .14); color: #fff; cursor: pointer; }
+.bhome-x:hover { background: rgba(255, 255, 255, .26); }
+.bhome-x:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bhome-log { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 1rem .9rem .6rem; display: flex; flex-direction: column; gap: .7rem; background: #faf8ff; }
+.bhome-row { display: flex; gap: .5rem; align-items: flex-end; }
+.bhome-row.me { justify-content: flex-end; }
+.bhome-av { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #efe7ff; color: #7b3fe0; }
+.bhome-msg { max-width: 85%; margin: 0; padding: .6rem .8rem; border-radius: 16px 16px 16px 4px; background: #fff; border: 1px solid #ebe3fa; font-size: .9rem; line-height: 1.5; }
+.bhome-msg p { margin: 0; }
+.bhome-row.me .bhome-msg { border-radius: 16px 16px 4px 16px; background: #7b3fe0; border-color: #7b3fe0; color: #fff; }
+.bhome-link { display: inline-block; margin-top: .4rem; font-weight: 700; color: #6a2fd0; text-decoration: none; }
+.bhome-link:hover { text-decoration: underline; }
+.bhome-quick { display: flex; flex-wrap: wrap; gap: .4rem; padding-left: 36px; }
+.bhome-chip { padding: .45rem .75rem; border-radius: 999px; border: 1px solid #d9c9f7; background: #fff; color: #5a28b8; font: inherit; font-size: .84rem; font-weight: 600; cursor: pointer; text-align: left; }
+.bhome-chip:hover { background: #f3ecff; border-color: #b99af0; }
+.bhome-chip:focus-visible, .bhome-link:focus-visible { outline: 2px solid #7b3fe0; outline-offset: 2px; }
+.bhome-form { padding: .7rem .9rem .9rem; border-top: 1px solid #eee7fa; background: #fff; }
+.bhome-form label { display: block; margin-bottom: .35rem; font-size: .78rem; font-weight: 700; color: #5c5078; }
+.bhome-field { display: flex; gap: .4rem; }
+.bhome-field input { flex: 1; min-width: 0; height: 42px; padding: 0 .8rem; border: 1px solid #d9cdf2; border-radius: 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; }
+.bhome-field input:focus { outline: 2px solid #7b3fe0; outline-offset: 0; border-color: transparent; }
+.bhome-field button { height: 42px; padding: 0 1rem; border: 0; border-radius: 12px; background: #7b3fe0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.bhome-field button:hover { background: #6a2fd0; }
+.bhome-err { margin: .4rem 0 0; font-size: .8rem; color: #b42318; }
+@media (max-width: 900px) { .bhome-fab { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } .bhome-chip-wrap { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); } }
+@media (max-width: 760px) {
+  .bhome-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .bhome-chip-wrap { bottom: calc(136px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+  .bhome-pop { inset: auto 0 0 0; width: auto; height: min(82dvh, 620px); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+  .bhome-fab.open { display: none; }
+}
+/* Guests also get the "Need a developer?" pill (hire-nudge.tsx) in that corner: Beacon stacks above it. */
+@media (min-width: 761px) {
+  body:has(.hn-float) .bhome-fab { bottom: 90px; }
+  body:has(.hn-float) .bhome-chip-wrap { bottom: 148px; }
+  body:has(.hn-float) .bhome-pop { bottom: 150px; height: min(560px, calc(100dvh - 180px)); }
+}
+@media print { .bhome-fab, .bhome-pop { display: none; } }
+
 /* The dashboard sidebar is a fixed bottom bar up to 900px, so the Ask button and the widget sit above it. */
 @media (max-width: 900px) {
   .dash .asst { height: calc(100dvh - 190px - env(safe-area-inset-bottom)); min-height: 420px; }

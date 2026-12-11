@@ -4,7 +4,7 @@ import type { Ga4Data } from "./ga4-insights";
 
 /* Client-safe: a Google Tag Manager container's published (live) version as Pagelyt keeps it, and the audit run on
    it, checked against the site's Analytics and Google Ads numbers and what the scan saw on the homepage. Read by the
-   Tracking setup section of the Analytics tab, the AI insights, Ask Pagelyt, the MCP tool and the PDF. */
+   Tracking setup section of the Analytics tab, the AI insights, Beacon, the MCP tool and the PDF. */
 
 export type GtmTagKind = "google-tag" | "ga4-event" | "ads-conversion" | "ads-remarketing" | "floodlight" | "conversion-linker" | "ua" | "html" | "image" | "template" | "other";
 

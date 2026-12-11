@@ -24,6 +24,7 @@ import { LeadModal, type ScanProblem, type ScanStart } from "./lead-modal";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import { sessionFresh } from "@/lib/session-age";
 import { track } from "@/lib/analytics";
+import { BeaconHome } from "./beacon-home";
 
 const BASE: ModScore[] = [
   { name: "Website health", score: 92 },
@@ -36,7 +37,7 @@ const BASE: ModScore[] = [
 
 
 export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
-  const [url, setUrl] = useState("");
+  const [urlNow, setUrl] = useState("");
   const [host, setHost] = useState("");
   const router = useRouter();
   const [modal, setModal] = useState(false);
@@ -48,8 +49,11 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
   // Scroll reveal ([data-r]) and the .js class come from RevealHost in the root layout.
 
-  const openModal = async (e: React.FormEvent) => {
-    e.preventDefault();
+  /** `typed`: an address from elsewhere (Beacon's "Check my site" box) instead of the hero form's. */
+  const openModal = async (e: React.FormEvent | null, typed?: string) => {
+    e?.preventDefault();
+    const url = typed ?? urlNow;
+    if (typed !== undefined) setUrl(typed);
     if (!url.trim().includes(".")) {
       setError("Enter a full address such as https://example.com");
       return;
@@ -63,7 +67,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
     if (token) {
       setRunning(true);
       setModal(true);
-      const problem = await startScan({ lead: null, token, after: "dashboard" });
+      const problem = await startScan({ lead: null, token, after: "dashboard" }, url);
       if (problem?.code === "signed_out") {
         // The saved session is no longer valid: drop it and show the login / sign-up form instead.
         await supabaseBrowser()?.auth.signOut({ scope: "local" });
@@ -83,7 +87,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
   /* Runs the scan with the visitor's details, then opens their dashboard. A brand-new account that still has to
      enter its email code goes to its (locked) dashboard at once, and the scan carries on from there. */
-  const startScan = async ({ lead, turnstile, ticket, token }: ScanStart): Promise<ScanProblem | null> => {
+  const startScan = async ({ lead, turnstile, ticket, token }: ScanStart, url = urlNow): Promise<ScanProblem | null> => {
     track("scan_url_submitted", { source: "home", signed_in: !!token, has_lead: !!lead });
     try {
       const res = await fetch("/api/scan", {
@@ -109,6 +113,9 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
     }
   };
 
+  // Beacon's "Check my site" box runs the hero's scan flow with its address.
+  const beaconScan = (u: string) => void openModal(null, u);
+
   const note = error || "Free to start. No complicated setup. No technical expertise required.";
 
   const renderForm = (id: string, cls = "url-form") => (
@@ -121,7 +128,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
         type="text"
         inputMode="url"
         placeholder="https://yourwebsite.com"
-        value={url}
+        value={urlNow}
         onChange={(e) => setUrl(e.target.value)}
       />
       <Button variant="slide-icon" tone="solid" size="lg" type="submit" className="url-cta">
@@ -185,7 +192,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
 
       <LeadModal
         open={modal}
-        url={url.trim()}
+        url={urlNow.trim()}
         host={host}
         running={running}
         onClose={() => setModal(false)}
@@ -319,6 +326,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
       <TrustRow />
       <SiteFooter />
       <StickyCta onGo={goAnalyse} />
+      <BeaconHome onScan={beaconScan} />
     </main>
   );
 }

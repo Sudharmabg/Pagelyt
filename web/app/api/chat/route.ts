@@ -15,7 +15,7 @@ import { impactBrief, type ImpactData } from "@/lib/google/impact-insights";
 import { canUseGoogle, getCache, getLink, siteForHost } from "@/lib/google/store";
 import { addMessage, createThread, deleteMessage, getThread, titleFrom, touchThread, validUuid } from "@/lib/ai/chat-store";
 
-/* Pagelyt Assistant. Signed in, about one of your own reports. Streams plain text; the sources
+/* Beacon (Pagelyt's chat helper). Signed in, about one of your own reports. Streams plain text; the sources
    used are in the x-chat-sources header (URI-encoded JSON).
    Each question and answer is saved to a thread for this site (migration 0015): send threadId to carry on one, or
    none to start a new one. x-chat-thread names the thread and x-chat-answer the answer's id (for thumbs up/down).
@@ -28,8 +28,8 @@ const no = (error: string, status: number, extra: Record<string, unknown> = {}) 
 
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
-  if (!user) return no("Please sign in to use the assistant.", 401);
-  if (!chatOn()) return no("The assistant isn't switched on yet (OPENAI_API_KEY is not set).", 503);
+  if (!user) return no("Please sign in to ask Beacon.", 401);
+  if (!chatOn()) return no("Beacon isn't switched on yet (OPENAI_API_KEY is not set).", 503);
 
   const body = (await req.json().catch(() => ({}))) as { scanId?: unknown; messages?: unknown; threadId?: unknown; finding?: unknown; replace?: unknown };
   const turns = cleanTurns(body.messages);
@@ -53,7 +53,7 @@ export async function POST(req: Request) {
     stream = await streamAnswer(instructions, turns, req.signal);
   } catch (e) {
     console.error("chat", e instanceof Error ? e.message : e);
-    return no("The assistant couldn't answer just now. Please try again.", 502);
+    return no("Beacon couldn't answer just now. Please try again.", 502);
   }
 
   // Save the question now and the answer once it has streamed (or what there was of it, if stopped).

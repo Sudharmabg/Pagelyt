@@ -26,11 +26,14 @@ import { BreadcrumbBlock, type BreadcrumbItem } from "@/components/avara/Breadcr
 import { ActionModal, ArtCard, OrbitArt, Tile } from "./action-modal";
 import { AGENCY_UPSELL, AgencyModal, useAccount } from "./agency-modal";
 import { Assistant } from "./assistant";
+import { BeaconIcon } from "../beacon-icon";
+import { beaconTip } from "@/lib/beacon-tips";
+import { markBeaconSeen, readStored, useBeaconSeen } from "../beacon-seen";
 import { McpCard } from "./mcp-card";
 import { GoogleData, type GoogleTab } from "./google-data";
 import type { AiTab } from "./ai-insights";
 import { AiOverviewCard } from "./analytics-data";
-import { pushScanContext, scoreBand } from "@/lib/analytics";
+import { pushScanContext, scoreBand, track } from "@/lib/analytics";
 import { useGoogle } from "./use-google";
 import { byTraffic, trafficMap } from "@/lib/google/gsc-insights";
 import { visitsMap } from "@/lib/google/ga4-insights";
@@ -247,7 +250,7 @@ const INSIGHTS: Section[] = [
 
 /* Pagelyt's star features: highlighted in the sidebar and as the strip under the score on Overview. */
 const STAR: Section[] = [
-  { id: "assistant", label: "Ask Pagelyt", icon: "chat", text: "Ask anything about improving this site. Answers come from this report, our fix guides and our blog." },
+  { id: "assistant", label: "Beacon", icon: "chat", text: "Beacon, your website helper: ask anything about improving this site. Answers come from this report, our fix guides and our blog." },
   { id: "wcag", label: "WCAG checklist", icon: "accessibility", text: "Every WCAG 2.2 Level A and AA success criterion for this site: which fail, which our checks found no issues with, and which need a person to check." },
   { id: "monitor", label: "Save & monitor", icon: "monitor", text: "Keep this report in your account, rescan on a schedule and get uptime checks and email alerts." },
   { id: "google", label: "Google data", icon: "google", text: "Connect Search Console, Analytics and Google Ads for an overall view of your traffic: what's growing or dropping and why, AI steps to grow it, and the real clicks, visitors and ad spend behind each issue." },
@@ -306,7 +309,7 @@ function pitchFor(id: Extra, r: { open: Finding[]; high: number; overall: number
   const score = (k: ModuleKey) => r.modules.find((m) => m.key === k)?.score ?? 100;
   switch (id) {
     case "assistant":
-      return { hook: r.high ? `${plural(r.high, "important issue")}, explained` : "Questions about this report?", text: "Ask what to fix first and how.", cta: "Ask Pagelyt", weight: r.high ? 3.5 : 2 };
+      return { hook: r.high ? `${plural(r.high, "important issue")}, explained` : "Questions about this report?", text: "Ask what to fix first and how.", cta: "Ask Beacon", weight: r.high ? 3.5 : 2 };
     case "wcag":
       return r.wcagFail
         ? { hook: `${plural(r.wcagFail, "WCAG criterion", "WCAG criteria")} failing`, text: "See what blocks Level AA, rule by rule.", cta: "Open the checklist", weight: 3 }
@@ -397,7 +400,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
   const router = useRouter();
   const [palette, setPalette] = useState(false);
   const [help, setHelp] = useState(false);
-  const [chat, setChat] = useState(false); // the small Ask Pagelyt widget, bottom right
+  const [chat, setChat] = useState(false); // the small Beacon chat widget, bottom right
   const siteId = useSiteId(scan.host, access === "owner");
   const google = useGoogle(siteId, access === "owner");
   // Marking issues fixed (or reopening them) records them on the server; reload the fix impact once the save is in.
@@ -541,6 +544,29 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
     root.classList.add("asst-lock");
     return () => root.classList.remove("asst-lock");
   }, [chatSheet]);
+  /* Beacon's proactive tip for this view (lib/beacon-tips.ts): the Ask button pulses and a preview chip shows it until
+     the owner opens the chat or dismisses the chip. Seen views are remembered per report, so a new scan brings tips back. */
+  const tip = useMemo(() => (access === "owner" ? beaconTip({ ...scan, findings: remaining }, view) : null), [access, scan, remaining, view]);
+  const tipKey = view === "all" ? "overview" : String(view);
+  const seenKey = `beacon-seen:${scan.id}`;
+  const seenRaw = useBeaconSeen(() => readStored(seenKey) ?? "[]", null); // null until the browser has read it
+  const seenTips = useMemo(() => {
+    try {
+      const v: unknown = seenRaw == null ? null : JSON.parse(seenRaw);
+      return Array.isArray(v) ? (v as string[]) : seenRaw == null ? null : [];
+    } catch {
+      return [];
+    }
+  }, [seenRaw]);
+  const markTipSeen = () => {
+    if (seenTips && !seenTips.includes(tipKey)) markBeaconSeen(seenKey, JSON.stringify([...seenTips, tipKey]));
+  };
+  const tipFresh = !!tip && view !== "assistant" && !chat && !!seenTips && !seenTips.includes(tipKey);
+  const openBeacon = (from: "fab" | "chip") => {
+    if (!chat) track("beacon_open", { where: "dashboard", from, view: tipKey, had_tip: tipFresh });
+    markTipSeen();
+    setChat((c) => !c);
+  };
   const setView = useCallback((v: View) => {
     const q = new URLSearchParams(window.location.search);
     q.delete("tool");
@@ -1099,7 +1125,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
     else if (s.id === "wcag") content = <WcagPanel findings={remaining} wcag={scan.wcag} onFinding={openFinding} />;
     else if (s.id === "rankings") content = <Rankings ctx={rankCtx} tab={rankTab} onTab={(t) => setView(t)} start={rankTab === "google-rank-checker" ? rankStart : null} suggest={rankIdeas} />;
     else if (!owner) content = signInNote;
-    else if (s.id === "assistant") content = access === "owner" ? <Assistant key={scan.id} scan={scan} paid={!!acct?.paid} /> : empty("The assistant needs accounts, which aren't switched on here.");
+    else if (s.id === "assistant") content = access === "owner" ? <Assistant key={scan.id} scan={scan} paid={!!acct?.paid} tip={beaconTip({ ...scan, findings: remaining }, "overview")} /> : empty("The assistant needs accounts, which aren't switched on here.");
     else if (s.id === "google")
       content = access === "owner" ? (
         <GoogleData g={google} scan={scan} siteId={siteId} findings={remaining} onSave={() => setView("monitor")} onOpenFinding={openFinding} tab={gTab} onTab={setGTab} ai={gAi} onAi={setGAi} />
@@ -1397,12 +1423,12 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
         </main>
       </div>
       {/* The small chat widget: the report stays visible and scrollable behind it on wide screens; on phones it
-          opens as a sheet. It shares its conversation with the full Ask Pagelyt view (Expand opens that view). */}
+          opens as a sheet. It shares its conversation with the full Beacon view (Expand opens that view). */}
       {access === "owner" && view !== "assistant" && chat && (
         <div
           className="asst-pop"
           role="dialog"
-          aria-label="Ask Pagelyt"
+          aria-label="Beacon"
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               setChat(false);
@@ -1415,6 +1441,7 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
             scan={scan}
             paid={!!acct?.paid}
             mini
+            tip={tip}
             onClose={() => setChat(false)}
             onExpand={() => {
               setChat(false);
@@ -1423,10 +1450,21 @@ export function Dashboard({ scan, history, savedFixed, shots, canEmail }: { scan
           />
         </div>
       )}
+      {access === "owner" && view !== "assistant" && tipFresh && tip && (
+        <div className="beacon-chip" key={tipKey}>
+          <button type="button" className="beacon-chip-t" onClick={() => openBeacon("chip")}>
+            <b>Beacon</b>
+            <span>{tip.text}</span>
+          </button>
+          <button type="button" className="beacon-chip-x" aria-label="Dismiss Beacon's tip" onClick={() => { track("beacon_tip_dismiss", { where: "dashboard", view: tipKey }); markTipSeen(); }}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+      )}
       {access === "owner" && view !== "assistant" && (
-        <button type="button" className={`asst-fab${chat ? " open" : ""}`} onClick={() => setChat((c) => !c)} aria-expanded={chat} aria-label={chat ? "Close the chat" : "Ask Pagelyt about this report"}>
-          {chat ? <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg> : <AreaIcon k="chat" size={20} />}
-          <span>{chat ? "Close" : "Ask"}</span>
+        <button type="button" className={`asst-fab${chat ? " open" : ""}${tipFresh ? " beacon-pulse" : ""}`} onClick={() => openBeacon("fab")} aria-expanded={chat} aria-label={chat ? "Close Beacon" : tipFresh && tip ? `Ask Beacon. Tip: ${tip.text}` : "Ask Beacon about this report"}>
+          {chat ? <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg> : <BeaconIcon size={20} />}
+          <span>{chat ? "Close" : "Ask Beacon"}</span>
         </button>
       )}
     </div>

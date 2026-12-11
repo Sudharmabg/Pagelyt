@@ -1,6 +1,6 @@
 import { live, rest } from "@/lib/scan/store";
 
-/* Saved Ask Pagelyt conversations (migration 0015). Threads belong to one user and one website (host), so they
+/* Saved Beacon conversations (migration 0015). Threads belong to one user and one website (host), so they
    survive rescans. Every function takes the user id and only touches that user's rows. Server only.
    Without Supabase env vars an in-memory store keeps `npm run dev` working (lost on restart). */
 
