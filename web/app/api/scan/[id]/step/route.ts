@@ -1,3 +1,5 @@
+import { clientIp } from "@/lib/auth";
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { ScanError, TestCut, advanceScan } from "@/lib/scan";
 import { runnerOf } from "@/lib/scan/runner";
 
@@ -7,6 +9,8 @@ import { runnerOf } from "@/lib/scan/runner";
    the browser tab driving the scan. `busy: true` in the answer: someone else is running this stage right now. */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
+  const limited = await guard(LIMITS.step(clientIp(req), id));
+  if (limited) return limited;
   try {
     return Response.json(await advanceScan(id, await runnerOf(req)));
   } catch (e) {

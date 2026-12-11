@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { getScanRow, saveSite, storeMode, type Site } from "@/lib/scan/store";
 
@@ -6,6 +7,8 @@ import { getScanRow, saveSite, storeMode, type Site } from "@/lib/scan/store";
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (storeMode() !== "supabase") return Response.json({ error: "Accounts need Supabase to be configured." }, { status: 501 });
 
   let body: { scanId?: string; cadence?: Site["cadence"]; uptime?: boolean; alerts?: boolean };

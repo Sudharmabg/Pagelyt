@@ -51,6 +51,12 @@ export async function stepScan(id: string, onStage?: (label: string, info: StepI
     } catch {
       res = null;
     }
+    // Too many steps from this address just now: wait, then carry on (counts as a stopped try, so it can't loop forever).
+    if (res?.status === 429) {
+      if (++cuts > MAX_CUTS) return { error: p?.error || "Too many requests. Open the report link again in a few minutes and it will carry on." };
+      await sleep(15_000);
+      continue;
+    }
     // A real answer about the scan (it failed, or there is no such report): stop and say why.
     if (res && p?.error && res.status >= 400 && res.status < 500) return { error: p.error };
     if (!res?.ok || !p) {

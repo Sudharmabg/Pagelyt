@@ -42,6 +42,16 @@ Cloudflare now recommends Workers with static assets for Next.js. Connect the re
    `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `NEXT_PUBLIC_OAUTH_PROVIDERS`
    (the other `NEXT_PUBLIC_*` values are in `wrangler.jsonc`).
 
+## Rate limits
+
+Every API route is limited in two layers: an in-memory counter in each Worker isolate (`lib/memlimit.ts`, free, refuses
+floods without touching the database) and the shared Supabase counter (`rate_limit_hit`). The rules live in
+`lib/ratelimit.ts` (`LIMITS`). When Supabase can't be reached, limits block by default, so OpenAI, rendering and
+scans never run unlimited; cheap routes opt out with `{ failClosed: false }`. IPv6 callers are counted per /64.
+
+Run `supabase/migrations/0029_rate_limit_atomic.sql` in the SQL editor: it makes the counter atomic (parallel requests
+can't slip past a limit) and stops each call from sweeping the whole table. The code works before it runs.
+
 ## Google rank checker (live search results)
 
 The `/tools/google-rank-checker` tool reads live search results from providers' **free** monthly allowances only. Nothing is billed: each provider is counted and skipped once its allowance is used up.

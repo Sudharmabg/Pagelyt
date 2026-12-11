@@ -1,3 +1,4 @@
+import { memHit, memUndo } from "../memlimit";
 import { checkLead, type NewLead } from "../validate";
 import type { ScanResult } from "./types";
 
@@ -63,9 +64,9 @@ export async function rest<T>(path: string, init: RequestInit & { prefer?: strin
 }
 
 /* ---------- dev fallback ---------- */
-type Mem = { scans: Map<string, ScanRow>; leads: unknown[]; hits: Map<string, number[]> };
+type Mem = { scans: Map<string, ScanRow>; leads: unknown[] };
 const g = globalThis as unknown as { __pagelytMem?: Mem };
-const mem = (): Mem => (g.__pagelytMem ??= { scans: new Map(), leads: [], hits: new Map() });
+const mem = (): Mem => (g.__pagelytMem ??= { scans: new Map(), leads: [] });
 
 export function newId(): string {
   const b = crypto.getRandomValues(new Uint8Array(9)); // 72 bits: unguessable, URL-safe
@@ -251,19 +252,21 @@ export async function latestScanForHost(userId: string, host: string): Promise<s
 /** True if the caller is within `limit` hits per `windowSec`. Records the hit.
     If the limiter itself is down it lets the request through, unless `failClosed` is set (used for sign-in and
     sign-up, where an outage must not turn into unlimited password guessing). */
-export async function rateLimit(key: string, limit: number, windowSec: number, opts: { failClosed?: boolean } = {}): Promise<boolean> {
-  if (live()) {
-    try {
-      return await rest<boolean>("rpc/rate_limit_hit", { method: "POST", body: JSON.stringify({ p_key: key, p_limit: limit, p_window_seconds: windowSec }) });
-    } catch {
-      return !opts.failClosed;
-    }
+/** Counts one request against `key` (at most `limit` in `windowSec`). Two layers: this isolate's memory first
+    (lib/memlimit.ts; free, refuses floods with no database call), then the shared Supabase counter.
+    `failClosed` (the default): when Supabase can't be reached, refuse, so nothing that spends money runs unlimited.
+    Pass `{ failClosed: false }` for cheap endpoints that should keep working during an outage.
+    `memoryOnly`: skip Supabase; for loose ceilings on frequent, cheap calls (a per-isolate count, so approximate). */
+export async function rateLimit(key: string, limit: number, windowSec: number, opts: { failClosed?: boolean; memoryOnly?: boolean } = {}): Promise<boolean> {
+  if (!memHit(key, limit, windowSec)) return false;
+  if (!live() || opts.memoryOnly) return true;
+  try {
+    const ok = await rest<boolean>("rpc/rate_limit_hit", { method: "POST", body: JSON.stringify({ p_key: key, p_limit: limit, p_window_seconds: windowSec }) });
+    if (!ok) memUndo(key);
+    return ok;
+  } catch {
+    return opts.failClosed === false;
   }
-  const now = Date.now();
-  const recent = (mem().hits.get(key) ?? []).filter((t) => now - t < windowSec * 1000);
-  if (recent.length >= limit) return false;
-  mem().hits.set(key, [...recent, now]);
-  return true;
 }
 
 /* ---------- saved sites (needs Supabase; no-ops in memory mode) ---------- */

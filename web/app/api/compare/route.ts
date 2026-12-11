@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { createComparison, isPaid } from "@/lib/scan/agency";
 import { getScanRow } from "@/lib/scan/store";
@@ -8,6 +9,8 @@ import { getScanRow } from "@/lib/scan/store";
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!(await isPaid(user.id).catch(() => false))) return Response.json({ error: "Competitor comparison comes with any paid plan.", upgrade: true }, { status: 403 });
 
   let body: { scanId?: unknown; rivalIds?: unknown };

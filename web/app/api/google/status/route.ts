@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { signPrint } from "@/lib/google/crypto";
 import { googleOn } from "@/lib/google/oauth";
@@ -29,6 +30,8 @@ const view = <T,>(c: CacheRow<T> | null) => (c ? { data: c.data, error: c.error,
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "Please sign in first." }, { status: 401, headers: H });
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   const configured = googleOn() && live();
   const allowed = await canUseGoogle(user.id);
   const conn = configured ? await getConnection(user.id) : null;

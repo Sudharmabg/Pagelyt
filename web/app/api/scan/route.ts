@@ -7,7 +7,10 @@ import { isPaid } from "@/lib/scan/agency";
 import { createScan, getSite, latestScanForHost, live, rateLimit, recentScanId, saveLead, validateLead } from "@/lib/scan/store";
 import { checkTicket } from "@/lib/ticket";
 
+/** Scans an hour: per account when signed in (or just signed up), per IP for anyone signed out, and an overall
+    ceiling per IP so an office or school sharing one address can still scan from several accounts. */
 const PER_HOUR = 10;
+const PER_IP_HOUR = 30;
 const CACHE_SECONDS = 600;
 
 /* Starts a scan: validates, rate-limits, checks who may scan this website, records the lead and creates the row.
@@ -20,9 +23,8 @@ const CACHE_SECONDS = 600;
    without taking it. */
 export async function POST(req: Request) {
   const ip = clientIp(req);
-  if (!(await rateLimit(`scan:${ip}`, PER_HOUR, 3600))) {
-    return Response.json({ error: "Free scan limit reached. Please try again in an hour." }, { status: 429 });
-  }
+  const limitHit = () => Response.json({ error: "Free scan limit reached. Please try again in an hour." }, { status: 429, headers: { "retry-after": "3600" } });
+  if (!(await rateLimit(`scan:ip:${ip}`, PER_IP_HOUR, 3600))) return limitHit();
 
   let body: { url?: unknown; lead?: Record<string, unknown>; turnstile?: unknown; ticket?: unknown; siteId?: unknown; purpose?: unknown; fresh?: unknown };
   try {
@@ -61,6 +63,7 @@ export async function POST(req: Request) {
   const host = url.hostname.replace(/^www\./, "");
   const domain = rootDomain(host);
   const ownerId = user?.id ?? newUserId;
+  if (!(await rateLimit(ownerId ? `scan:web:u:${ownerId}` : `scan:anon:${ip}`, PER_HOUR, 3600))) return limitHit();
 
   // Who may scan this website?
   try {

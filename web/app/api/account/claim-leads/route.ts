@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { reply } from "@/lib/gotrue";
 import { claimScansByEmail, live } from "@/lib/scan/store";
@@ -7,6 +8,8 @@ import { claimScansByEmail, live } from "@/lib/scan/store";
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user || !user.email) return reply({ error: "Please sign in first." }, 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!user.verified) return reply({ error: "Please confirm your email first." }, 403);
   if (!live()) return reply({ scans: [] });
   try {

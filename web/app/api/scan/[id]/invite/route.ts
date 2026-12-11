@@ -1,4 +1,5 @@
-import { isAdmin, userFromRequest } from "@/lib/auth";
+import { clientIp, isAdmin, userFromRequest } from "@/lib/auth";
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { rootDomain } from "@/lib/domain";
 import { claimDomain } from "@/lib/owners";
 import { getScanRow, live, rest, saveSite } from "@/lib/scan/store";
@@ -11,6 +12,8 @@ import { getScanRow, live, rest, saveSite } from "@/lib/scan/store";
    works like any other report link), "wait" (still scanning) or "unverified". */
 export async function POST(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
+  const limited = await guard(LIMITS.invite(clientIp(req)), { failClosed: false });
+  if (limited) return limited;
   const row = live() ? await getScanRow(id).catch(() => null) : null;
   if (!row || !row.invite) return Response.json({ error: "Report not found." }, { status: 404 });
   const q = `scans?id=eq.${encodeURIComponent(row.id)}`;

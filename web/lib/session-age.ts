@@ -6,7 +6,7 @@
 export const SESSION_DAYS = 7;
 const MAX_MS = SESSION_DAYS * 86_400_000;
 
-function payload(token: string): Record<string, unknown> | null {
+export function payload(token: string): Record<string, unknown> | null {
   const part = token.split(".")[1];
   if (!part) return null;
   try {

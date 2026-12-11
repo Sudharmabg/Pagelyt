@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { listProperties } from "@/lib/google/gsc";
 import { listGa4Properties } from "@/lib/google/ga4";
@@ -14,6 +15,8 @@ const no = (error: string, status: number) => Response.json({ error }, { status,
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return no("Please sign in first.", 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!(await canUseGoogle(user.id))) return no("Google data comes with the Professional and Business plans.", 402);
   const body = (await req.json().catch(() => ({}))) as { siteId?: unknown; property?: unknown; product?: unknown };
   if (typeof body.siteId !== "string" || typeof body.property !== "string") return no("Pick a property.", 400);

@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { listThreads } from "@/lib/ai/chat-store";
 import { getScanRow } from "@/lib/scan/store";
@@ -8,6 +9,8 @@ const no = (error: string, status: number) => Response.json({ error }, { status,
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return no("Please sign in first.", 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   const scanId = new URL(req.url).searchParams.get("scanId") ?? "";
   const row = await getScanRow(scanId);
   if (!row || row.user_id !== user.id) return no("Report not found.", 404);

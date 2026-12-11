@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { reply } from "@/lib/gotrue";
 import { getScanRow, latestScanForUser, live, type ScanRow } from "@/lib/scan/store";
@@ -8,6 +9,8 @@ import { toolContext } from "@/lib/scan/tools-context";
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return reply({ error: "Please sign in first." }, 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!live()) return reply({ ctx: null });
 
   const wanted = new URL(req.url).searchParams.get("scan");

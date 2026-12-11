@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { reply } from "@/lib/gotrue";
 import { listKeys } from "@/lib/mcp/keys";
@@ -11,6 +12,8 @@ import { live } from "@/lib/scan/store";
 async function signedIn(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return { error: reply({ error: "Please sign in first." }, 401) };
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return { error: limited };
   if (!live()) return { error: reply({ error: "Connected apps need accounts to be switched on." }, 501) };
   return { user };
 }

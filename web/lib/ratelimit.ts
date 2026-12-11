@@ -2,7 +2,8 @@ import { rateLimit } from "./scan/store";
 
 /* Shared rate-limit helpers for the sign-up and sign-in endpoints. */
 
-export type Rule = { key: string; limit: number; windowSec: number };
+/** `memoryOnly`: a loose per-isolate ceiling with no database call (see rateLimit in lib/scan/store.ts). */
+export type Rule = { key: string; limit: number; windowSec: number; memoryOnly?: boolean };
 
 /** A short SHA-256 fingerprint, so an email address never sits in the rate-limit table in plain text. */
 export async function digest(value: string): Promise<string> {
@@ -14,7 +15,7 @@ export async function digest(value: string): Promise<string> {
     By default the endpoint blocks when the limiter itself is unavailable. */
 export async function guard(rules: Rule[], opts: { failClosed?: boolean } = { failClosed: true }): Promise<Response | null> {
   for (const r of rules) {
-    if (!(await rateLimit(r.key, r.limit, r.windowSec, opts))) {
+    if (!(await rateLimit(r.key, r.limit, r.windowSec, { ...opts, memoryOnly: r.memoryOnly }))) {
       return Response.json(
         { error: "Too many attempts. Please wait a little and try again." },
         { status: 429, headers: { "retry-after": String(r.windowSec), "cache-control": "no-store" } }
@@ -94,6 +95,26 @@ export const LIMITS = {
     { key: `rendb:u:${user}`, limit: 60, windowSec: 3600 },
     { key: `rendb:ip:${ip}`, limit: 80, windowSec: 3600 },
   ],
+  /** Scan steps: anyone with a report link may drive it, so per IP and per report. A scan is about 10 steps, plus
+      retries and a poll every 4 seconds while another tab runs it. */
+  step: (ip: string, scan: string): Rule[] => [
+    { key: `step:ip:${ip}`, limit: 300, windowSec: 600 },
+    { key: `step:scan:${scan}`, limit: 200, windowSec: 600 },
+  ],
+  /** "Try again" on a skipped stage: re-runs paid work (PageSpeed, page rendering). */
+  recheck: (ip: string, scan: string): Rule[] => [
+    { key: `recheck:scan:${scan}`, limit: 10, windowSec: 3600 },
+    { key: `recheck:ip:${ip}`, limit: 30, windowSec: 3600 },
+  ],
+  /** Opening an admin's shared report. */
+  invite: (ip: string): Rule[] => [{ key: `invite:ip:${ip}`, limit: 30, windowSec: 600 }],
+  /** Revoking an OAuth token (an app disconnecting). */
+  revoke: (ip: string): Rule[] => [{ key: `oauthrev:ip:${ip}`, limit: 60, windowSec: 3600 }],
+  /** Google's redirect back after connecting an account. */
+  googleCallback: (ip: string): Rule[] => [{ key: `gcallback:ip:${ip}`, limit: 30, windowSec: 600 }],
+  /** A loose ceiling for signed-in pages that only read or save the person's own data (memory only: no database
+      call, so the dashboard's many small requests stay free). */
+  user: (user: string): Rule[] => [{ key: `user:${user}`, limit: 120, windowSec: 60, memoryOnly: true }],
   resend: (ip: string, email: string): Rule[] => [
     { key: `resend:em:min:${email}`, limit: 1, windowSec: 60 },
     { key: `resend:em:hr:${email}`, limit: 5, windowSec: 3600 },

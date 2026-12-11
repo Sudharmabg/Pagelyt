@@ -1,4 +1,6 @@
+import { clientIp } from "@/lib/auth";
 import { readState } from "@/lib/google/crypto";
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { exchangeCode, googleOn, redirectUri, SCOPES } from "@/lib/google/oauth";
 import { listProperties, matchProperty } from "@/lib/google/gsc";
 import { listGa4Properties, matchGa4Property } from "@/lib/google/ga4";
@@ -20,6 +22,7 @@ export async function GET(req: Request) {
   const tab = ga || gtm ? "&gtab=analytics" : ads ? "&gtab=ads" : "";
   const back = (status: string) => Response.redirect(new URL(st ? `/dashboard/${encodeURIComponent(st.r)}?view=google${tab}&google=${ga ? "ga4" : ads ? "ads" : gtm ? "gtm" : ""}${status}` : `/account?google=${status}`, url.origin), 302);
   if (!st) return back("expired");
+  if (await guard(LIMITS.googleCallback(clientIp(req)), { failClosed: false })) return back("failed");
   if (url.searchParams.get("error")) return back("cancelled");
   const code = url.searchParams.get("code");
   if (!code || !googleOn()) return back("failed");

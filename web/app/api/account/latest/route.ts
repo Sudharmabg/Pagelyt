@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { reply } from "@/lib/gotrue";
 import { latestScanForUser, live } from "@/lib/scan/store";
@@ -7,6 +8,8 @@ import { latestScanForUser, live } from "@/lib/scan/store";
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return reply({ error: "Please sign in first." }, 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!live()) return reply({ report: null });
   try {
     const row = await latestScanForUser(user.id);

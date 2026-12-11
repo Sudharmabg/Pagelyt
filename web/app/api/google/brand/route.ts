@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { brandFor } from "@/lib/google/gsc";
 import { cleanBrandTerms } from "@/lib/google/gsc-insights";
@@ -13,6 +14,8 @@ const no = (error: string, status: number) => Response.json({ error }, { status,
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return no("Please sign in first.", 401);
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   if (!(await canUseGoogle(user.id))) return no("Google data comes with the Professional and Business plans.", 402);
   const body = (await req.json().catch(() => ({}))) as { siteId?: unknown; terms?: unknown };
   if (typeof body.siteId !== "string") return no("Site missing.", 400);

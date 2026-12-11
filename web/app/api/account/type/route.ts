@@ -1,3 +1,4 @@
+import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { getAccount, setAccountType, type AccountType } from "@/lib/scan/agency";
 
@@ -6,6 +7,8 @@ import { getAccount, setAccountType, type AccountType } from "@/lib/scan/agency"
 export async function GET(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   try {
     return Response.json(await getAccount(user.id));
   } catch {
@@ -16,6 +19,8 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await userFromRequest(req);
   if (!user) return Response.json({ error: "Please sign in first." }, { status: 401 });
+  const limited = await guard(LIMITS.user(user.id));
+  if (limited) return limited;
   let type: unknown;
   try {
     type = ((await req.json()) as { type?: unknown }).type;
