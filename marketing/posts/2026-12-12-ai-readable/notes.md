@@ -12,8 +12,10 @@ Hook A (story), approved. Comment keyword: CHECK.
   OpenAI crawler overview (platform.openai.com/docs/bots) and Vercel "The rise of the AI crawler" (Dec 2024).
 
 ## Files
-`reel-voice.mp4` (Instagram, 34.8 s, voice + sfx), `reel-linkedin.mp4` (`?li&nosfx`, 52.1 s), `reel-captions.mp4` (`?captions&nosfx`, 34.8 s, Peerlist/X),
-`peerlist-16x9.mp4`, `cover.png`, `cover-linkedin.png`. Checks: −13.9 LUFS, −1.5 dBTP on all cuts.
+`reel-voice.mp4` (Instagram, 24.2 s, voice + sfx, +10%), `reel-linkedin.mp4` (`?li&nosfx`, 39.7 s, +7%), `reel-captions.mp4` (`?li&captions&nosfx`, 39.7 s, LinkedIn voice with captions, for Peerlist/X),
+`peerlist-16x9.mp4`, `cover.png`, `cover-linkedin.png`. Checks: about −14 LUFS, −1.5 dBTP on all cuts.
+
+Revision (12 Dec): cut to 25 s (Instagram) and 40 s (LinkedIn, Peerlist) by tightening both scripts.
 
 ## Scenes
 1. Product cards snap in, VS pulses, "ChatGPT only names one." slams; Velura greys out, Dewkind lifts.

@@ -1,7 +1,7 @@
-# LinkedIn: same hook, fuller sentences, +2%.
-Two skincare brands. Same price. Same reviews. [pause] But ChatGPT only names one of them.
-Ask it for the best serum under five hundred rupees, and Dewkind shows up. Velura doesn't.
-Velura's website looks great to a shopper. [pause] To an AI crawler, it's almost empty.
-Three common reasons. [pause] One. Robots dot T X T blocks ChatGPT's search bot. [pause] Two. Product details only load with JavaScript, which AI crawlers usually don't run. [pause] Three. There are no plain answers on price, shipping or ingredients.
-Fixing these won't guarantee a mention. [pause] But if AI can't read your site, it can't recommend you.
-Comment check, and I'll tell you what AI sees on your site.
+# LinkedIn (and Peerlist with captions): 40 s cut, fuller sentences, +7%.
+Two skincare brands, same price, same reviews. But ChatGPT only names one.
+Ask for the best serum under five hundred. Dewkind shows up, Velura doesn't.
+Velura looks great to a shopper, but to an AI crawler, it's almost empty.
+Three reasons. Robots dot T X T blocks ChatGPT's search bot, product details need JavaScript, which AI crawlers usually skip, and there are no plain answers on price or shipping.
+Fixing these won't guarantee a mention, but if AI can't read your site, it can't recommend you.
+Comment check to see what AI sees on your site.
