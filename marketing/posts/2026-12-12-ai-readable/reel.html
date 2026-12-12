@@ -25,6 +25,16 @@
   .prod .meta { display:flex; justify-content:center; gap:22px; margin:16px 0 30px; font:700 34px/1 Inter; color:var(--body); }
   .prod .meta i { font-style:normal; color:#e6a400; }
   .vs { position:absolute; left:50%; top:110px; width:110px; height:110px; margin-left:-55px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font:900 44px/1 Archivo; box-shadow:0 0 0 10px var(--bg), 0 20px 40px rgba(18,48,63,.25); z-index:2; }
+  .prod { position:relative; z-index:1; }
+  .burst { position:absolute; width:760px; height:760px; border-radius:50%; pointer-events:none;
+    background:repeating-conic-gradient(rgba(104,206,167,.42) 0 7deg, transparent 7deg 18deg);
+    -webkit-mask:radial-gradient(circle, #000 18%, transparent 68%); mask:radial-gradient(circle, #000 18%, transparent 68%); }
+  .burst.p { background:repeating-conic-gradient(rgba(186,138,255,.42) 0 7deg, transparent 7deg 18deg); }
+  .tw { position:absolute; width:46px; height:46px; z-index:3; pointer-events:none; }
+  .shine { position:absolute; top:0; bottom:0; width:120px; background:linear-gradient(100deg, transparent, rgba(255,255,255,.85), transparent); pointer-events:none; }
+  .pick { position:relative; overflow:hidden; }
+  .scan { position:absolute; left:0; right:0; height:120px; pointer-events:none;
+    background:linear-gradient(180deg, transparent, rgba(186,138,255,.28) 70%, rgba(186,138,255,.9) 96%, transparent); }
   .hk1 { font:700 56px/1.15 Inter; color:var(--body); max-width:900px; }
   .hk2 { font:900 132px/.95 Archivo; font-variation-settings:"wdth" 78; letter-spacing:-.03em; color:var(--ink); max-width:960px; }
   .hk2 .red { color:var(--purple); }
@@ -98,6 +108,8 @@
   <section class="scene" id="sc1"><div class="block tight">
     <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
     <div class="pair" id="pair" data-own>
+      <div class="burst" id="burst" style="left:322px;top:-162px"></div>
+      <svg class="tw" style="left:470px;top:-20px"><use href="#spark"/></svg><svg class="tw" style="left:900px;top:30px"><use href="#spark"/></svg><svg class="tw" style="left:920px;top:330px"><use href="#spark"/></svg><svg class="tw" style="left:500px;top:400px"><use href="#spark"/></svg>
       <div class="prod" id="pV"><div class="pshot" style="background:#efe6ff"><svg><use href="#bottleV"/></svg></div><b>Velura</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
       <div class="vs" id="vs">VS</div>
       <div class="prod" id="pD"><div class="pshot" style="background:#e1f6ec"><svg><use href="#bottleD"/></svg></div><b>Dewkind</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
@@ -115,7 +127,7 @@
       <div class="ask"><span id="askT"></span></div>
       <div class="ans">
         <h4><svg><use href="#spark"/></svg>AI answer</h4>
-        <div class="pick yes" id="pkD"><i style="background:var(--green)">✓</i><div>Dewkind Glow Serum<small>₹499 · vitamin C · ships in 2 days</small></div></div>
+        <div class="pick yes" id="pkD"><b class="shine" id="shine"></b><i style="background:var(--green)">✓</i><div>Dewkind Glow Serum<small>₹499 · vitamin C · ships in 2 days</small></div></div>
         <div class="pick no" id="pkV"><i style="background:#d9c9bb">?</i><div>Velura<small>not mentioned</small></div></div>
       </div>
     </div>
@@ -136,6 +148,7 @@
       <div class="face back">
         <div class="bar"><i></i><i></i><i></i><span>velura.in · as an AI crawler reads it</span></div>
         <div class="code">&lt;body&gt;<br>&nbsp;&nbsp;<em>&lt;div id="root"&gt;&lt;/div&gt;</em><br>&nbsp;&nbsp;&lt;script src="app.js"&gt;&lt;/script&gt;<br>&lt;/body&gt;</div>
+        <div class="scan" id="scan"></div>
         <div class="seen"><i><svg><use href="#bot"/></svg></i>No product. No price. No text.</div>
       </div>
     </div></div>
@@ -166,6 +179,7 @@
 
   <!-- 6 · close -->
   <section class="scene" id="sc6"><div class="block">
+    <div class="burst p" id="burst2" data-own style="left:50%;top:50%;margin:-380px 0 0 -380px;position:absolute"></div>
     <div class="brand big" id="endBrand" data-own><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
     <h1 id="endH" data-own><span>Comment</span><br><em>"CHECK"</em></h1>
     <p class="endp" id="endP" data-own>to see what AI sees on your site</p>
@@ -206,6 +220,12 @@ R.on("sc1", (u, len) => { const thumb = u === 0, t2 = at(0, "chatgpt", .55, len)
   $("pD").style.transform += ` translateY(${-8 * g}px) scale(${1 + .03 * g})`;
   $("pD").style.boxShadow = g ? `0 0 0 ${8 * g}px rgba(31,157,107,.35), 0 30px 70px rgba(18,48,63,.14)` : "";
   $("hk2").style.transform = `translateX(${wobble(u, tg + .3, .5, 10)}px)`;
+  const sp = thumb ? 0 : (1 - out(ramp(u, .05, .9))) * 540;
+  document.querySelectorAll(".pshot svg").forEach((b, i) => { b.style.transform = `rotateY(${i ? sp : -sp}deg) translateY(${Math.sin(u * 2.4 + i * 1.6) * 8}px) rotate(${Math.sin(u * 1.8 + i) * 3}deg)`; });
+  $("vs").style.transform += ` rotate(${thumb ? 0 : (1 - out(ramp(u, .35, .95))) * -360}deg)`;
+  $("burst").style.opacity = g; $("burst").style.transform = `rotate(${u * 22}deg) scale(${lerp(.4, 1, out(g))})`;
+  document.querySelectorAll("#pair .tw").forEach((t, i) => { const k = thumb ? 1 : g * (.5 + .5 * Math.sin(u * 5 + i * 1.7));
+    t.style.opacity = k; t.style.transform = `scale(${.4 + .8 * k}) rotate(${u * 120 + i * 45}deg)`; });
 });
 // 2 · the question types; Dewkind lands on its name, Velura's empty slot on its name
 const ASK = "Best serum under ₹500?";
@@ -214,10 +234,17 @@ R.on("sc2", (u, len) => { const td = at(1, "dewkind", .45, len), tv = at(1, "vel
   const a = ramp(u, .1, .4); $("chat").children[1].style.opacity = clamp(a * 1.5);
   const d = ramp(u, td - .1, td + .25); $("pkD").style.opacity = d; $("pkD").style.transform = `scale(${lerp(1.3, 1, back(d))})`;
   const v = ramp(u, tv - .1, tv + .25); $("pkV").style.opacity = v; $("pkV").style.transform = `translateX(${wobble(u, tv + .25, .5, 10)}px)`;
+  document.querySelector(".ans h4 svg").style.transform = `rotate(${u * 180}deg) scale(${1 + .15 * Math.sin(u * 6)})`;
+  $("pkD").querySelector("i").style.transform = `rotate(${(1 - back(d)) * -360}deg)`;
+  $("shine").style.left = `${lerp(-20, 120, ramp(u, td + .25, td + .85))}%`;
+  $("pkV").querySelector("i").style.transform = `rotate(${Math.sin(u * 4) * 14}deg) scale(${v ? 1 + .08 * Math.sin(u * 8) : 1})`;
 });
 // 3 · the shop flips over: what an AI crawler reads
 R.on("sc3", (u, len) => { const tf = at(2, CUE.flip, .45, len) - (LI ? .4 : 0), f = ease(ramp(u, tf, tf + .7));
-  $("flip").style.transform = `rotateY(${180 * f}deg) scale(${1 - Math.sin(f * Math.PI) * .08})`;
+  $("flip").style.transform = `rotateY(${540 * f}deg) scale(${1 - Math.sin(f * Math.PI) * .14})`;
+  const sc = (u - tf - .7) / 1.1; $("scan").style.opacity = sc > 0 ? 1 : 0; $("scan").style.top = `${-120 + ((sc % 1 + 1) % 1) * 820}px`;
+  const gl = u > tf + .7 && u < tf + 1.1; document.querySelector(".code").style.transform = gl ? `translateX(${Math.sin(u * 90) * 8}px) skewX(${Math.sin(u * 70) * 4}deg)` : "";
+  document.querySelector(".seen i").style.transform = `rotate(${Math.sin(u * 6) * 12}deg)`;
 });
 // 4 · each reason lights up and gets a red ✕ as it is spoken
 R.on("sc4", (u, len) => { const rows = [...$("ck").children];
@@ -225,17 +252,24 @@ R.on("sc4", (u, len) => { const rows = [...$("ck").children];
   rows.forEach((r, i) => { const q = ramp(u, .1 + i * .15, .45 + i * .15); r.style.opacity = clamp(q * 1.5) * (u >= ts[i] - .1 ? 1 : .45);
     r.style.transform = `translateY(${(1 - out(q)) * 50}px)`;
     const n = r.querySelector(".n"), on = u >= ts[i] - .1; n.classList.toggle("x", on); n.textContent = on ? "✕" : String(i + 1);
-    n.style.transform = `scale(${on ? lerp(1.4, 1, ramp(u, ts[i] - .1, ts[i] + .2)) : 1})`;
+    n.style.transform = `scale(${on ? lerp(1.4, 1, ramp(u, ts[i] - .1, ts[i] + .2)) : 1}) rotate(${on ? (1 - out(ramp(u, ts[i] - .1, ts[i] + .35))) * 360 : 0}deg)`;
+    r.style.transform += ` translateX(${wobble(u, ts[i] - .1, .4, 12)}px)`;
     r.style.boxShadow = on ? "0 0 0 6px rgba(210,59,59,.2), 0 24px 60px rgba(18,48,63,.11)" : ""; });
 });
 // 5 · "Readable ≠ guaranteed" first, "Unreadable = invisible" lands on "But"
 R.on("sc5", (u, len) => { const tb = at(4, "but", .45, len), e = [...$("eqs").children];
   const a = ramp(u, .1, .45); e[0].style.opacity = clamp(a * 1.5); e[0].style.transform = `translateY(${(1 - out(a)) * 50}px)`;
   const b = ramp(u, tb - .05, tb + .3); e[1].style.opacity = clamp(b * 1.5); e[1].style.transform = `scale(${lerp(1.4, 1, back(b))}) rotate(${wobble(u, tb + .3, .5, 2)}deg)`;
+  e[0].querySelector("s").style.transform = `rotate(${(1 - out(a)) * 360}deg)`; e[1].querySelector("s").style.transform = `rotate(${(1 - out(b)) * -360}deg)`;
+  e[0].querySelector("s").style.display = e[1].querySelector("s").style.display = "inline-block";
+  const fl = u - tb - .5, inv = e[1].querySelectorAll(".r")[1];
+  inv.style.opacity = fl < 0 ? 1 : fl < .5 ? (Math.sin(fl * 60) > 0 ? 1 : .25) : lerp(1, .22, ramp(fl, .5, 1.1));
 });
 // 6 · end card
 R.on("sc6", (u) => {
   $("endBrand").style.transform = `scale(${lerp(.7, 1, back(ramp(u, .05, .45)))})`;
+  $("endBrand").querySelector("svg").style.transform = `rotate(${(1 - out(ramp(u, .05, .7))) * -360}deg)`;
+  const bq = ramp(u, .1, .6); $("burst2").style.opacity = bq * .9; $("burst2").style.transform = `rotate(${u * 25}deg) scale(${lerp(.3, 1.1, out(bq))})`;
   [...$("endH").children].filter((c) => c.tagName !== "BR").forEach((el, i) => { const q = out(ramp(u, .15 + i * .25, .5 + i * .25)); el.style.opacity = q; el.style.display = "inline-block"; el.style.transform = `translateY(${(1 - q) * 30}px) scale(${i ? lerp(1.5, 1, back(q)) : 1})`; });
   $("endP").style.opacity = ramp(u, .65, .95);
   const q = ramp(u, .9, 1.3), beat = u > 1.5 ? 1 + Math.sin((u - 1.5) * 5) * .02 : 1;
@@ -247,7 +281,7 @@ R.sfx("pop", "sc1", .35, .4).sfx("sting", "sc1", at(0, "one", .85, L("sc1")), .4
  .sfx("ding", "sc2", at(1, "dewkind", .45, L("sc2")), .3).sfx("thud", "sc2", at(1, "velura", .75, L("sc2")), .4)
  .sfx("whoosh", "sc3", at(2, CUE.flip, .45, L("sc3")), .5)
  .sfx("thud", "sc4", at(3, "robots", .25, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "product", .55, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "and", .8, L("sc4")) - .1, .35)
- .sfx("ding", "sc6", .5, .35);
+ .sfx("whoosh", "sc1", .4, .25).sfx("ding", "sc6", .5, .35);
 R.start();
 </script>
 </body>

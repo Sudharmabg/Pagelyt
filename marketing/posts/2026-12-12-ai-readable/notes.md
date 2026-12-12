@@ -16,6 +16,7 @@ Hook A (story), approved. Comment keyword: CHECK.
 `peerlist-16x9.mp4`, `cover.png`, `cover-linkedin.png`. Checks: about −14 LUFS, −1.5 dBTP on all cuts.
 
 Revision (12 Dec): cut to 25 s (Instagram) and 40 s (LinkedIn, Peerlist) by tightening both scripts.
+Revision 2 (12 Dec): extra motion. Bottles and VS spin in, rotating light burst + twinkles behind Dewkind, AI-answer sparkle spins, tick spins in with a shine sweep, page does 1.5 spins then a crawler scan line + glitch, ✕ badges spin in with a row shake, ≠ and = spin, "invisible" flickers and fades, logo spins in, burst behind the end card.
 
 ## Scenes
 1. Product cards snap in, VS pulses, "ChatGPT only names one." slams; Velura greys out, Dewkind lifts.
