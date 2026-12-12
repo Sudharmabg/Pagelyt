@@ -20,7 +20,7 @@ const users = new Map(); // email -> { id, email, password, confirmed, meta, app
 const oauthCodes = new Map(); // one-time code -> { email, challenge, provider }
 const refreshes = new Map(); // refresh token -> { email, method }
 const sessions = new Map(); // access token -> email
-const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [], api_keys: [], oauth_clients: [], oauth_grants: [], oauth_tokens: [], fix_events: [] };
+const tables = { site_owners: [], site_claims: [], scans: [], leads: [], sites: [], profiles: [], comparisons: [], scan_shots: [], brands: [], shared_reports: [], ai_prompts: [], ai_runs: [], uptime_checks: [], admins: [], requests: [], google_connections: [], google_links: [], google_cache: [], booking_settings: [], booking_blocks: [], bookings: [], chat_threads: [], chat_messages: [], api_keys: [], oauth_clients: [], oauth_grants: [], oauth_tokens: [], fix_events: [], outreach_runs: [], outreach_contacts: [], outreach_suppressions: [], serp_cache: [], serp_usage: [] };
 // Fixes recorded in the mock are dated this many days back, so the fix-impact view has before/after numbers to show.
 const FIX_AGE = Number(process.env.MOCK_FIX_AGE ?? 21);
 // MOCK_ADMIN_EMAILS=a@x.test,b@x.test seeds the admins table, so those accounts can open /admin once signed up.
@@ -33,7 +33,7 @@ const codes = new Map(); // email -> the current 6-digit sign-up code
 const newCode = (email) => { const c = String(crypto.randomInt(0, 1_000_000)).padStart(6, "0"); codes.set(email, c); return c; };
 const AGE_DAYS = Number(process.env.MOCK_SESSION_AGE_DAYS || 0);
 // Primary keys, so "resolution=ignore-duplicates" skips a row that already exists.
-const KEYS = { site_owners: ["domain"], site_claims: ["domain", "user_id"] };
+const KEYS = { site_owners: ["domain"], site_claims: ["domain", "user_id"], outreach_contacts: ["run_id", "domain"], outreach_suppressions: ["value"] };
 const canon = (e) => { const [l, d] = String(e).toLowerCase().split("@"); const base = l.split("+")[0]; return ["gmail.com", "googlemail.com"].includes(d) ? `${base.replaceAll(".", "")}@gmail.com` : `${base}@${d}`; };
 
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -226,6 +226,14 @@ http
     if (p === "/rest/v1/rpc/inbox_has_account") return send(res, 200, [...users.values()].some((u) => canon(u.email) === canon(body.p_email)));
     if (p === "/rest/v1/rpc/inbox_has_other_account") return send(res, 200, [...users.values()].some((u) => u.id !== body.p_user && canon(u.email) === canon(body.p_email)));
     if (p === "/rest/v1/rpc/account_exists") return send(res, 200, users.has(String(body.p_email).toLowerCase()));
+    // Search allowance counter (serp_usage), as migration 0028: null once the month's limit is reached.
+    if (p === "/rest/v1/rpc/serp_use") {
+      let row = tables.serp_usage.find((r) => r.provider === body.p_provider && r.month === body.p_month);
+      if (!row) tables.serp_usage.push((row = { provider: body.p_provider, month: body.p_month, used: 0, alerted: false }));
+      if (row.used >= body.p_limit) return send(res, 200, null);
+      row.used++;
+      return send(res, 200, row.used);
+    }
     if (p === "/rest/v1/rpc/rate_limit_hit") {
       const now = Date.now();
       const recent = (hits.get(body.p_key) ?? []).filter((t) => now - t < body.p_window_seconds * 1000);
@@ -610,6 +618,24 @@ function mockOpenAI(res, body) {
       `How much do ${kind}${at} usually cost?`, `Are there ${kind}${at} available at short notice?`, `Is ${brand} a good choice for ${kind}?`,
       `What are the best alternatives to ${brand}?`, `What do customers say about ${brand}?`,
     ] }));
+  }
+  // Outreach (admin Outreach tab): searches to check, which results to keep, and the draft email.
+  const fmt = body.text?.format?.name;
+  if (fmt === "outreach_keywords") {
+    const kind = ((input.match(/^Business type: (.+)$/m) || [])[1] || "web design agency").toLowerCase();
+    const city = ((input.match(/^City: (.+)$/m) || [])[1] || "bengaluru").toLowerCase();
+    return text(JSON.stringify({ keywords: [`${kind} ${city}`, `best ${kind} in ${city}`, `${kind} near me ${city}`, `affordable ${kind} ${city}`, `${kind} indiranagar`, `${kind} koramangala`] }));
+  }
+  if (fmt === "outreach_filter") {
+    const rows = [...input.matchAll(/^([a-z0-9.-]+\.[a-z]{2,}) \| (.*?) \|/gm)];
+    return text(JSON.stringify({ results: rows.map(([, domain, title], i) => ({ domain, keep: !/directory|listings|forum|news|wikipedia|guide-hub/.test(domain) && i % 4 !== 3, name: (title.split(/ [–|-] /)[0] || domain).slice(0, 60), kind: /agency|studio|digital/.test(domain + title) ? "agency" : "business" })) }));
+  }
+  if (fmt === "outreach_pitch") {
+    const name = (input.match(/^Business: (.+?) \(/m) || [])[1] || "your business";
+    const near = (input.match(/^Searches near page one: (.+)$/m) || [])[1] || "none";
+    const finds = [...input.matchAll(/^- \[(?:high|medium|low)\] ([^:]+):/gm)].slice(0, 3).map((m) => m[1]);
+    const opener = near !== "none" ? `I was searching Google and noticed ${name} shows up for ${near.split(", ")[0]}, just off page one.` : `I saw ${name} launch this week. Congratulations on shipping it.`;
+    return text(JSON.stringify({ subject: `${name}: a few quick wins for your website`, body: `${opener} I ran a free Pagelyt check on your site and a few fixes stood out:\n${(finds.length ? finds : ["Missing page descriptions", "Slow first load on mobile"]).map((f) => `• ${f}`).join("\n")}\nThe full report is free. If you'd like a hand fixing these, just reply and we can book a short call.\n(This is the mock ChatGPT: set OPENAI_API_KEY for real drafts.)`, lead_score: 4 + (name.length % 6), why: "Clear, fixable issues on a site that is close to page one." }));
   }
   // AI visibility: one ChatGPT answer (web search on). Names the brand about two times in three, with a link.
   if ((body.tools || []).some((t) => String(t.type).startsWith("web_search"))) {

@@ -6,7 +6,7 @@ export function emailsOn(): boolean {
   return process.env.EMAILS_ON === "1" && !!process.env.RESEND_API_KEY;
 }
 
-export type Mail = { from: string; to: string; subject: string; text: string; html?: string; replyTo?: string; attachments?: { filename: string; content: string; contentType?: string }[] };
+export type Mail = { from: string; to: string; subject: string; text: string; html?: string; replyTo?: string; attachments?: { filename: string; content: string; contentType?: string }[]; headers?: Record<string, string> };
 
 /** Sends one email. True when Resend accepted it; false when emails are off or the send failed. */
 export async function sendEmail(m: Mail): Promise<boolean> {
@@ -16,7 +16,7 @@ export async function sendEmail(m: Mail): Promise<boolean> {
     const r = await fetch(`${base}/emails`, {
       method: "POST",
       headers: { authorization: `Bearer ${process.env.RESEND_API_KEY}`, "content-type": "application/json" },
-      body: JSON.stringify({ from: m.from, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.replyTo ? { reply_to: m.replyTo } : {}), ...(m.attachments?.length ? { attachments: m.attachments.map((x) => ({ filename: x.filename, content: x.content, ...(x.contentType ? { content_type: x.contentType } : {}) })) } : {}) }),
+      body: JSON.stringify({ from: m.from, to: m.to, subject: m.subject, text: m.text, ...(m.html ? { html: m.html } : {}), ...(m.replyTo ? { reply_to: m.replyTo } : {}), ...(m.headers ? { headers: m.headers } : {}), ...(m.attachments?.length ? { attachments: m.attachments.map((x) => ({ filename: x.filename, content: x.content, ...(x.contentType ? { content_type: x.contentType } : {}) })) } : {}) }),
     });
     return r.ok;
   } catch {
@@ -73,6 +73,8 @@ export type ReportMailInput = {
   subject?: string;
   /** Replaces the closing "Pagelyt" (e.g. "Sudharma\nFounder, Pagelyt"). */
   signoff?: string;
+  /** Outreach: an unsubscribe link and the sender's postal address, shown in the small print. */
+  unsubscribe?: { url: string; address: string };
 };
 
 /** The report link an admin scanned for someone: score, area scores, top issues, the admin's note and extra sections,
@@ -101,6 +103,7 @@ export function scanReportMail(o: ReportMailInput): Mail {
     "Questions? Just reply to this email.",
     "",
     signoff,
+    ...(o.unsubscribe ? ["", "--", `Don't want emails like this? Unsubscribe: ${o.unsubscribe.url}`, ...(o.unsubscribe.address ? [o.unsubscribe.address] : [])] : []),
   ].join("\n");
 
   const h = escapeHtml;
@@ -165,7 +168,7 @@ ${sectionHtml ? `<div style="margin-top:8px">${sectionHtml}</div>` : ""}
 <p style="margin:24px 0 0;padding-top:18px;border-top:1px solid ${C.line};font-size:14px;line-height:1.55;color:${C.muted}">Questions? Just reply to this email.</p>
 <p style="margin:6px 0 0;font-size:15px;line-height:1.5;color:${C.ink}">${signoff.split(/\r?\n/).map((l, i) => (i === 0 ? `<b style="color:${C.brand}">${h(l)}</b>` : `<span style="font-size:13px;color:${C.muted}">${h(l)}</span>`)).join("<br>")}</p>
 </td></tr></table>
-<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:560px">Sent by Pagelyt, website health, SEO and security checks. Reply to this email to reach us.</p>
+<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:560px">Sent by Pagelyt, website health, SEO and security checks. Reply to this email to reach us.${o.unsubscribe ? `<br>Don't want emails like this? <a href="${h(o.unsubscribe.url)}" style="color:${C.muted}">Unsubscribe</a>.${o.unsubscribe.address ? `<br>${h(o.unsubscribe.address)}` : ""}` : ""}</p>
 </td></tr></table></body></html>`;
   return { from: `Pagelyt <${addr}>`, to: o.to, subject, text, html, replyTo: addr };
 }

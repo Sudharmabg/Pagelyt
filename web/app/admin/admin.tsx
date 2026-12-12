@@ -12,17 +12,18 @@ import { AdminRequests } from "./requests";
 import { AdminBookings } from "./bookings";
 import { AdminScan } from "./scan";
 import { AdminWebsites } from "./websites";
+import { AdminOutreach } from "./outreach";
 import { SignInLink } from "@/app/sign-in-modal";
 import { RailLayout } from "../side-rail";
-import { BarChart3, CalendarDays, Globe, Inbox, ScanSearch, UserRound, Wrench } from "lucide-react";
+import { BarChart3, CalendarDays, Globe, Inbox, ScanSearch, Send, UserRound, Wrench } from "lucide-react";
 
 /* Admin panel: run scheduled rescans, AI visibility checks and uptime pings by hand while the cron Worker is off.
    Rescans run one site at a time from this tab (each scan is a series of short requests), so keep it open until
    the queue finishes. The server checks the Supabase `admins` table on every call. */
 
 type View = "due" | "all";
-type Tab = "ops" | "scan" | "websites" | "bookings" | "requests" | "analytics";
-const TABS: [Tab, string, typeof Wrench][] = [["ops", "Operations", Wrench], ["scan", "Scan", ScanSearch], ["websites", "Websites", Globe], ["bookings", "Bookings", CalendarDays], ["requests", "Requests", Inbox], ["analytics", "Analytics", BarChart3]];
+type Tab = "ops" | "scan" | "outreach" | "websites" | "bookings" | "requests" | "analytics";
+const TABS: [Tab, string, typeof Wrench][] = [["ops", "Operations", Wrench], ["scan", "Scan", ScanSearch], ["outreach", "Outreach", Send], ["websites", "Websites", Globe], ["bookings", "Bookings", CalendarDays], ["requests", "Requests", Inbox], ["analytics", "Analytics", BarChart3]];
 type Job = { state: "queued" | "running" | "done" | "failed"; label?: string; error?: string };
 
 const when = (iso: string | null) => {
@@ -202,7 +203,7 @@ export function AdminPanel() {
         </div>
       </header>
 
-      {tab === "analytics" ? <AdminAnalytics call={call} /> : tab === "scan" ? <AdminScan call={call} /> : tab === "websites" ? <AdminWebsites call={call} /> : tab === "bookings" ? <AdminBookings call={call} /> : tab === "requests" ? <AdminRequests call={call} /> : <>
+      {tab === "analytics" ? <AdminAnalytics call={call} /> : tab === "scan" ? <AdminScan call={call} /> : tab === "outreach" ? <AdminOutreach call={call} /> : tab === "websites" ? <AdminWebsites call={call} /> : tab === "bookings" ? <AdminBookings call={call} /> : tab === "requests" ? <AdminRequests call={call} /> : <>
       <ul className="ag-stats" aria-label="Summary">
         <li className={dueScans.length ? "bad" : undefined}><b>{dueScans.length}</b><span>Rescans due</span></li>
         <li className={dueAi.length ? "bad" : undefined}><b>{dueAi.length}</b><span>AI checks due</span></li>

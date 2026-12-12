@@ -9,7 +9,7 @@ import type { HireWho } from "./hire-modal";
 /* "Work with me": after each fresh sign-in (at most once a week per device) a small lilac pill pops in at the
    corner and morphs into a modal offering Sudharma's freelance work. Sending a request stores a `freelance`
    request (admin Requests tab) and stops the automatic nudge for that account on this device. It waits while
-   any other dialog is open and never shows on admin, auth, OAuth consent or print pages. The account menu's "Hire the
+   any other dialog is open and never shows on admin, auth, OAuth consent, print or unsubscribe pages. The account menu's "Hire the
    developer" reopens it any time (`openHire`). Visitors who are not signed in see the same pill floating at the
    bottom right of the home page (it stays put until clicked or dismissed for the session); their modal asks for a
    name and email plus the human check. This file stays small: the modal's code loads only when used. */
@@ -39,7 +39,7 @@ function setGuest(v: "hidden" | "sent") {
     /* private mode */
   }
 }
-const HIDDEN_ON = ["/admin", "/auth", "/print", "/login", "/check-email", "/oauth"];
+const HIDDEN_ON = ["/admin", "/auth", "/print", "/login", "/check-email", "/oauth", "/unsubscribe"];
 
 type Seen = { signIn?: string; at?: number; sent?: number };
 const keyOf = (uid: string) => `pagelyt:hire:${uid}`;

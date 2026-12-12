@@ -5184,6 +5184,54 @@ button.fnd-link:disabled { opacity: .5; cursor: default; }
 .adm-tiles-btn button:focus-visible { outline: 2px solid #7c5cd6; outline-offset: 2px; }
 .adm-subtabs { flex-wrap: wrap; margin-bottom: 1rem; }
 .adm-subtabs small { font-weight: 400; color: #5b6570; margin-left: .15rem; }
+
+/* Admin Outreach tab */
+.or { display: grid; gap: 1rem; min-width: 0; }
+.or .ag-stats small { font-size: .9rem; font-weight: 400; opacity: .6; }
+.or-notes { margin: 0; padding: .75rem 1rem .75rem 2rem; background: #fff7e6; border: 1px solid #f1dcae; border-radius: 12px; font-size: .88rem; display: grid; gap: .25rem; }
+.or-start { display: grid; gap: .8rem; }
+.or-fields { display: grid; grid-template-columns: 2fr 1.4fr 1fr .7fr; gap: .6rem; align-items: start; }
+.or-fields label { display: grid; gap: .25rem; min-width: 0; }
+.or-fields .adm-mail-lab { margin: 0; }
+.or-fields .fnd-search { width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; height: 2.75rem; padding: .55rem .9rem; font-size: 1rem; }
+.or-src { align-self: center; }
+.or-stage { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #efe4ff; color: #4f2394; white-space: nowrap; }
+.or-stage.s-pitched { background: #dff4ec; color: #135a3f; }
+.or-stage.s-sent { background: #6a30bd; color: #fff; }
+.or-stage.s-failed, .or-stage.s-dropped { background: #fde6e4; color: #8a1f19; }
+.or-stage.s-skipped { background: #eee; color: #555; }
+.or-runs { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .45rem; }
+.or-runs li { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; }
+.or-runs .fnd-link.on { font-weight: 800; text-decoration: underline; }
+.or-runs .ag-sub { display: inline; }
+.or-sign { width: 100%; resize: vertical; border-radius: 14px; padding: .6rem 1rem; font: inherit; margin-top: .35rem; }
+.or-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.or-card { display: grid; gap: .6rem; min-width: 0; }
+.or-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; flex-wrap: wrap; }
+.or-card h3 { margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+.or-badges, .or-ranks { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+.or-chip { display: inline-flex; align-items: center; gap: .25rem; padding: .15rem .6rem; border-radius: 999px; background: #f7f1ff; border: 1px solid #e8e1f2; font-size: .8rem; white-space: nowrap; }
+.or-ranks .or-chip { white-space: normal; }
+.or-why { margin: 0; }
+.or .crawl td .ag-sub { white-space: normal; overflow-wrap: anywhere; max-width: 24rem; }
+.or .crawl td strong { white-space: normal; overflow-wrap: anywhere; }
+@media (min-width: 641px) {
+  .or .crawl td:first-child { min-width: 12rem; }
+  .or .crawl td[data-label="Why"] { white-space: normal; min-width: 12rem; max-width: 20rem; }
+}
+.or-card .adm-scan-mail textarea { min-height: 9rem; }
+.or-sup-add { display: flex; gap: .5rem; margin: .5rem 0 1rem; }
+.or-sup-add .fnd-search { flex: 1; min-width: 0; padding: .55rem .9rem; }
+@media (max-width: 760px) {
+  .or-fields { grid-template-columns: 1fr 1fr; }
+  .or-fields label:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  .or-fields { grid-template-columns: 1fr; }
+  .or .adm-mail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+  .or .adm-mail-actions .primary { grid-column: 1 / -1; }
+  .or-sup-add { flex-direction: column; }
+}
 .adm-dt-tools { align-items: center; margin-bottom: .75rem; }
 .adm-dt-tools .panel-note { margin: 0; white-space: nowrap; }
 .adm-dt td:first-child, .adm-dt th:first-child { width: auto; }

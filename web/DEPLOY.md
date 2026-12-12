@@ -118,6 +118,32 @@ Opening the report link (or **Resume** on a "Stopped" row in the admin Scan tab)
 Run `supabase/migrations/0027_scan_step_lock.sql` first: without it, steps are still retried, but nothing is skipped
 and two viewers can run the same step at once.
 
+**Outreach tab (find prospects, scan, draft, send after approval).** Run `supabase/migrations/0030_outreach.sql` first.
+A run starts from **Local businesses** (a business type + city: OpenAI picks about 6 searches, the rank checker pulls
+positions 1–20 for each, and businesses at 8–20 become prospects) or **New launches** (Show HN, plus Product Hunt when
+`PRODUCTHUNT_TOKEN` is set). For each prospect the tab finds a contact address on the site, scans it like the Scan tab
+(an admin scan to share), and OpenAI writes a draft and a 1–10 lead score. Nothing is sent until you press
+**Approve & send** on a draft in Review. The tab drives every step, so keep it open while a run works.
+
+```
+npx wrangler secret put OUTREACH_UNSUB_SECRET   # 16+ random characters; signs unsubscribe links
+npx wrangler secret put OUTREACH_ADDRESS        # your postal address (email small print)
+npx wrangler secret put OUTREACH_TEST_TO        # comma-separated test addresses
+npx wrangler secret put PRODUCTHUNT_TOKEN       # optional
+```
+
+- **Test mode** until `OUTREACH_LIVE=1`: emails only go to `OUTREACH_TEST_TO`. Turn it on yourself once you're ready.
+- **Searches:** outreach counts its own SerpApi searches in `serp_usage` as provider `outreach`, at most
+  `OUTREACH_SERP_LIMIT` a month (default 100), so the rank checker keeps the rest of SerpApi's 250. Searches already
+  in the 7-day cache are free. It never falls back to Brave (different order, so the positions would be wrong).
+- **Not again:** websites emailed in the last 90 days and anything on the do-not-contact list are left out of new runs.
+  Every email has an unsubscribe link and Gmail/Yahoo one-click unsubscribe headers (`/api/unsubscribe`); unsubscribes
+  go on the list straight away. Add or remove entries by hand in the Suppressions sub-tab. At most 60 sends a day.
+- **Cold email:** Resend doesn't allow unsolicited bulk mail, and pagelyt.dev also sends sign-in codes and bookings.
+  Keep batches small and personal, and consider a separate sending domain before emailing many prospects.
+- **Local test:** `pagelyt-outreach-test` in `../.claude/launch.json` (port 3700) runs it against the mock with test
+  settings; sign in as `admin@example.test`. Emails land in the mock (`/__state`).
+
 ## Password accounts (modal sign-up, `/login`)
 
 Entering a website decides the form. The modal asks `/api/auth/site` whether that website (its **root domain**:

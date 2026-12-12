@@ -121,6 +121,28 @@
         "SCAN_TEST_CUT": "5"
       },
       "port": 3600
+    },
+    {
+      "name": "pagelyt-outreach-test",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:mock",
+        "--prefix",
+        "web"
+      ],
+      "env": {
+        "PORT": "3700",
+        "MOCK_PORT": "54327",
+        "NEXT_DIST_DIR": ".next-outreach",
+        "MOCK_PLAN": "professional",
+        "MOCK_ADMIN_EMAILS": "admin@example.test",
+        "EMAILS_ON": "1",
+        "OUTREACH_UNSUB_SECRET": "local-test-secret-not-real-0123",
+        "OUTREACH_TEST_TO": "admin@example.test",
+        "OUTREACH_ADDRESS": "Pagelyt, 1 Test Street, Bengaluru 560001"
+      },
+      "port": 3700
     }
   ]
 }
