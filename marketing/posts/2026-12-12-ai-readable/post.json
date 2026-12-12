@@ -1,0 +1,48 @@
+{
+  "slug": "2026-12-12-ai-readable",
+  "hook": "Two skincare brands. Same price, same reviews. ChatGPT only names one.",
+  "instagram": {
+    "type": "reel",
+    "media": [
+      "reel-voice.mp4"
+    ],
+    "cover": "cover.png",
+    "caption": "Two skincare brands. Same price, same reviews. ChatGPT only names one.\n\nOften the gap is the website itself. A store can look beautiful to shoppers and still be almost empty to an AI crawler.\n\nIs my website visible to ChatGPT? 3 common reasons it isn't:\n1. robots.txt blocks OAI-SearchBot, the crawler behind ChatGPT search\n2. Products load only with JavaScript, which AI crawlers usually don't run\n3. No plain-text answers on price, shipping or ingredients\n\nFixing these doesn't guarantee a mention. But AI can't recommend what it can't read.\n\nComment CHECK and I'll tell you what AI sees on your site.\n\n(Velura and Dewkind are made-up brands. The video is an example, not a real test.)\nSources in the first comment 👇\nFree website checks at pagelyt.dev\n\n#chatgpt #aisearch #d2cbrand #ecommerceindia #seo",
+    "firstComment": "📌 Sources\n\n1. OpenAI: Overview of OpenAI crawlers (OAI-SearchBot is the crawler for ChatGPT search; GPTBot is for training)\nplatform.openai.com/docs/bots\n\n2. Vercel: The rise of the AI crawler (AI crawlers studied did not run JavaScript)\nvercel.com/blog/the-rise-of-the-ai-crawler\n\nNote: Velura and Dewkind are made-up brands. The prices, ratings and AI answer in the video are an example, not a real test.",
+    "pinFirstComment": true,
+    "altText": "Reel comparing two made-up skincare brands with the same price and reviews, where an AI answer names only one. It shows why a site can be hard for AI to read: robots.txt blocking OAI-SearchBot, products that load only with JavaScript, and no plain answers on price or shipping.",
+    "keywords": {
+      "pillar": "AI search (GEO)",
+      "used": [
+        "ChatGPT",
+        "AI crawler",
+        "robots.txt",
+        "OAI-SearchBot",
+        "D2C"
+      ],
+      "question": "Is my website visible to ChatGPT?"
+    }
+  },
+  "linkedin": {
+    "type": "video",
+    "media": [
+      "reel-linkedin.mp4"
+    ],
+    "cover": "cover-linkedin.png",
+    "title": "ChatGPT only names one",
+    "caption": "Two skincare brands. Same price. Same reviews. ChatGPT only names one of them.\n\n(Both brands are made up. This is an example, not a real test.)\n\nFor D2C founders, the gap is often the website. A store can look great to a shopper and be almost empty to an AI crawler.\n\nThree common reasons:\n→ robots.txt blocks OAI-SearchBot, the crawler behind ChatGPT search (GPTBot is a different, training crawler)\n→ Product details load only with JavaScript, which AI crawlers usually don't run\n→ No plain-text answers on price, shipping or ingredients\n\nFixing these won't guarantee a mention. But if AI can't read your site, it can't recommend you.\n\nComment CHECK and I'll tell you what AI sees on your site. Sources in the first comment.\n\nHave you checked which AI bots your robots.txt allows?\n\n#D2C #AISearch #ChatGPT #Ecommerce #SEO",
+    "firstComment": "📌 Sources\n\n1. OpenAI: Overview of OpenAI crawlers (OAI-SearchBot is the crawler for ChatGPT search; GPTBot is for training)\nhttps://platform.openai.com/docs/bots\n\n2. Vercel: The rise of the AI crawler (AI crawlers studied did not run JavaScript)\nhttps://vercel.com/blog/the-rise-of-the-ai-crawler\n\nNote: Velura and Dewkind are made-up brands. The prices, ratings and AI answer in the video are an example, not a real test.\n\nFree website check: https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=ai-readable"
+  },
+  "peerlist": {
+    "type": "video",
+    "media": [
+      "peerlist-16x9.mp4"
+    ],
+    "caption": "Two made-up skincare brands, same price, same reviews. An AI answer names only one.\n\nThe usual gap is the site, not the product:\n1. robots.txt blocks OAI-SearchBot (ChatGPT search's crawler, not GPTBot)\n2. Product details rendered client-side only; AI crawlers usually don't run JS\n3. No plain-text answers on price, shipping, ingredients\n\nReadable doesn't mean recommended. Unreadable means invisible.\n\nSources in the comments. Free website check 👉 https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=ai-readable\n\n#ai #seo #d2c",
+    "firstComment": "📌 Sources\n\n1. OpenAI: Overview of OpenAI crawlers (OAI-SearchBot is the crawler for ChatGPT search; GPTBot is for training)\nhttps://platform.openai.com/docs/bots\n\n2. Vercel: The rise of the AI crawler (AI crawlers studied did not run JavaScript)\nhttps://vercel.com/blog/the-rise-of-the-ai-crawler\n\nNote: Velura and Dewkind are made-up brands. The prices, ratings and AI answer in the video are an example, not a real test.\n\nFree website check: https://pagelyt.dev/?utm_source=peerlist&utm_medium=social&utm_campaign=ai-readable"
+  },
+  "x": {
+    "caption": "Two skincare brands. Same price, same reviews. ChatGPT only names one.\n\n(Made-up brands, example only.)\n\n3 reasons a store is hard for AI to read:\n1. robots.txt blocks OAI-SearchBot\n2. Products load only with JS\n3. No plain answers on price or shipping",
+    "reply": "Sources: OpenAI's crawler docs (platform.openai.com/docs/bots) and Vercel's AI crawler study (vercel.com/blog/the-rise-of-the-ai-crawler).\n\nFree website check: https://pagelyt.dev/?utm_source=x&utm_medium=social&utm_campaign=ai-readable"
+  }
+}

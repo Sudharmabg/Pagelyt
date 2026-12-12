@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pagelyt reel: ChatGPT only names one</title>
+<!-- Hook A (story): two MADE-UP skincare D2C brands, Velura and Dewkind. Everything about them (prices, ratings, the AI answer)
+     is an EXAMPLE, labelled on screen. No ChatGPT UI: a generic "AI answer" card of our own.
+     Never claim the 3 reasons are WHY an AI picked a brand: they make a site hard for AI to read (scene 5 says "no guarantees").
+     The 3 reasons map to real Pagelyt checks: AI bots / OAI-SearchBot (web/lib/tools/ai-bots.ts), thin-text (web/lib/scan/checks.ts), FAQ.
+       (none)   Instagram, voice + sfx                   voice/
+       ?li      LinkedIn, fuller sentences               voice-li/   (render with &nosfx)
+     ?captions (Peerlist cut), ?silent, &play to watch. -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=block" rel="stylesheet">
+<link rel="stylesheet" href="../../tools/reel-base.css">
+<style>
+  h2 { font-size:100px; }
+  .arcs { top:1230px; }
+  .ex { display:inline-block; padding:14px 28px; border-radius:99px; background:var(--ink); color:#fff; font:800 30px/1 Inter; letter-spacing:.1em; text-transform:uppercase; box-shadow:0 6px 18px rgba(18,48,63,.08); }
+  /* product cards */
+  .pair { position:relative; display:flex; gap:44px; justify-content:center; }
+  .prod { width:400px; border-radius:40px; background:#fff; overflow:hidden; box-shadow:0 30px 70px rgba(18,48,63,.14), 0 0 0 1px rgba(18,48,63,.05); text-align:center; }
+  .prod .pshot { height:270px; padding-top:25px; }
+  .prod .pshot svg { display:block; width:120px; height:220px; margin:0 auto; }
+  .prod b { display:block; margin-top:24px; font:900 62px/1 Archivo; font-variation-settings:"wdth" 85; letter-spacing:-.02em; color:var(--ink); }
+  .prod .meta { display:flex; justify-content:center; gap:22px; margin:16px 0 30px; font:700 34px/1 Inter; color:var(--body); }
+  .prod .meta i { font-style:normal; color:#e6a400; }
+  .vs { position:absolute; left:50%; top:110px; width:110px; height:110px; margin-left:-55px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font:900 44px/1 Archivo; box-shadow:0 0 0 10px var(--bg), 0 20px 40px rgba(18,48,63,.25); z-index:2; }
+  .hk1 { font:700 56px/1.15 Inter; color:var(--body); max-width:900px; }
+  .hk2 { font:900 132px/.95 Archivo; font-variation-settings:"wdth" 78; letter-spacing:-.03em; color:var(--ink); max-width:960px; }
+  .hk2 .red { color:var(--purple); }
+  /* 2 · AI answer */
+  .chat { width:940px; display:flex; flex-direction:column; gap:28px; }
+  .ask { align-self:flex-end; max-width:760px; padding:30px 40px; border-radius:40px 40px 10px 40px; background:var(--purple); color:#fff; font:700 48px/1.15 Inter; text-align:left; min-height:118px; }
+  .ans { padding:36px 42px; border-radius:40px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.12), 0 0 0 1px rgba(18,48,63,.05); text-align:left; }
+  .ans h4 { display:flex; align-items:center; gap:14px; font:800 28px/1 Inter; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+  .ans h4 svg { width:36px; height:36px; }
+  .pick { display:flex; align-items:center; gap:24px; margin-top:26px; padding:26px 30px; border-radius:28px; font:800 50px/1.05 Archivo; font-variation-settings:"wdth" 85; }
+  .pick.yes { background:#e3f5ec; color:var(--ink); }
+  .pick.no { border:5px dashed #d9c9bb; color:#a79686; }
+  .pick i { flex:none; font-style:normal; width:70px; height:70px; border-radius:20px; display:grid; place-items:center; color:#fff; font:800 40px/1 Inter; }
+  .pick small { display:block; margin-top:8px; font:600 30px/1.2 Inter; color:var(--body); }
+  /* 3 · flip */
+  .flipwrap { perspective:2400px; width:900px; height:700px; }
+  .flip { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
+  .face { position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; transform:translateZ(1px); border-radius:40px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.14), 0 0 0 1px rgba(18,48,63,.05); overflow:hidden; text-align:left; }
+  .face.back { transform:rotateY(180deg) translateZ(1px); background:#f3f1ef; }
+  .bar { display:flex; align-items:center; gap:12px; padding:22px 28px; background:#f6efe8; }
+  .bar i { width:18px; height:18px; border-radius:50%; background:#e3d3c4; }
+  .bar span { margin-left:14px; flex:1; padding:12px 22px; border-radius:99px; background:#fff; font:600 26px/1 "JetBrains Mono", monospace; color:var(--muted); }
+  .hero { display:flex; align-items:center; gap:30px; margin:34px 40px 0; height:330px; border-radius:28px; background:linear-gradient(135deg,#e9dcff,#ffd9e6); padding:0 44px; }
+  .hero svg { width:110px; height:200px; flex:none; }
+  .hero b { display:block; font:900 76px/1 Archivo; font-variation-settings:"wdth" 82; color:#3d2266; }
+  .hero span { display:block; margin-top:12px; font:600 32px/1.2 Inter; color:#5b3f86; }
+  .cart { display:inline-block; margin-top:22px; padding:16px 30px; border-radius:99px; background:#3d2266; color:#fff; font:800 30px/1 Inter; }
+  .stars { display:flex; gap:20px; margin:30px 40px; }
+  .stars span { flex:1; height:120px; border-radius:22px; background:#faf6f1; display:grid; place-items:center; font:700 30px/1.2 Inter; color:var(--body); text-align:center; }
+  .okb { position:absolute; right:30px; bottom:30px; padding:12px 22px; border-radius:99px; background:#e3f5ec; color:var(--green); font:800 26px/1 Inter; }
+  .code { margin:34px 40px 0; padding:34px 38px; border-radius:24px; background:#1f1a2b; font:600 34px/1.6 "JetBrains Mono", monospace; color:#b9b3c7; }
+  .code em { font-style:normal; color:#fe79a2; }
+  .seen { margin:30px 40px; display:flex; align-items:center; gap:20px; font:800 40px/1.1 Archivo; font-variation-settings:"wdth" 85; color:var(--red); }
+  .seen i { flex:none; width:64px; height:64px; border-radius:18px; background:var(--red); display:grid; place-items:center; }
+  .seen svg { width:40px; height:40px; }
+  /* 4 · reasons */
+  .ck .row { padding:30px 36px; }
+  .ck .row b { font-size:48px; }
+  .ck .row .n { background:#e9dfd5; transition:none; } .ck .row .n.x { background:var(--red); }
+  .rb { margin-top:14px; padding:14px 22px; border-radius:18px; background:#f6efe8; font:700 30px/1.35 "JetBrains Mono", monospace; color:var(--ink); }
+  .rb .hl { color:var(--red); }
+  /* 5 · honest bit */
+  .eqs { display:flex; flex-direction:column; gap:30px; width:960px; }
+  .eq { display:flex; align-items:center; justify-content:center; gap:28px; padding:44px 40px; border-radius:40px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.12), 0 0 0 1px rgba(18,48,63,.05); font:900 76px/1 Archivo; font-variation-settings:"wdth" 80; letter-spacing:-.02em; }
+  .eq s { text-decoration:none; color:var(--muted); font-size:90px; }
+  .eq .g { color:var(--muted); } .eq .r { color:var(--red); } .eq .p { color:var(--purple); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <defs><linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ba8aff"/><stop offset=".5" stop-color="#fe79a2"/><stop offset=".78" stop-color="#febc77"/><stop offset="1" stop-color="#68cea7"/></linearGradient></defs>
+  <symbol id="logo" viewBox="0 0 200 120"><path d="M22 108 A78 78 0 0 1 178 108" fill="none" stroke="url(#gb)" stroke-width="26" stroke-linecap="round"/><path d="M100 108 L146 62" stroke="#2a1f3d" stroke-width="12" stroke-linecap="round"/><circle cx="100" cy="108" r="14" fill="#2a1f3d"/></symbol>
+  <symbol id="ribbons" viewBox="0 0 1440 460" preserveAspectRatio="xMidYMid slice">
+    <path d="M -160 460 C 280 420, 940 20, 1600 30" stroke="#ba8aff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 342, 940 54, 1600 126" stroke="#d3b6ff" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 264, 940 88, 1600 222" stroke="#68cea7" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 186, 940 122, 1600 318" stroke="#febc77" stroke-width="48" fill="none"/>
+    <path d="M -160 460 C 280 108, 940 156, 1600 414" stroke="#fe79a2" stroke-width="48" fill="none"/>
+  </symbol>
+  <!-- serum bottles: generic shapes, no real packaging -->
+  <symbol id="bottleV" viewBox="0 0 60 110"><rect x="22" y="2" width="16" height="22" rx="4" fill="#3d2266"/><rect x="18" y="20" width="24" height="10" rx="3" fill="#5b3f86"/><rect x="8" y="30" width="44" height="76" rx="14" fill="#ba8aff"/><rect x="14" y="56" width="32" height="26" rx="6" fill="#fff" opacity=".85"/></symbol>
+  <symbol id="bottleD" viewBox="0 0 60 110"><rect x="22" y="2" width="16" height="22" rx="4" fill="#0f5a3e"/><rect x="18" y="20" width="24" height="10" rx="3" fill="#1f9d6b"/><rect x="8" y="30" width="44" height="76" rx="14" fill="#68cea7"/><rect x="14" y="56" width="32" height="26" rx="6" fill="#fff" opacity=".85"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z" fill="#6a30bd"/></symbol>
+  <symbol id="bot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="9" cy="13" r="1.6" fill="#fff"/><circle cx="15" cy="13" r="1.6" fill="#fff"/><path d="M12 3v4M8 19v2M16 19v2" stroke="#fff" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div id="stage">
+  <svg class="arcs" id="arcs"><use href="#ribbons"/></svg>
+
+  <!-- 1 · hook (cover) -->
+  <section class="scene" id="sc1"><div class="block tight">
+    <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <div class="pair" id="pair" data-own>
+      <div class="prod" id="pV"><div class="pshot" style="background:#efe6ff"><svg><use href="#bottleV"/></svg></div><b>Velura</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
+      <div class="vs" id="vs">VS</div>
+      <div class="prod" id="pD"><div class="pshot" style="background:#e1f6ec"><svg><use href="#bottleD"/></svg></div><b>Dewkind</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
+    </div>
+    <p class="hk1" id="hk1">Two skincare brands. Same price, same reviews.</p>
+    <p class="hk2" id="hk2">ChatGPT only names <span class="red">one.</span></p>
+    <span class="ex">Example · made-up brands</span>
+  </div></section>
+
+  <!-- 2 · the AI answer (our own generic card, not ChatGPT's interface) -->
+  <section class="scene" id="sc2"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2>Same question.<br><em>One name.</em></h2>
+    <div class="chat" data-own id="chat">
+      <div class="ask"><span id="askT"></span></div>
+      <div class="ans">
+        <h4><svg><use href="#spark"/></svg>AI answer</h4>
+        <div class="pick yes" id="pkD"><i style="background:var(--green)">✓</i><div>Dewkind Glow Serum<small>₹499 · vitamin C · ships in 2 days</small></div></div>
+        <div class="pick no" id="pkV"><i style="background:#d9c9bb">?</i><div>Velura<small>not mentioned</small></div></div>
+      </div>
+    </div>
+    <span class="ex">Example · not a real answer</span>
+  </div></section>
+
+  <!-- 3 · what a shopper sees vs what an AI crawler reads -->
+  <section class="scene" id="sc3"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2 id="h3">Great to you.<br><em>Empty to AI.</em></h2>
+    <div class="flipwrap" data-own id="fw"><div class="flip" id="flip">
+      <div class="face front">
+        <div class="bar"><i></i><i></i><i></i><span>velura.in</span></div>
+        <div class="hero"><svg><use href="#bottleV"/></svg><div><b>Velura</b><span>Glow Serum · ₹499</span><span class="cart">Add to cart</span></div></div>
+        <div class="stars"><span>★ 4.6<br>reviews</span><span>Free<br>shipping</span><span>Shop<br>all</span></div>
+        <span class="okb">Looks great ✓</span>
+      </div>
+      <div class="face back">
+        <div class="bar"><i></i><i></i><i></i><span>velura.in · as an AI crawler reads it</span></div>
+        <div class="code">&lt;body&gt;<br>&nbsp;&nbsp;<em>&lt;div id="root"&gt;&lt;/div&gt;</em><br>&nbsp;&nbsp;&lt;script src="app.js"&gt;&lt;/script&gt;<br>&lt;/body&gt;</div>
+        <div class="seen"><i><svg><use href="#bot"/></svg></i>No product. No price. No text.</div>
+      </div>
+    </div></div>
+    <span class="ex">Example · not a real site</span>
+  </div></section>
+
+  <!-- 4 · three reasons -->
+  <section class="scene" id="sc4"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h2 style="font-size:92px">3 reasons AI<br><em>can't read it</em></h2>
+    <div class="rows ck" id="ck" data-own>
+      <div class="row"><span class="n">1</span><div style="flex:1"><b>robots.txt blocks it</b><div class="rb">User-agent: OAI-SearchBot<br><span class="hl">Disallow: /</span></div></div></div>
+      <div class="row"><span class="n">2</span><div style="flex:1"><b>Products need JavaScript</b><span>AI crawlers usually don't run it</span></div></div>
+      <div class="row"><span class="n">3</span><div style="flex:1"><b>No plain answers</b><span>Price? Shipping? Ingredients?</span></div></div>
+    </div>
+    <p class="src">OAI-SearchBot = the crawler for ChatGPT search</p>
+  </div></section>
+
+  <!-- 5 · the honest bit -->
+  <section class="scene" id="sc5"><div class="block">
+    <div class="brand sm"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <span class="kicker">The honest bit</span>
+    <div class="eqs" id="eqs" data-own>
+      <div class="eq"><span class="p">Readable</span><s>≠</s><span class="g">guaranteed</span></div>
+      <div class="eq"><span class="r">Unreadable</span><s>=</s><span class="r">invisible</span></div>
+    </div>
+  </div></section>
+
+  <!-- 6 · close -->
+  <section class="scene" id="sc6"><div class="block">
+    <div class="brand big" id="endBrand" data-own><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
+    <h1 id="endH" data-own><span>Comment</span><br><em>"CHECK"</em></h1>
+    <p class="endp" id="endP" data-own>to see what AI sees on your site</p>
+    <div class="pill" id="pill" data-own><small>Free website check</small><b>pagelyt.dev</b></div>
+  </div></section>
+</div>
+
+<script>
+  const LI = location.search.includes("li");
+  document.write(`<script src="${LI ? "voice-li" : "voice"}/words.js"><\/script>`);
+</script>
+<script src="../../tools/captions.js"></script>
+<script src="../../tools/reel-base.js"></script>
+<script>
+const { $, ramp, out, back, ease, lerp, clamp } = Reel;
+const IDS = ["sc1", "sc2", "sc3", "sc4", "sc5", "sc6"];
+const SL = [4.5, 4.5, 3.6, 8.0, 3.6, 2.8];
+const LEAD = .12;
+const R = Reel.setup({ scenes: IDS, silent: SL, autoIn: true, voiceDir: LI ? "voice-li" : "voice", lead: LEAD, gap: .15, endHold: .5 });
+const VD = window.VOICE_DATA && !location.search.includes("silent") ? window.VOICE_DATA : null;
+// time (from scene start) when a word is spoken; falls back to a share of the scene length
+const at = (i, word, frac, len) => { const w = VD && VD[i].words.find((x) => x.w.toLowerCase().startsWith(word)); return w ? LEAD + w.s : frac * len; };
+const wobble = (u, a, d = .6, amp = 6) => (u > a && u < a + d) ? Math.sin((u - a) * 40) * amp * (1 - (u - a) / d) : 0;
+// word cues that differ between the two scripts
+const CUE = LI ? { flip: "crawler", r: ["robots", "product", "there"] } : { flip: "but", r: ["robots", "products", "and"] };
+
+const H1 = Reel.words($("hk1")), H2 = Reel.words($("hk2"));
+
+// 1 · cards snap in, VS pulses, "ChatGPT only names one." slams; Velura greys out. Frame 0 shows the end state.
+R.on("sc1", (u, len) => { const thumb = u === 0, t2 = at(0, "chatgpt", .55, len), tg = at(0, "one", .85, len);
+  const q = thumb ? 1 : ramp(u, .05, .45);
+  $("pV").style.transform = `translateX(${(1 - back(q)) * -500}px)`; $("pD").style.transform = `translateX(${(1 - back(q)) * 500}px)`;
+  $("vs").style.transform = `scale(${thumb ? 1 : lerp(0, 1, back(ramp(u, .35, .7))) * (1 + .12 * Math.max(0, Math.sin(clamp((u - .7) / .4) * Math.PI)))})`;
+  if (thumb) [...H1, ...H2].forEach((w) => { w.style.opacity = 1; w.style.transform = "none"; });
+  else { Reel.slam(H1, u, .3, .1); Reel.slam(H2, u, t2 - .05, .12); }
+  const g = thumb ? 1 : ease(ramp(u, tg, tg + .4));
+  $("pV").style.filter = `grayscale(${g}) opacity(${1 - .45 * g})`;
+  $("pD").style.transform += ` translateY(${-8 * g}px) scale(${1 + .03 * g})`;
+  $("pD").style.boxShadow = g ? `0 0 0 ${8 * g}px rgba(31,157,107,.35), 0 30px 70px rgba(18,48,63,.14)` : "";
+  $("hk2").style.transform = `translateX(${wobble(u, tg + .3, .5, 10)}px)`;
+});
+// 2 · the question types; Dewkind lands on its name, Velura's empty slot on its name
+const ASK = "Best serum under ₹500?";
+R.on("sc2", (u, len) => { const td = at(1, "dewkind", .45, len), tv = at(1, "velura", .75, len);
+  $("askT").textContent = ASK.slice(0, Math.ceil(ramp(u, .15, 1.3) * ASK.length));
+  const a = ramp(u, .1, .4); $("chat").children[1].style.opacity = clamp(a * 1.5);
+  const d = ramp(u, td - .1, td + .25); $("pkD").style.opacity = d; $("pkD").style.transform = `scale(${lerp(1.3, 1, back(d))})`;
+  const v = ramp(u, tv - .1, tv + .25); $("pkV").style.opacity = v; $("pkV").style.transform = `translateX(${wobble(u, tv + .25, .5, 10)}px)`;
+});
+// 3 · the shop flips over: what an AI crawler reads
+R.on("sc3", (u, len) => { const tf = at(2, CUE.flip, .45, len) - (LI ? .4 : 0), f = ease(ramp(u, tf, tf + .7));
+  $("flip").style.transform = `rotateY(${180 * f}deg) scale(${1 - Math.sin(f * Math.PI) * .08})`;
+});
+// 4 · each reason lights up and gets a red ✕ as it is spoken
+R.on("sc4", (u, len) => { const rows = [...$("ck").children];
+  const ts = CUE.r.map((w, i) => at(3, w, [.25, .55, .8][i], len));
+  rows.forEach((r, i) => { const q = ramp(u, .1 + i * .15, .45 + i * .15); r.style.opacity = clamp(q * 1.5) * (u >= ts[i] - .1 ? 1 : .45);
+    r.style.transform = `translateY(${(1 - out(q)) * 50}px)`;
+    const n = r.querySelector(".n"), on = u >= ts[i] - .1; n.classList.toggle("x", on); n.textContent = on ? "✕" : String(i + 1);
+    n.style.transform = `scale(${on ? lerp(1.4, 1, ramp(u, ts[i] - .1, ts[i] + .2)) : 1})`;
+    r.style.boxShadow = on ? "0 0 0 6px rgba(210,59,59,.2), 0 24px 60px rgba(18,48,63,.11)" : ""; });
+});
+// 5 · "Readable ≠ guaranteed" first, "Unreadable = invisible" lands on "But"
+R.on("sc5", (u, len) => { const tb = at(4, "but", .45, len), e = [...$("eqs").children];
+  const a = ramp(u, .1, .45); e[0].style.opacity = clamp(a * 1.5); e[0].style.transform = `translateY(${(1 - out(a)) * 50}px)`;
+  const b = ramp(u, tb - .05, tb + .3); e[1].style.opacity = clamp(b * 1.5); e[1].style.transform = `scale(${lerp(1.4, 1, back(b))}) rotate(${wobble(u, tb + .3, .5, 2)}deg)`;
+});
+// 6 · end card
+R.on("sc6", (u) => {
+  $("endBrand").style.transform = `scale(${lerp(.7, 1, back(ramp(u, .05, .45)))})`;
+  [...$("endH").children].filter((c) => c.tagName !== "BR").forEach((el, i) => { const q = out(ramp(u, .15 + i * .25, .5 + i * .25)); el.style.opacity = q; el.style.display = "inline-block"; el.style.transform = `translateY(${(1 - q) * 30}px) scale(${i ? lerp(1.5, 1, back(q)) : 1})`; });
+  $("endP").style.opacity = ramp(u, .65, .95);
+  const q = ramp(u, .9, 1.3), beat = u > 1.5 ? 1 + Math.sin((u - 1.5) * 5) * .02 : 1;
+  $("pill").style.opacity = clamp(q * 1.6); $("pill").style.transform = `scale(${lerp(.8, 1, back(q)) * beat})`;
+});
+// sound design (Instagram voice cut only; ?nosfx for LinkedIn and Peerlist)
+const L = (id) => R.S[id][1] - R.S[id][0];
+R.sfx("pop", "sc1", .35, .4).sfx("sting", "sc1", at(0, "one", .85, L("sc1")), .45)
+ .sfx("ding", "sc2", at(1, "dewkind", .45, L("sc2")), .3).sfx("thud", "sc2", at(1, "velura", .75, L("sc2")), .4)
+ .sfx("whoosh", "sc3", at(2, CUE.flip, .45, L("sc3")), .5)
+ .sfx("thud", "sc4", at(3, "robots", .25, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "products", .55, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "and", .8, L("sc4")) - .1, .35)
+ .sfx("ding", "sc6", .5, .35);
+R.start();
+</script>
+</body>
+</html>

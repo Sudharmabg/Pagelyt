@@ -1,0 +1,7 @@
+# LinkedIn: same hook, fuller sentences, +2%.
+Two skincare brands. Same price. Same reviews. [pause] But ChatGPT only names one of them.
+Ask it for the best serum under five hundred rupees, and Dewkind shows up. Velura doesn't.
+Velura's website looks great to a shopper. [pause] To an AI crawler, it's almost empty.
+Three common reasons. [pause] One. Robots dot T X T blocks ChatGPT's search bot. [pause] Two. Product details only load with JavaScript, which AI crawlers usually don't run. [pause] Three. There are no plain answers on price, shipping or ingredients.
+Fixing these won't guarantee a mention. [pause] But if AI can't read your site, it can't recommend you.
+Comment check, and I'll tell you what AI sees on your site.
