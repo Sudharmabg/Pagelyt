@@ -26,6 +26,10 @@
   .prod .meta i { font-style:normal; color:#e6a400; }
   .vs { position:absolute; left:50%; top:110px; width:110px; height:110px; margin-left:-55px; border-radius:50%; background:var(--ink); color:#fff; display:grid; place-items:center; font:900 44px/1 Archivo; box-shadow:0 0 0 10px var(--bg), 0 20px 40px rgba(18,48,63,.25); z-index:2; }
   .prod { position:relative; z-index:1; }
+  .pair { margin-bottom:60px; }
+  .stamp { position:absolute; top:418px; z-index:4; display:flex; align-items:center; gap:14px; padding:16px 30px 16px 18px; border-radius:22px; color:#fff; font:900 40px/1 Archivo; font-variation-settings:"wdth" 85; white-space:nowrap; box-shadow:0 18px 40px rgba(18,48,63,.28); }
+  .stamp i { font-style:normal; width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.25); display:grid; place-items:center; font:800 28px/1 Inter; }
+  .stamp.no { background:var(--red); } .stamp.yes { background:var(--green); }
   .burst { position:absolute; width:760px; height:760px; border-radius:50%; pointer-events:none;
     background:repeating-conic-gradient(rgba(104,206,167,.42) 0 7deg, transparent 7deg 18deg);
     -webkit-mask:radial-gradient(circle, #000 18%, transparent 68%); mask:radial-gradient(circle, #000 18%, transparent 68%); }
@@ -109,9 +113,11 @@
     <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
     <div class="pair" id="pair" data-own>
       <div class="burst" id="burst" style="left:322px;top:-162px"></div>
-      <svg class="tw" style="left:470px;top:-20px"><use href="#spark"/></svg><svg class="tw" style="left:900px;top:30px"><use href="#spark"/></svg><svg class="tw" style="left:920px;top:330px"><use href="#spark"/></svg><svg class="tw" style="left:500px;top:400px"><use href="#spark"/></svg>
+      <svg class="tw" style="left:470px;top:-20px"><use href="#spark"/></svg><svg class="tw" style="left:900px;top:30px"><use href="#spark"/></svg><svg class="tw" style="left:920px;top:330px"><use href="#spark"/></svg><svg class="tw" style="left:935px;top:190px"><use href="#spark"/></svg>
       <div class="prod" id="pV"><div class="pshot" style="background:#efe6ff"><svg><use href="#bottleV"/></svg></div><b>Velura</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
       <div class="vs" id="vs">VS</div>
+      <div class="stamp no" id="stV" style="left:258px"><i>✕</i>Not named</div>
+      <div class="stamp yes" id="stD" style="left:702px"><i>✓</i>Named</div>
       <div class="prod" id="pD"><div class="pshot" style="background:#e1f6ec"><svg><use href="#bottleD"/></svg></div><b>Dewkind</b><div class="meta"><span>₹499</span><span><i>★</i> 4.6</span></div></div>
     </div>
     <p class="hk1" id="hk1">Two skincare brands. Same price, same reviews.</p>
@@ -216,7 +222,9 @@ R.on("sc1", (u, len) => { const thumb = u === 0, t2 = at(0, "chatgpt", .55, len)
   if (thumb) [...H1, ...H2].forEach((w) => { w.style.opacity = 1; w.style.transform = "none"; });
   else { Reel.slam(H1, u, .3, .1); Reel.slam(H2, u, t2 - .05, .12); }
   const g = thumb ? 1 : ease(ramp(u, tg, tg + .4));
-  $("pV").style.filter = `grayscale(${g}) opacity(${1 - .45 * g})`;
+  $("pV").style.boxShadow = g ? `0 0 0 ${8 * g}px rgba(210,59,59,.35), 0 30px 70px rgba(18,48,63,.14)` : "";
+  [["stV", -6, 0], ["stD", 5, .12]].forEach(([id, rot, dl]) => { const k = thumb ? 1 : ramp(u, tg + dl, tg + dl + .35);
+    $(id).style.opacity = clamp(k * 2); $(id).style.transform = `translateX(-50%) scale(${lerp(2.2, 1, back(k))}) rotate(${lerp(rot - 200, rot, out(k))}deg)`; });
   $("pD").style.transform += ` translateY(${-8 * g}px) scale(${1 + .03 * g})`;
   $("pD").style.boxShadow = g ? `0 0 0 ${8 * g}px rgba(31,157,107,.35), 0 30px 70px rgba(18,48,63,.14)` : "";
   $("hk2").style.transform = `translateX(${wobble(u, tg + .3, .5, 10)}px)`;
@@ -277,7 +285,7 @@ R.on("sc6", (u) => {
 });
 // sound design (Instagram voice cut only; ?nosfx for LinkedIn and Peerlist)
 const L = (id) => R.S[id][1] - R.S[id][0];
-R.sfx("pop", "sc1", .35, .4).sfx("sting", "sc1", at(0, "one", .85, L("sc1")), .45)
+R.sfx("pop", "sc1", .35, .4).sfx("sting", "sc1", at(0, "one", .85, L("sc1")), .45).sfx("thud", "sc1", at(0, "one", .85, L("sc1")) + .3, .35)
  .sfx("ding", "sc2", at(1, "dewkind", .45, L("sc2")), .3).sfx("thud", "sc2", at(1, "velura", .75, L("sc2")), .4)
  .sfx("whoosh", "sc3", at(2, CUE.flip, .45, L("sc3")), .5)
  .sfx("thud", "sc4", at(3, "robots", .25, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "product", .55, L("sc4")) - .1, .35).sfx("thud", "sc4", at(3, "and", .8, L("sc4")) - .1, .35)
