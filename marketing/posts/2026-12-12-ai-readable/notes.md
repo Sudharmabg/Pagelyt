@@ -24,7 +24,7 @@ Revision 3 (12 Dec): Velura stays fully visible (red ring instead of fading); re
 2. Question types; AI answer card: Dewkind ✓ on its name, Velura "not mentioned" slot on its name.
 3. Shop page flips to "as an AI crawler reads it": empty `<div id="root">`.
 4. Three reasons get a red ✕ as each is spoken.
-5. "Readable ≠ guaranteed" / "Unreadable = invisible".
+5. UNREADABLE slams in (shockwave rings), "=" spins in, "invisible" dissolves letter by letter into a dashed ghost, eye-slash icon spins in. (The "Readable ≠ guaranteed" card was removed on request; the voice still says "No guarantees" and so do the captions.)
 6. Comment "CHECK", pagelyt.dev.
 
 ## CHECK reply (DM)
