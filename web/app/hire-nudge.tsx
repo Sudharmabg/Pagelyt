@@ -5,9 +5,14 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 import type { HireWho } from "./hire-modal";
+import { useBeaconSeen } from "./beacon-seen";
+import { beaconHomeFresh, useConsentAnswered } from "./popup-gate";
 
-/* "Work with me": after each fresh sign-in (at most once a week per device) a small lilac pill pops in at the
-   corner and morphs into a modal offering Sudharma's freelance work. Sending a request stores a `freelance`
+/* "Work with me": after each fresh sign-in (at most once a week per device) a small lilac "Need a developer?" pill
+   pops in at the corner; clicking it morphs it into a modal offering Sudharma's freelance work. The modal never opens
+   by itself, and the pill has an X to hide it. The pill waits its turn behind the other corner pop-ups
+   (popup-gate.ts): after the cookie bar is answered and, on the home page, after Beacon's bubble is gone and the
+   visitor has scrolled past the hero. Sending a request stores a `freelance`
    request (admin Requests tab) and stops the automatic nudge for that account on this device. It waits while
    any other dialog is open and never shows on admin, auth, OAuth consent, print or unsubscribe pages. The account menu's "Hire the
    developer" reopens it any time (`openHire`). Visitors who are not signed in see the same pill floating at the
@@ -62,7 +67,6 @@ function due(uid: string, signIn: string) {
   if (seen === false) return false;
   return !seen || (!seen.sent && seen.signIn !== signIn && Date.now() - (seen.at ?? 0) > WEEK);
 }
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 type Phase = "wait" | "pill" | "open" | "done";
 
@@ -74,6 +78,22 @@ export function HireNudge() {
   const [from, setFrom] = useState<DOMRect | null>(null);
   const pill = useRef<HTMLButtonElement>(null);
   const hidden = HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`));
+  const home = path === "/";
+  const consent = useConsentAnswered();
+  const beaconBusy = useBeaconSeen(() => home && beaconHomeFresh(), true);
+  const [pastHero, setPastHero] = useState(false);
+  // Home page: the pill only appears once the hero has scrolled out of view.
+  useEffect(() => {
+    if (!home) return;
+    const check = () => {
+      const hero = document.querySelector(".hero");
+      if (!hero || hero.getBoundingClientRect().bottom <= 0) setPastHero(true);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [home]);
+  const clear = consent && !beaconBusy && (!home || pastHero);
 
   // Who is signed in, and when that sign-in happened (a new sign-in is a new chance to nudge).
   useEffect(() => {
@@ -99,44 +119,27 @@ export function HireNudge() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Pop the pill once the page has settled and no other dialog is up.
+  // Pop the pill once it's this pop-up's turn and nothing else is open (a dialog, or Beacon's panel).
   useEffect(() => {
-    if (phase !== "wait" || !who || hidden || !due(who.uid, who.signIn)) return;
+    if (phase !== "wait" || !clear || hidden || !known) return;
+    if (who ? !due(who.uid, who.signIn) : !home || guestOff()) return;
     let t = 0;
     const tryShow = () => {
-      if (document.querySelector("dialog[open]")) {
+      if (document.querySelector("dialog[open], .bhome-pop")) {
         t = window.setTimeout(tryShow, 1200);
         return;
       }
-      writeSeen(who.uid, { signIn: who.signIn, at: Date.now() });
-      preload(); // fetch the modal's code while the pill is on screen
-      if (calm()) {
-        setFrom(null);
-        setPhase("open");
-      } else setPhase("pill");
+      if (who) writeSeen(who.uid, { signIn: who.signIn, at: Date.now() });
+      setPhase("pill");
     };
-    t = window.setTimeout(tryShow, 1500);
+    t = window.setTimeout(tryShow, 800);
     return () => window.clearTimeout(t);
-  }, [phase, who, hidden]);
-
-  // Guests: the pill floats on the home page and waits to be clicked.
-  useEffect(() => {
-    if (phase !== "wait" || !known || who || path !== "/" || guestOff()) return;
-    const t = window.setTimeout(() => setPhase("pill"), 2200);
-    return () => window.clearTimeout(t);
-  }, [phase, known, who, path]);
+  }, [phase, clear, hidden, known, who, home]);
 
   const expand = useCallback(() => {
     setFrom(pill.current?.getBoundingClientRect() ?? null);
     setPhase("open");
   }, []);
-
-  // For signed-in people the pill expands on its own after a moment (or sooner on click).
-  useEffect(() => {
-    if (phase !== "pill" || !who) return;
-    const t = window.setTimeout(expand, 1900);
-    return () => window.clearTimeout(t);
-  }, [phase, who, expand]);
 
   // Opened on demand (account menu).
   useEffect(() => {
@@ -159,7 +162,6 @@ export function HireNudge() {
         <span className="hn-wave" aria-hidden="true">👋</span>
       </button>
     );
-    if (who) return btn;
     return (
       <div className="hn-float">
         {btn}
@@ -168,7 +170,7 @@ export function HireNudge() {
           className="hn-float-x"
           aria-label="Hide for now"
           onClick={() => {
-            setGuest("hidden");
+            if (!who) setGuest("hidden");
             setPhase("done");
           }}
         >

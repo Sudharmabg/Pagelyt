@@ -11,6 +11,8 @@ export const GA_ID = process.env.NEXT_PUBLIC_GA_ID ?? "";
    consent defaults, so its Google tags honour the banner. No <noscript> iframe: it would run without consent. */
 export const GTM_ID = /^GTM-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GTM_ID ?? "") ? (process.env.NEXT_PUBLIC_GTM_ID as string) : "";
 export const CONSENT_COOKIE = "pl_consent";
+/** Window event fired when the visitor makes a cookie choice (pop-ups that wait for the banner listen for it). */
+export const CONSENT_SAVED_EVENT = "pagelyt:consent-saved";
 /** Window event that reopens the cookie banner (the footer's "Cookie settings" link). */
 export const CONSENT_OPEN_EVENT = "pagelyt:cookie-settings";
 const CONSENT_MAX_AGE = 60 * 60 * 24 * 182; // about 6 months
@@ -40,6 +42,7 @@ export function saveConsent(c: Consent) {
   ensureGa();
   window.gtag?.("consent", "update", { analytics_storage: c });
   if (c === "denied") clearGaCookies();
+  window.dispatchEvent(new Event(CONSENT_SAVED_EVENT));
 }
 
 export function openCookieSettings() {

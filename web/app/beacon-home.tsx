@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { markBeaconSeen, readStored, useBeaconSeen } from "./beacon-seen";
+import { markBeaconSeen, useBeaconSeen } from "./beacon-seen";
+import { BEACON_HOME_KEY, beaconHomeFresh, useConsentAnswered } from "./popup-gate";
 import { BeaconIcon } from "./beacon-icon";
 import { FAQS } from "./content";
 import { track } from "@/lib/analytics";
@@ -10,11 +11,9 @@ import { track } from "@/lib/analytics";
 /* Beacon on the homepage: a guided helper for visitors who aren't signed in. No AI and no server calls: quick
    questions with answers taken from the site's own FAQ (content.ts), each linking to the page that says more, and a
    "Check my site" box that hands the address to the hero's scan flow (`onScan`). The button pulses with a short
-   preview until the visitor opens Beacon or dismisses the preview; either is remembered for 7 days. It never opens
-   by itself. The signed-in AI version of Beacon lives in the dashboard (dashboard/assistant.tsx). */
+   preview until the visitor opens Beacon or dismisses the preview; either is remembered for 7 days. The preview waits
+   until the cookie bar has been answered, so the two never pop up together (popup-gate.ts). It never opens by itself. The signed-in AI version of Beacon lives in the dashboard (dashboard/assistant.tsx). */
 
-const SEEN_KEY = "beacon-home-seen";
-const WEEK = 7 * 86_400_000;
 const faq = (q: string) => FAQS.find(([x]) => x === q)?.[1] ?? "";
 
 type QA = { q: string; a: string; link: [string, string] };
@@ -31,14 +30,15 @@ type Line = { who: "me" | "beacon"; text: string; link?: [string, string] };
 export function BeaconHome({ onScan }: { onScan: (url: string) => void }) {
   const [open, setOpen] = useState(false);
   // Pulse + preview until opened or dismissed, then quiet for 7 days.
-  const fresh = useBeaconSeen(() => Date.now() - (Number(readStored(SEEN_KEY)) || 0) > WEEK, false);
+  const due = useBeaconSeen(beaconHomeFresh, false);
+  const fresh = useConsentAnswered() && due;
   const [lines, setLines] = useState<Line[]>([]);
   const [url, setUrl] = useState("");
   const [err, setErr] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const fab = useRef<HTMLButtonElement>(null);
 
-  const markSeen = () => markBeaconSeen(SEEN_KEY, String(Date.now()));
+  const markSeen = () => markBeaconSeen(BEACON_HOME_KEY, String(Date.now()));
 
   useEffect(() => {
     const el = log.current;

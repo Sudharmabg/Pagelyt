@@ -9004,6 +9004,13 @@ i.rv-them { background: repeating-linear-gradient(45deg, var(--d-line) 0 4px, tr
   body:has(.hn-float) .bhome-chip-wrap { bottom: 148px; }
   body:has(.hn-float) .bhome-pop { bottom: 150px; height: min(560px, calc(100dvh - 180px)); }
 }
+/* Phones: the home page's sticky "Analyse my website" bar owns the bottom edge, so the pill sits above it
+   (where Beacon's button normally is) and Beacon moves up one step. */
+@media (max-width: 760px) {
+  body:has(.sticky-cta) .hn-float { bottom: calc(80px + env(safe-area-inset-bottom)); }
+  body:has(.hn-float) .bhome-fab { bottom: calc(142px + env(safe-area-inset-bottom)); }
+  body:has(.hn-float) .bhome-chip-wrap { bottom: calc(198px + env(safe-area-inset-bottom)); }
+}
 @media print { .bhome-fab, .bhome-pop { display: none; } }
 
 /* The dashboard sidebar is a fixed bottom bar up to 900px, so the Ask button and the widget sit above it. */
