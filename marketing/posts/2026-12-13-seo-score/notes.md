@@ -20,7 +20,7 @@ Option A. Instagram + LinkedIn only (no Peerlist cut requested). Comment keyword
 Checks: −14 LUFS, −1.4/−1.5 dBTP.
 
 ## Scenes
-1. ₹25,000/month card slams, red strike on "SEO"; dial needle swings 100 → 58 (counts down, turns red). Example pill.
+1. ₹25,000/month card slams; on "SEO" two glowing red marker slashes cross it out (punch, shake, sparks, red screen flash), then it greys, tilts and drops. Dial needle swings 100 → 58, dips to ~53 and settles on 58, gauge glows red. Example pill.
 2. "The myth": robots.txt 404 card spins in; green "−0.45 points" badge spins in on "half".
 3. "What sinks a score": Security ×1.5, Site health ×1.5, Speed ×1.2 blocks drop and land on their words; light "SEO tags ×1".
 4. "One issue, big cost": SSL expires soon −3.75, Insecure files −3.75, Slow server −3.0; ✕ spins, cost slams in.

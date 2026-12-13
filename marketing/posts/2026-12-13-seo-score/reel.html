@@ -21,7 +21,11 @@
   /* 1 · hook */
   .price { position:relative; padding:30px 56px; border-radius:36px; background:#fff; box-shadow:0 30px 70px rgba(18,48,63,.14); font:900 120px/1 Archivo; font-variation-settings:"wdth" 80; letter-spacing:-.03em; color:var(--ink); }
   .price small { font:800 48px/1 Inter; color:var(--muted); letter-spacing:0; }
-  .strike { position:absolute; left:30px; right:30px; top:50%; height:14px; margin-top:-7px; border-radius:7px; background:var(--red); transform-origin:left center; }
+  .strike { position:absolute; left:34px; right:34px; top:50%; height:22px; margin-top:-11px; border-radius:11px; background:linear-gradient(90deg,#b82020,#ff4d4d); transform-origin:left center; box-shadow:0 0 26px rgba(255,60,60,.75), 0 6px 14px rgba(120,0,0,.35); }
+  .strike.two { transform-origin:right center; }
+  .spk { position:absolute; left:50%; top:50%; width:16px; height:16px; margin:-8px 0 0 -8px; border-radius:50%; pointer-events:none; }
+  .flash { position:absolute; inset:0; background:radial-gradient(circle at 50% 30%, rgba(255,70,70,.55), rgba(210,59,59,.2) 60%, transparent); opacity:0; pointer-events:none; z-index:5; }
+  .ptxt { transition:none; }
   .gauge { position:relative; width:640px; height:520px; }
   .gauge svg { width:640px; height:340px; overflow:visible; }
   .gnum { position:absolute; left:0; right:0; bottom:-10px; text-align:center; font:900 170px/1 Archivo; font-variation-settings:"wdth" 78; letter-spacing:-.03em; color:var(--red); }
@@ -72,9 +76,9 @@
   <svg class="arcs" id="arcs"><use href="#ribbons"/></svg>
 
   <!-- 1 · hook (cover) -->
-  <section class="scene" id="sc1"><div class="block tight">
+  <section class="scene" id="sc1"><div class="flash" id="flash"></div><div class="block tight">
     <div class="brand"><svg><use href="#logo"/></svg><b>Pagelyt</b></div>
-    <div class="price" id="price" data-own>₹25,000<small>/month SEO</small><i class="strike" id="strike"></i></div>
+    <div class="price" id="price" data-own><span class="ptxt" id="ptxt">₹25,000<small>/month SEO</small></span><i class="strike" id="strike"></i><i class="strike two" id="strike2"></i></div>
     <div class="gauge" id="gauge" data-own>
       <svg viewBox="0 0 640 340"><path d="M40 320 A280 280 0 0 1 600 320" fill="none" stroke="#eadfd4" stroke-width="48" stroke-linecap="round"/>
         <path id="garc" d="M40 320 A280 280 0 0 1 600 320" fill="none" stroke="url(#gz)" stroke-width="48" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
@@ -148,16 +152,30 @@ const VD = window.VOICE_DATA && !location.search.includes("silent") ? window.VOI
 const at = (i, word, frac, len, n = 0) => { const ws = VD ? VD[i].words.filter((x) => x.w.toLowerCase().startsWith(word)) : []; const w = ws[n]; return w ? LEAD + w.s : frac * len; };
 const wobble = (u, a, d = .6, amp = 6) => (u > a && u < a + d) ? Math.sin((u - a) * 40) * amp * (1 - (u - a) / d) : 0;
 
-// 1 · price card slams, red strike draws on "SEO"; needle swings 100 → 58 while the number counts down
+// 1 · price card slams; on "SEO" two glowing marker slashes cross it out (punch, shake, sparks, red flash), then it greys and drops.
+//     Needle swings 100 → 58 with an overshoot, the gauge glows red when it lands.
+const SPK = Array.from({ length: 18 }, (_, i) => { const e = document.createElement("i"); e.className = "spk"; e.style.background = ["#ff4d4d", "#febc77", "#fff1c9"][i % 3]; $("price").appendChild(e); return { e, a: (i / 18) * Math.PI * 2 + (i % 2) * .3, v: 420 + (i * 97) % 380 }; });
 R.on("sc1", (u, len) => { const thumb = u === 0, ts = at(0, "seo", .4, len), tg = at(0, "scores", .7, len);
+  const h1 = ts - .05, h2 = ts + .2;                       // the two slash hits
+  const k1 = thumb ? 1 : ease(ramp(u, h1, h1 + .14)), k2 = thumb ? 1 : ease(ramp(u, h2, h2 + .14));
+  $("strike").style.transform = `scaleX(${k1}) rotate(-5deg)`; $("strike2").style.transform = `scaleX(${k2}) rotate(4.5deg)`;
   const p = thumb ? 1 : ramp(u, .05, .4); $("price").style.opacity = clamp(p * 2);
-  $("price").style.transform = `scale(${lerp(1.8, 1, back(p))}) rotate(${lerp(-12, -2, out(p))}deg) translateX(${wobble(u, ts + .25, .5, 12)}px)`;
-  $("strike").style.transform = `scaleX(${thumb ? 1 : ease(ramp(u, ts, ts + .3))}) rotate(-4deg)`;
-  const g = thumb ? 1 : ease(ramp(u, .4, tg + .6)), sc = Math.round(lerp(100, 58, g));
-  const shake = g >= 1 && !thumb ? wobble(u, tg + .6, .5, 4) : 0;
+  const punch = thumb ? 0 : Math.max(0, 1 - Math.abs(u - h1 - .14) / .12) * .08 + Math.max(0, 1 - Math.abs(u - h2 - .14) / .12) * .1;
+  const fall = thumb ? 1 : out(ramp(u, h2 + .35, h2 + .9));
+  $("price").style.transform = `scale(${lerp(1.8, 1, back(p)) + punch - .06 * fall}) rotate(${lerp(-12, -2, out(p)) - 5 * fall}deg) translate(${wobble(u, h1 + .14, .35, 18) + wobble(u, h2 + .14, .45, 24)}px, ${16 * fall}px)`;
+  $("ptxt").style.opacity = 1 - .55 * fall; $("price").style.background = fall ? `rgb(${255 - 10 * fall},${255 - 18 * fall},${255 - 18 * fall})` : "#fff";
+  SPK.forEach(({ e, a, v }, i) => { const t0 = i % 2 ? h2 + .14 : h1 + .14, d = u - t0, alive = !thumb && d > 0 && d < .7;
+    e.style.opacity = alive ? 1 - d / .7 : 0;
+    e.style.transform = alive ? `translate(${Math.cos(a) * v * d}px, ${Math.sin(a) * v * d * .6 + 900 * d * d}px) scale(${1.4 - d})` : "none"; });
+  $("flash").style.opacity = thumb ? 0 : Math.max(0, 1 - (u - h2 - .14) / .35) * (u > h2 + .14 ? .9 : 0) + Math.max(0, 1 - (u - h1 - .14) / .25) * (u > h1 + .14 ? .5 : 0);
+  const g = thumb ? 1 : ease(ramp(u, .4, tg + .3)), dip = thumb ? 0 : 5 * Math.sin(Math.PI * ramp(u, tg + .3, tg + .75)), sc = Math.round(lerp(100, 58, g) - dip);
+  const landed = !thumb && u >= tg + .75, shake = landed ? wobble(u, tg + .75, .5, 4) : 0;
   $("needle").style.transform = `rotate(${(sc / 100) * 180 - 90 + shake}deg)`;
   $("garc").style.strokeDasharray = `${sc} 100`;
   $("gn").textContent = sc; $("gn").parentNode.style.color = sc > 75 ? "var(--green)" : sc > 60 ? "#e0712b" : "var(--red)";
+  const glow = landed ? 18 + 10 * Math.sin((u - tg) * 6) : thumb ? 14 : 0;
+  $("gauge").querySelector("svg").style.filter = glow ? `drop-shadow(0 0 ${glow}px rgba(210,59,59,.55))` : "";
+  $("gn").parentNode.style.transform = `scale(${landed ? 1 + .12 * Math.max(0, 1 - (u - tg - .75) / .3) : 1})`;
   $("gauge").style.transform = `scale(${thumb ? 1 : lerp(.6, 1, back(ramp(u, .3, .7)))})`;
   $("hk").style.opacity = thumb ? 1 : ramp(u, tg - .2, tg + .2);
 });
@@ -199,7 +217,7 @@ R.on("sc5", (u) => {
 });
 // sound design (Instagram only; ?nosfx for LinkedIn)
 const L = (id) => R.S[id][1] - R.S[id][0];
-R.sfx("pop", "sc1", .1, .4).sfx("whoosh", "sc1", at(0, "seo", .4, L("sc1")), .3).sfx("thud", "sc1", at(0, "scores", .7, L("sc1")) + .6, .4)
+R.sfx("pop", "sc1", .1, .4).sfx("whoosh", "sc1", at(0, "seo", .4, L("sc1")) - .1, .35).sfx("thud", "sc1", at(0, "seo", .4, L("sc1")) + .09, .4).sfx("sting", "sc1", at(0, "seo", .4, L("sc1")) + .34, .4).sfx("thud", "sc1", at(0, "scores", .7, L("sc1")) + .75, .4)
  .sfx("pop", "sc2", at(1, "half", .7, L("sc2")) - .1, .45)
  .sfx("thud", "sc3", at(2, "security", .3, L("sc3")), .4).sfx("thud", "sc3", at(2, "site", .5, L("sc3")), .4).sfx("thud", "sc3", at(2, "speed", .75, L("sc3")), .4)
  .sfx("tick", "sc4", at(3, "ssl", .3, L("sc4")), .45).sfx("tick", "sc4", at(3, "insecure", .55, L("sc4")), .45).sfx("tick", "sc4", at(3, "server", .8, L("sc4")), .45)
