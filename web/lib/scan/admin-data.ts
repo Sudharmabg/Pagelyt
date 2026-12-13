@@ -11,15 +11,18 @@ const SCORED = 600; // websites whose latest score is looked up (60 reports per 
 const enc = encodeURIComponent;
 
 type Mods = ScanResult["modules"];
-type Lite = { id: string; host: string; url: string; created_at: string; status: "running" | "done" | "failed"; error: string | null; user_id: string | null; invite?: boolean | null; opened_at?: string | null; claimed_at?: string | null };
+type Lite = { id: string; host: string; url: string; created_at: string; status: "running" | "done" | "failed"; error: string | null; user_id: string | null; invite?: boolean | null; opened_at?: string | null; claimed_at?: string | null; guest_key?: string | null };
 
 const LITE = "id,host,url,created_at,status,error,user_id";
 const INVITE = ",invite,opened_at,claimed_at";
+const GUEST = ",guest_key"; // migration 0031; only its presence is used, never sent to the browser
 
 /** Scan rows without their reports, newest first. Before migration 0014 the invite columns don't exist: read without them. */
 async function lites(filter: string, limit: number): Promise<Lite[]> {
   const q = (cols: string) => rest<Lite[]>(`scans?${filter}select=${cols}&order=created_at.desc&limit=${limit}`);
-  return q(LITE + INVITE).catch(() => q(LITE));
+  const rows = await q(LITE + INVITE + GUEST).catch(() => q(LITE + INVITE).catch(() => q(LITE)));
+  // Keep only whether it is a guest scan: the key's hash stays on the server.
+  return rows.map(({ guest_key, ...r }) => ({ ...r, guest_key: guest_key ? "1" : null }));
 }
 
 /** Area scores (and optionally speed numbers) for these reports. */
@@ -55,6 +58,8 @@ export type AdminWebsite = {
   cadence: string | null;
   /** An admin's shared scan: waiting for someone to sign in, or already taken. */
   shared: "waiting" | "claimed" | null;
+  /** The newest scan is a guest's homepage scan nobody has claimed yet. */
+  guestWaiting: boolean;
 };
 
 export async function adminWebsites(): Promise<AdminWebsite[]> {
@@ -69,7 +74,7 @@ export async function adminWebsites(): Promise<AdminWebsite[]> {
   const byHost = new Map<string, AdminWebsite & { set: Set<string> }>();
   for (const s of scans) {
     let w = byHost.get(s.host);
-    if (!w) byHost.set(s.host, (w = { host: s.host, emails: [], set: new Set(), scans: 0, failed: 0, lastAt: s.created_at, lastStatus: s.status, reportId: null, score: null, saved: false, cadence: null, shared: null }));
+    if (!w) byHost.set(s.host, (w = { host: s.host, emails: [], set: new Set(), scans: 0, failed: 0, lastAt: s.created_at, lastStatus: s.status, reportId: null, score: null, saved: false, cadence: null, shared: null, guestWaiting: !!s.guest_key && !s.user_id }));
     w.scans++;
     if (s.status === "failed") w.failed++;
     if (!w.reportId && s.status === "done") w.reportId = s.id;
@@ -100,6 +105,8 @@ export type AdminScanScore = {
   email: string | null;
   /** An admin's shared scan nobody has signed in to yet. */
   waiting: boolean;
+  /** A guest's homepage scan nobody has claimed yet. */
+  guest: boolean;
   score: number | null;
   areas: { key: ModuleKey; name: string; score: number }[];
 };
@@ -125,7 +132,7 @@ export async function adminHostDetail(host: string): Promise<AdminHostDetail | n
   const leadOf = new Map(leads.map((l) => [l.scan_id, l.email]));
   const scans = rows.map((r): AdminScanScore => {
     const m = mods.get(r.id)?.modules ?? null;
-    return { id: r.id, at: r.created_at, status: r.status, error: r.error, email: (r.user_id && users.get(r.user_id)) || leadOf.get(r.id) || null, waiting: !!r.invite && !r.user_id, score: scoreOf(m), areas: Array.isArray(m) ? m.filter((x) => !x.unmeasured).map((x) => ({ key: x.key, name: x.name, score: x.score })) : [] };
+    return { id: r.id, at: r.created_at, status: r.status, error: r.error, email: (r.user_id && users.get(r.user_id)) || leadOf.get(r.id) || null, waiting: !!r.invite && !r.user_id, guest: !!r.guest_key && !r.user_id, score: scoreOf(m), areas: Array.isArray(m) ? m.filter((x) => !x.unmeasured).map((x) => ({ key: x.key, name: x.name, score: x.score })) : [] };
   });
   let latest: AdminHostDetail["latest"] = null;
   if (done[0]) {

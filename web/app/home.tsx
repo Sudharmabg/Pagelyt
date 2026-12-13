@@ -5,7 +5,7 @@ import Link from "next/link";
 import Button from "@/components/avara/Button";
 import { HomeChecks } from "./home-checks";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Arcs, Funnel } from "./art";
 import { TrustRow } from "./home-extras";
 import { Compare, HeroTitle, ProcessDraw, StatsBar, StickyCta, Stories, ToolGrid } from "./home-convert";
@@ -25,6 +25,8 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import { sessionFresh } from "@/lib/session-age";
 import { track } from "@/lib/analytics";
 import { BeaconHome } from "./beacon-home";
+import { useHumanCheck } from "./human-check";
+import { saveGuestKey } from "./guest-key";
 
 const BASE: ModScore[] = [
   { name: "Website health", score: 92 },
@@ -43,7 +45,21 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
   const [modal, setModal] = useState(false);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState("");
-  const [claimDomain, setClaimDomain] = useState(""); // set when a signed-in visitor's site belongs to another account
+  const [claimDomain, setClaimDomain] = useState(""); // set when the site belongs to another account
+  const [askSignIn, setAskSignIn] = useState(false); // a guest who used up the free scans: offer to sign in
+  const humanBox = useRef<HTMLDivElement>(null);
+  const human = useHumanCheck(humanBox);
+
+  // "Run your own free scan" from someone else's guest report (/?url=host): fill in the address.
+  useEffect(() => {
+    const u = new URLSearchParams(window.location.search).get("url");
+    if (!u) return;
+    const t = window.setTimeout(() => {
+      setUrl(u.slice(0, 200));
+      document.getElementById("hero-url")?.focus();
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const overall = Math.round(BASE.reduce((a, m) => a + m.score, 0) / BASE.length);
 
@@ -60,6 +76,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
     }
     setError("");
     setClaimDomain("");
+    setAskSignIn(false);
     setHost(url.trim().replace(/^https?:\/\//i, "").replace(/^www\./, "").split("/")[0]);
     // Signed-in visitors are already known to us: skip the form and scan straight away.
     const session = (await supabaseBrowser()?.auth.getSession())?.data.session;
@@ -82,7 +99,40 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
       }
       return;
     }
-    setModal(true);
+    await guestScan(url);
+  };
+
+  /* Not signed in: scan straight away as a guest. The report opens as a glimpse that this browser can unlock by
+     signing in (it keeps the key the server returns). A website another account owns is refused up front. */
+  const guestScan = async (url: string) => {
+    setRunning(true);
+    track("guest_scan_start", { source: "home" });
+    try {
+      const turnstile = await human.token();
+      const res = await fetch("/api/scan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: url.trim(), guest: true, turnstile }) });
+      const start = (await res.json().catch(() => ({}))) as { id?: string; guestKey?: string; error?: string; code?: string; domain?: string };
+      if (res.ok && start.id && start.guestKey) {
+        saveGuestKey(start.id, start.guestKey);
+        track("scan_started", { source: "home", signed_in: false, guest: true });
+        router.push(`/dashboard/${start.id}`);
+        return;
+      }
+      // Accounts switched off (local development without Supabase): the old form.
+      if (res.status === 401 && start.code === "signin") {
+        setRunning(false);
+        return setModal(true);
+      }
+      track("guest_scan_blocked", { source: "home", reason: String(start.code ?? res.status) });
+      human.reset();
+      setRunning(false);
+      setError(start.error || "Scan failed. Please try again.");
+      if (start.code === "not_owner") setClaimDomain(start.domain ?? "");
+      if (start.code === "guest_limit") setAskSignIn(true);
+    } catch {
+      human.reset();
+      setRunning(false);
+      setError("Could not reach the server. Please try again.");
+    }
   };
 
   /* Runs the scan with the visitor's details, then opens their dashboard. A brand-new account that still has to
@@ -119,7 +169,7 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
   const note = error || "Free to start. No complicated setup. No technical expertise required.";
 
   const renderForm = (id: string, cls = "url-form") => (
-    <form className={cls} onSubmit={openModal} noValidate>
+    <form className={cls} onSubmit={openModal} onFocus={human.ready} aria-busy={running} noValidate>
       <label className="sr-only" htmlFor={id}>
         Website URL
       </label>
@@ -131,8 +181,8 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
         value={urlNow}
         onChange={(e) => setUrl(e.target.value)}
       />
-      <Button variant="slide-icon" tone="solid" size="lg" type="submit" className="url-cta">
-        Get free audit
+      <Button variant="slide-icon" tone="solid" size="lg" type="submit" className="url-cta" disabled={running && !modal}>
+        {running && !modal ? "Starting…" : "Get free audit"}
       </Button>
     </form>
   );
@@ -165,9 +215,18 @@ export default function Home({ guides = [] }: { guides?: GuideCard[] }) {
                 <>
                   {" "}
                   <Link href={`/claim?domain=${encodeURIComponent(claimDomain)}`}>Prove you own it</Link>
+                  {" · "}
+                  <Link href="/login">Log in</Link>
+                </>
+              )}
+              {askSignIn && (
+                <>
+                  {" "}
+                  <button type="button" className="note-link" onClick={() => setModal(true)}>Sign in</button>
                 </>
               )}
             </p>
+            <div ref={humanBox} className="human-box" />
             <Link href="/features/google-integrations" className="hero-gchip">
               <span className="hero-gchip-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 20V10h3v10H5zm5.5 0V4h3v16h-3zM16 20v-7h3v7h-3z" /></svg></span>
               <span className="hero-pill-t"><b>Works with Google</b><span className="hero-pill-sep"> · </span><span>Search Console, GA4 &amp; Google Ads</span></span>

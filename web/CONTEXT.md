@@ -79,6 +79,7 @@ A scan runs as short stages, one HTTP request each, because a Worker request has
 | `admin.ts` | `startSiteRescan` (`adminId` marks an admin rescan via `createScan({rescanBy})`), `runSiteAi`, `adminOverview`, `pingUptime`, `authUsers` | Operator actions (admin panel and cron) |
 | `analytics.ts` | `adminAnalytics`, `Analytics`, `UserRow`, `ScanLogRow`, `LeadRow`, `StuckRow`, `FeatureRow` | Admin usage numbers for 7/30/90 days or all time (`days` 0), plus the rows behind them (users, scan log, leads, stuck sign-ups, feature use) |
 | `admin-data.ts` | `adminWebsites`, `adminHostDetail`, `adminInvites` | Admin lists: every scanned website with its emails and latest score, one website’s area scores and past scans, and the scans admins made to share |
+| `guest.ts` | `newGuestKey`, `hashGuestKey`, `guestKeyMatches`, `glimpseOf`, `Glimpse`, `GlimpseIssue`, `dropOldGuestScans`, `GUEST_PER_HOUR` | Guest scans (migration 0031): the browser's private key and its hash, the glimpse (teaser + top 3 issue titles: high first, then weakest area), and the 30-day cleanup of unclaimed guest scans (run from `/api/internal/due`) |
 | `report-props.ts` | `reportProps`, `ReportProps`, `teaserOf`, `Teaser` | What `Dashboard` needs for a finished report (shared by the report page and `/api/admin/report`), and the scores-only teaser of a shared scan |
 | `tools-context.ts` | `toolContext`, `TOOL_FIXES` | Data the free tools pre-fill from a scan |
 
@@ -221,10 +222,11 @@ The admin Outreach tab's agent: find websites worth writing to, scan them, draft
 
 | Route | Purpose |
 |---|---|
-| `scan` POST | Start a scan: validation, limits, site-ownership check, lead, row. A finished scan of the same URL from the last 10 minutes is reused, unless `siteId` is given or a signed-in user sends `fresh: true`. A bearer token the server no longer accepts gets 401 `code: "signed_out"` (the homepage then signs out locally and shows the form) |
+| `scan` POST | Start a scan: validation, limits, site-ownership check, lead, row. `guest: true` (signed out, home page): human check, 3 an hour per IP (`guest_limit`), refused for a website another account owns (`not_owner`), never cached; answers `guestKey`. A finished scan of the same URL from the last 10 minutes is reused, unless `siteId` is given or a signed-in user sends `fresh: true`. A bearer token the server no longer accepts gets 401 `code: "signed_out"` (the homepage then signs out locally and shows the form) |
 | `scan/[id]/step` POST | Run the next stage (body `{runner}`). Returns `{stage, done, label, areas}`, or `busy: true` while another viewer runs it |
 | `scan/[id]/recheck` POST | "Try again" on one skipped check of a finished report (`{stage, runner}`); returns `{skipped}` or `{busy}` |
 | `scan/[id]/fixed` PUT | Owner marks findings as fixed; also records each newly fixed issue (date and pages) in `fix_events` for its saved site, and deletes reopened ones (`recordFixes`, never blocks the save) |
+| `scan/[id]/guest` POST | A guest's homepage scan: `{ key }` from the browser that ran it. Only that key claims it (report + website, weekly rescans); a website another account owns stays locked. Answers `state`: signin, admin, yours, taken, other, unverified, wait, not_owner |
 | `scan/[id]/invite` POST | An admin’s shared scan: marks the link as opened, and gives the report (and the website, if free) to the first signed-in person who is not an admin. Answers `state`: signin, admin, yours, taken, wait, unverified |
 | `auth/signup`, `auth/login`, `auth/verify`, `auth/resend` | Sign-up, password sign-in, 6-digit code check, resend the code |
 | `auth/forgot`, `auth/reset` | Forgot password: email a 6-digit reset code, then code + new password (signs out other sessions, signs this browser in, emails a notice). `auth/forgot` answers 429 when Supabase rate-limits the email and 503 when it can't send (SMTP not set up), without saying whether the account exists |
@@ -269,7 +271,7 @@ The admin Outreach tab's agent: find websites worth writing to, scan them, draft
 ## Pages and components (`app/`)
 
 **Core flow:**
-- `page.tsx` / `home.tsx`: the homepage; `home.tsx` runs the scan and then opens the dashboard. `page.tsx` passes slim blog data (`guides`) for the guides carousel.
+- `page.tsx` / `home.tsx`: the homepage; `home.tsx` runs the scan and then opens the dashboard. Signed-out visitors scan as guests (no modal): `guestScan` with the invisible human check, keeps the returned key, and shows the owned-site (Prove you own it · Log in) and hourly-limit (Sign in) messages under the form. `?url=` pre-fills the address. `page.tsx` passes slim blog data (`guides`) for the guides carousel.
 - `lead-modal.tsx` (`LeadModal`): the scan modal. The URL decides between login and signup. Also defines `ScanStart` and `ScanProblem`. After submitting, it only says "Opening your dashboard…"; the scan runs on the dashboard. With the `tool` prop it is the tool sign-in modal: login if a session was saved before, otherwise signup, with no website lookup, and it hands back to the tool instead of opening the dashboard.
 - `code-form.tsx`: the 6-digit code form (uses `OtpInput`).
 - `otp-input.tsx`: `OtpInput`, six code boxes drawn over one real input (typing, paste and one-time-code autofill work); shakes when `error` changes. Also used for the password reset code in `login/login-form.tsx`.
@@ -283,7 +285,7 @@ The admin Outreach tab's agent: find websites worth writing to, scan them, draft
 - `auth-link.tsx`: account control in the header.
 
 **Dashboard (`dashboard/`):**
-- `invite-gate.tsx` (`InviteGate`): a scan an admin shared, before anyone has signed in to it. The server sends only the scores (`teaserOf`); this shows them with "Sign in to see the full report" (`LeadModal` with `tool` + `unlock`). The first person to sign in gets the report through `POST /api/scan/[id]/invite` and the page reloads as their dashboard; an admin sees the whole report here (`/api/admin/report`) without taking it. `/print/[id]` answers 404 while it is unclaimed.
+- `invite-gate.tsx` (`InviteGate`): also the guest glimpse (`guest`, `top`): a signed-out visitor's homepage scan shows scores, counts and the top 3 issue titles; the browser holding the key (`app/guest-key.ts`) signs in and claims it via `POST /api/scan/[id]/guest`; anyone else gets "Run your own free scan" (`/?url=host`, which the home page pre-fills). GA events: `guest_glimpse_view`, `guest_signin_click`, `guest_report_claimed`, `guest_claim_blocked`. Original use: a scan an admin shared, before anyone has signed in to it. The server sends only the scores (`teaserOf`); this shows them with "Sign in to see the full report" (`LeadModal` with `tool` + `unlock`). The first person to sign in gets the report through `POST /api/scan/[id]/invite` and the page reloads as their dashboard; an admin sees the whole report here (`/api/admin/report`) without taking it. `/print/[id]` answers 404 while it is unclaimed.
 - `[id]/page.tsx`: server page. It shows `PendingDashboard` while the scan runs or the email code is missing, and `Dashboard` once the scan is done. `?new=1` means a signed-in visitor's fresh scan of a site they have no report for, saved to their account when it finishes. `?scan=<newId>` on an existing report means a rescan is running behind it (see `rescan.tsx`).
 - `pending.tsx` (`PendingDashboard`): the live scan in the dashboard layout. Area cards and sidebar go from "Checking…" to ✓ with their score, the overall ring builds from the finished areas, and a step list shows progress. It drives `stepScan`. While locked, the email code is asked for in a modal (`CodeModal`) over the live scan that cannot be closed.
 - `dashboard.tsx` (`Dashboard`): the main report.
@@ -413,6 +415,8 @@ The admin Outreach tab's agent: find websites worth writing to, scan them, draft
 - `page-loader.tsx`: `PageLoader`, the full-area wait (Avara orbit loader + text) used for signed-in pages and "Opening your dashboard…".
 - `beacon-icon.tsx`: `BeaconIcon`, Beacon's lighthouse icon (chat buttons, header, avatar).
 - `popup-gate.ts`: `useConsentAnswered`, `beaconHomeFresh`, `BEACON_HOME_KEY`: staggers the corner pop-ups on the home page (cookie bar → Beacon bubble → "Need a developer?" pill after the hero is scrolled past and Beacon's bubble is gone). `saveConsent` fires `CONSENT_SAVED_EVENT` for it.
+- `human-check.ts`: `useHumanCheck(box)`: invisible Turnstile for the home page's guest scans (`ready`, `token`, `reset`).
+- `guest-key.ts`: `saveGuestKey`, `readGuestKey`, `dropGuestKey`: the guest scan key in localStorage (`pagelyt:guest:<id>`).
 - `beacon-seen.ts`: `useBeaconSeen`, `markBeaconSeen`, `readStored`: which Beacon tips were seen, in localStorage, as an external store.
 - `beacon-home.tsx`: `BeaconHome`, Beacon on the homepage for visitors: a guided helper with no AI and no server calls. Quick questions answered from `FAQS` (content.ts) with a link each, and a "Check my site" box that runs the hero's scan flow (`openModal(null, url)` in home.tsx). The button pulses with a preview chip until opened or dismissed (then quiet for 7 days, `beacon-home-seen`); never opens by itself. Stacks above the guest "Need a developer?" pill (`body:has(.hn-float)`) and above the phone sticky CTA. Styles `.bhome-*`. Events `beacon_open`, `beacon_quick_question`, `beacon_link`, `beacon_scan`, `beacon_tip_dismiss`.
 - `welcome-back.tsx`: `WelcomeBack`, the signed-in bar above the home headline with the latest report and an Open dashboard button.
@@ -459,6 +463,7 @@ Copied from avaraui.com (shadcn-style registry) and trimmed. They use Tailwind c
 | 0011 | `google_links.ga4_property`, `ga4_name`; cache sources `ga4`, `ga4_ai`, `ads` |
 | 0012 | `google_links.ads_customer`, `ads_login`, `ads_name`; cache source `ads_ai` |
 | 0013 | Cache sources for 7/90-day windows and `gsc_ai`; `booking_settings`, `booking_blocks`, `bookings` |
+| 0031 | `scans.guest_key` (guest scans) |
 | 0014 | `scans.invite`, `invited_by`, `opened_at`, `claimed_at` (admin scans to share) |
 | 0015 | `chat_threads`, `chat_messages` (saved Beacon chats, feedback) |
 | 0016 | Switches saved sites with no schedule to weekly rescans (first run spread over 7 days) |

@@ -35,7 +35,7 @@ export function AdminWebsites({ call }: { call: Caller }) {
       cell: (r) => (
         <>
           <strong>{r.host}</strong>
-          <span className="ag-sub">{r.shared === "waiting" ? "Shared by admin, not claimed" : r.cadence ? `Rescans ${r.cadence}` : r.saved ? "Saved" : "Not saved"}</span>
+          <span className="ag-sub">{r.shared === "waiting" ? "Shared by admin, not claimed" : r.guestWaiting ? "Guest, not claimed" : r.cadence ? `Rescans ${r.cadence}` : r.saved ? "Saved" : "Not saved"}</span>
         </>
       ),
     },

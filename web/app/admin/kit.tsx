@@ -182,7 +182,7 @@ export function ScoresDialog({ call, host, onClose }: { call: Caller; host: stri
                     <tr key={s.id}>
                       <td>{fmtDate(s.at)}</td>
                       <td data-label="Score"><Score v={s.score} /></td>
-                      <td data-label="Status">{s.status === "failed" ? <span className="ag-job bad" title={s.error ?? undefined}>Failed</span> : s.status === "running" ? "Running" : s.waiting ? "Shared, not opened by anyone signed in" : "Done"}</td>
+                      <td data-label="Status">{s.status === "failed" ? <span className="ag-job bad" title={s.error ?? undefined}>Failed</span> : s.status === "running" ? "Running" : s.waiting ? "Shared, not opened by anyone signed in" : s.guest ? "Guest, not claimed" : "Done"}</td>
                       <td data-label="Email" className="adm-owner">{s.email ?? "–"}</td>
                       <td className="adm-c-act">{s.status === "done" && <Link className="fnd-link" href={`/dashboard/${s.id}`} target="_blank">Report</Link>}</td>
                     </tr>

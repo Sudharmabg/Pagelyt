@@ -6,6 +6,7 @@ import { ScanError, TOTAL_STAGES, checkUrl } from "@/lib/scan";
 import { isPaid } from "@/lib/scan/agency";
 import { createScan, getSite, latestScanForHost, live, rateLimit, recentScanId, saveLead, validateLead } from "@/lib/scan/store";
 import { checkTicket } from "@/lib/ticket";
+import { GUEST_PER_HOUR, newGuestKey } from "@/lib/scan/guest";
 
 /** Scans an hour: per account when signed in (or just signed up), per IP for anyone signed out, and an overall
     ceiling per IP so an office or school sharing one address can still scan from several accounts. */
@@ -20,13 +21,17 @@ const CACHE_SECONDS = 600;
    the ticket from /api/auth/signup. A website (root domain) belongs to one account, because pricing is per
    website: anyone else is refused with code "not_owner" and can prove ownership at /claim.
    Competitor scans (`purpose: "compare"`, paid plans) are the one exception: they read a rival's site
-   without taking it. */
+   without taking it.
+
+   Guest scans (`guest: true`, home page, not signed in): a human check, 3 an hour per IP, never served from cache,
+   and refused up front for a website another account owns. The answer carries `guestKey`, the private key only this
+   browser holds; the report stays a glimpse until this browser signs in and claims it (POST /api/scan/:id/guest). */
 export async function POST(req: Request) {
   const ip = clientIp(req);
   const limitHit = () => Response.json({ error: "Free scan limit reached. Please try again in an hour." }, { status: 429, headers: { "retry-after": "3600" } });
   if (!(await rateLimit(`scan:ip:${ip}`, PER_IP_HOUR, 3600))) return limitHit();
 
-  let body: { url?: unknown; lead?: Record<string, unknown>; turnstile?: unknown; ticket?: unknown; siteId?: unknown; purpose?: unknown; fresh?: unknown };
+  let body: { url?: unknown; lead?: Record<string, unknown>; turnstile?: unknown; ticket?: unknown; siteId?: unknown; purpose?: unknown; fresh?: unknown; guest?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -39,14 +44,20 @@ export async function POST(req: Request) {
     return Response.json({ error: "Your sign-in has expired. Please log in again.", code: "signed_out" }, { status: 401 });
   }
   // Signed-in users are already known to us; a new sign-up sends its name and email with the ticket.
-  const v = user && !body.lead ? null : validateLead(body.lead);
+  // A guest scan sends no details at all.
+  const v = (user || body.guest === true) && !body.lead ? null : validateLead(body.lead);
   if (v && "error" in v) return Response.json({ error: v.error }, { status: 400 });
   // A signed-in visitor's lead always carries their own account email, whatever the form said.
   if (user?.email && v) v.lead.email = user.email.toLowerCase();
   // A visitor who has just created an account arrives with a signed ticket naming that account.
   const newUserId = !user && v ? await checkTicket(body.ticket, v.lead.email) : null;
   const accounts = live() && authConfigured();
-  if (!user && !newUserId) {
+  const guest = accounts && !user && !newUserId && body.guest === true;
+  if (guest) {
+    if (!(await verifyTurnstile(typeof body.turnstile === "string" ? body.turnstile : undefined, ip))) {
+      return Response.json({ error: "We couldn’t confirm you’re human. Please try again.", code: "human" }, { status: 400 });
+    }
+  } else if (!user && !newUserId) {
     if (accounts) return Response.json({ error: "Please log in or create an account to scan a website.", code: "signin" }, { status: 401 });
     // No accounts here (local development without Supabase): the plain form with a human check.
     if (!(await verifyTurnstile(typeof body.turnstile === "string" ? body.turnstile : undefined, ip))) {
@@ -63,6 +74,7 @@ export async function POST(req: Request) {
   const host = url.hostname.replace(/^www\./, "");
   const domain = rootDomain(host);
   const ownerId = user?.id ?? newUserId;
+  if (guest) return startGuest(url, host, domain, ip);
   if (!(await rateLimit(ownerId ? `scan:web:u:${ownerId}` : `scan:anon:${ip}`, PER_HOUR, 3600))) return limitHit();
 
   // Who may scan this website?
@@ -99,6 +111,28 @@ export async function POST(req: Request) {
     // A signed-in person who has scanned this site before keeps their last report on screen while the new one runs.
     const prevId = user && !cached ? await latestScanForHost(user.id, host).catch(() => null) : null;
     return Response.json({ id, host, total: TOTAL_STAGES, done: !!cached, prevId });
+  } catch {
+    return Response.json({ error: "Reports are temporarily unavailable. Please try again shortly." }, { status: 503 });
+  }
+}
+
+/** A guest's scan: a website another account owns is refused (same message as for signed-in people), then the
+    hourly guest limit, then a fresh row tied to a new browser key. */
+async function startGuest(url: URL, host: string, domain: string, ip: string) {
+  try {
+    if (await ownerOf(domain)) {
+      return Response.json({ error: `${domain} is registered to another account. Log in with that account, or prove you own the site.`, code: "not_owner", domain }, { status: 403 });
+    }
+  } catch {
+    return Response.json({ error: "Reports are temporarily unavailable. Please try again shortly." }, { status: 503 });
+  }
+  if (!(await rateLimit(`scan:guest:${ip}`, GUEST_PER_HOUR, 3600))) {
+    return Response.json({ error: `You’ve used your ${GUEST_PER_HOUR} free scans this hour. Sign in to keep scanning.`, code: "guest_limit" }, { status: 429, headers: { "retry-after": "3600" } });
+  }
+  try {
+    const { key, hash } = await newGuestKey();
+    const id = await createScan({ url: url.href, host, guestKey: hash });
+    return Response.json({ id, host, total: TOTAL_STAGES, done: false, guestKey: key });
   } catch {
     return Response.json({ error: "Reports are temporarily unavailable. Please try again shortly." }, { status: 503 });
   }

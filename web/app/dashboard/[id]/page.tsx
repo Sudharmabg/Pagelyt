@@ -5,7 +5,8 @@ import { emailConfirmed } from "@/lib/owners";
 import { reportProps, teaserOf } from "@/lib/scan/report-props";
 import { finishedAreas } from "@/lib/scan/score";
 import type { Finding } from "@/lib/scan/types";
-import { getScanRow, inviteLocked } from "@/lib/scan/store";
+import { getScanRow, guestLocked, inviteLocked } from "@/lib/scan/store";
+import { glimpseOf } from "@/lib/scan/guest";
 import { Dashboard } from "../dashboard";
 import { InviteGate } from "../invite-gate";
 import { PendingDashboard } from "../pending";
@@ -24,6 +25,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   // An admin shared this scan and nobody has signed in to it yet: only the scores are sent. The gate signs the
   // visitor in and gives them the report (or shows it to an admin without changing anything).
   if (inviteLocked(row) && row.status === "done" && row.result) return <InviteGate id={id} host={row.host} teaser={teaserOf(row.result)} />;
+  // A guest's homepage scan nobody has claimed: the glimpse (scores + three issue titles). Only the browser that ran
+  // it can claim it. While it runs, the live view below shows the scores coming in, as for anyone.
+  if (guestLocked(row) && row.status === "done" && row.result) {
+    const { top, ...teaser } = glimpseOf(row.result);
+    return <InviteGate id={id} host={row.host} teaser={teaser} guest top={top} />;
+  }
   // A new account's report stays locked until it enters its email code. Checked here, on the server, so the
   // report never reaches the browser early. (Before migration 0009 the check is unavailable: nothing is locked.)
   const locked = row.user_id ? !(await emailConfirmed(row.user_id).catch(() => true)) : false;

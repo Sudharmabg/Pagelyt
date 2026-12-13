@@ -1,6 +1,6 @@
 import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
-import { getScanRow, saveSite, storeMode, type Site } from "@/lib/scan/store";
+import { getScanRow, guestLocked, saveSite, storeMode, type Site } from "@/lib/scan/store";
 
 /* Signed-in users save a finished report to their account. This also records the site, with an
    optional rescan schedule and uptime monitoring. Browser sends: Authorization: Bearer <access token>. */
@@ -23,6 +23,8 @@ export async function POST(req: Request) {
   const scan = await getScanRow(String(body.scanId || ""));
   if (!scan || scan.status !== "done") return Response.json({ error: "Report not found." }, { status: 404 });
   if (scan.user_id && scan.user_id !== user.id) return Response.json({ error: "This report belongs to another account." }, { status: 403 });
+  // A guest's scan is claimed only by the browser that ran it (POST /api/scan/:id/guest).
+  if (guestLocked(scan)) return Response.json({ error: "Open this report on the device that ran the scan to save it." }, { status: 403 });
 
   try {
     const site = await saveSite(user.id, { id: scan.id, host: scan.host, url: scan.url }, { cadence: body.cadence || undefined, uptime: typeof body.uptime === "boolean" ? body.uptime : undefined, alerts: typeof body.alerts === "boolean" ? body.alerts : undefined });

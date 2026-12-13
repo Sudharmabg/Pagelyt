@@ -1,7 +1,7 @@
 import { LIMITS, guard } from "@/lib/ratelimit";
 import { userFromRequest } from "@/lib/auth";
 import { createComparison, isPaid } from "@/lib/scan/agency";
-import { getScanRow } from "@/lib/scan/store";
+import { getScanRow, guestLocked } from "@/lib/scan/store";
 
 /* Saves a comparison of one of the user's reports against up to three competitor reports the user has
    just scanned (the competitor scans go through the normal scan endpoint and its rate limit).
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
   const rows = await Promise.all([String(body.scanId || ""), ...rivalIds].map((id) => getScanRow(id)));
   if (rows.some((r) => !r || r.status !== "done")) return Response.json({ error: "One of the reports is missing or unfinished." }, { status: 404 });
   // Every report must be the user's own (competitor scans were run while signed in, so they are owned too).
-  if (rows.some((r) => r!.user_id && r!.user_id !== user.id)) return Response.json({ error: "One of the reports belongs to another account." }, { status: 403 });
+  if (rows.some((r) => (r!.user_id && r!.user_id !== user.id) || guestLocked(r!))) return Response.json({ error: "One of the reports belongs to another account." }, { status: 403 });
 
   try {
     const id = await createComparison(user.id, rows[0]!.id, rivalIds);

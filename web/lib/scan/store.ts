@@ -31,6 +31,9 @@ export type ScanRow = {
   invited_by?: string | null;
   opened_at?: string | null;
   claimed_at?: string | null;
+  /** A guest scan (migration 0031; undefined before it has run): SHA-256 of the private key kept by the browser that
+      ran it. Only that browser can claim it; until then the report shows only a glimpse. */
+  guest_key?: string | null;
   /** Step lock (migration 0027; undefined before it has run): tries at the current stage, when the running step
       started, and the browser tab (runner) that started it. */
   step_try?: number;
@@ -40,6 +43,8 @@ export type ScanRow = {
 
 /** An admin's shared scan that nobody has signed in to yet: only its scores may be shown. */
 export const inviteLocked = (row: Pick<ScanRow, "invite" | "user_id">) => !!row.invite && !row.user_id;
+/** A guest's homepage scan that nobody has claimed yet: glimpse only, and only the browser that ran it can claim it. */
+export const guestLocked = (row: Pick<ScanRow, "guest_key" | "user_id">) => !!row.guest_key && !row.user_id;
 
 const URL_ = () => process.env.SUPABASE_URL;
 const KEY = () => process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -76,10 +81,10 @@ export function newId(): string {
 const validId = (id: string) => /^[A-Za-z0-9_-]{6,32}$/.test(id);
 
 /* ---------- scans ---------- */
-export async function createScan(init: { url: string; host: string; userId?: string | null; siteId?: string | null; invitedBy?: string; rescanBy?: string }): Promise<string> {
+export async function createScan(init: { url: string; host: string; userId?: string | null; siteId?: string | null; invitedBy?: string; rescanBy?: string; guestKey?: string }): Promise<string> {
   // The invite columns are only sent for an admin's shared scan or rescan, so ordinary scans work before migration 0014 has run.
   // `rescanBy`: an admin rescanned a saved site (invited_by set, invite false), so the alert email can say so.
-  const invite = init.invitedBy ? { invite: true, invited_by: init.invitedBy } : init.rescanBy ? { invited_by: init.rescanBy } : {};
+  const invite = init.invitedBy ? { invite: true, invited_by: init.invitedBy } : init.rescanBy ? { invited_by: init.rescanBy } : init.guestKey ? { guest_key: init.guestKey } : {};
   const row: ScanRow = { id: newId(), url: init.url, host: init.host, status: "running", stage: 0, state: {}, result: null, error: null, user_id: init.userId ?? null, site_id: init.siteId ?? null, created_at: new Date().toISOString(), ...invite };
   if (live()) await rest("scans", { method: "POST", body: JSON.stringify(row), prefer: "return=minimal" });
   else mem().scans.set(row.id, row);

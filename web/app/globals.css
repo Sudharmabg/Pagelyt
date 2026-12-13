@@ -12888,3 +12888,16 @@ html:has(.hn-modal[open]) { overflow: hidden; }
   .js .hrk-wrap.in .hrk-scene, .js .hrk-wrap.in .hrk-step, .js .hrk-wrap.in .hrk-res li, .js .hrk-wrap.in .hrk-kw li, .js .hrk-wrap.in .hrk-idx li { animation: none; }
   .js .hrk-wrap.in .hrk-step:first-child { background: #c0560f; color: #fff; }
 }
+/* Guest glimpse (dashboard/invite-gate.tsx): the three most important issues, titles only. */
+.inv-top-h { margin: 1rem 0 .5rem; font-size: .95rem; }
+.inv-top { list-style: none; margin: 0 0 .75rem; padding: 0; display: grid; gap: .5rem; }
+.inv-top li { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; align-items: start; padding: .7rem .9rem; border: 1px solid #e6dfd4; border-left: 4px solid var(--sev, #667085); border-radius: 12px; background: #fff; }
+.inv-top li.sev-high { --sev: #b42318; } .inv-top li.sev-medium { --sev: #dc6803; } .inv-top li.sev-low { --sev: #667085; }
+.inv-top-sev { grid-row: span 2; align-self: center; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: .2rem .5rem; border-radius: 999px; background: var(--sev); color: #fff; }
+.inv-top-t { font-weight: 600; color: #14202b; line-height: 1.4; overflow-wrap: anywhere; }
+.inv-top-a { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; color: #5b6570; }
+@media (max-width: 480px) { .inv-top li { grid-template-columns: 1fr; } .inv-top-sev { grid-row: auto; justify-self: start; } }
+/* Home hero: the guest scan's human check (only takes space if Cloudflare needs a click) and the inline Sign in link. */
+.human-box:empty { display: none; }
+.human-box { display: flex; justify-content: center; margin-top: .6rem; }
+.note-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
