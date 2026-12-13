@@ -6,7 +6,7 @@ import { rankDocs, reportBrief, sseText, type Doc, type Turn, CHAT_LIMITS } from
 /* Beacon (Pagelyt's chat helper, formerly Pagelyt Assistant): answers website-optimisation questions about the person's report, using the
    fix guides and blog posts as sources. Anything else gets a short, polite refusal. Server only. */
 
-export const chatModel = () => process.env.OPENAI_CHAT_MODEL || "gpt-5";
+export const chatModel = () => process.env.OPENAI_CHAT_MODEL || "gpt-6.2-sol";
 // Under npm run dev:mock (no real key) the chat streams a canned answer from the mock's fake OpenAI.
 export const chatOn = () => !!(process.env.OPENAI_API_KEY || process.env.OPENAI_MOCK_URL);
 
@@ -79,7 +79,7 @@ export function buildInstructions(res: ScanResult, turns: Turn[], fixed: string[
 /** Streams the answer as plain text. Reads OpenAI's server-sent events and passes on only the text deltas. */
 export async function streamAnswer(instructions: string, turns: Turn[], signal?: AbortSignal): Promise<ReadableStream<Uint8Array>> {
   const model = chatModel();
-  const reasoning = /^(gpt-5|o\d)/.test(model) ? { reasoning: { effort: "low" } } : {};
+  const reasoning = /^(gpt-[5-9]|o\d)/.test(model) ? { reasoning: { effort: "low" } } : {};
   const base = (process.env.OPENAI_API_KEY ? "" : process.env.OPENAI_MOCK_URL) || "https://api.openai.com";
   const r = await fetch(`${base}/v1/responses`, {
     method: "POST",

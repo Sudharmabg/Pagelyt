@@ -158,7 +158,7 @@ export function cleanInsights(raw: unknown, d: Ga4Data, res: ScanResult): Ga4Ins
     Uses the assistant's model (`chatModel()`), low reasoning, 90 seconds at most. */
 export async function askJson(instructions: string, input: string, name: string, schema: object): Promise<{ json: unknown; model: string }> {
   const model = chatModel();
-  const reasoning = /^(gpt-5|o\d)/.test(model) ? { reasoning: { effort: "low" } } : {};
+  const reasoning = /^(gpt-[5-9]|o\d)/.test(model) ? { reasoning: { effort: "low" } } : {};
   const base = (process.env.OPENAI_API_KEY ? "" : process.env.OPENAI_MOCK_URL) || "https://api.openai.com";
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 90_000);

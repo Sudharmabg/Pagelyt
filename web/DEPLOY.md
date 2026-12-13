@@ -291,7 +291,7 @@ Limits: 60 slot lookups per 10 minutes and 5 bookings an hour per IP; the databa
 ## Pagelyt Assistant
 
 - Dashboard star feature **Ask Pagelyt** (`?view=assistant`, plus the floating Ask button), owner only. It answers website-optimisation questions about the open report, using the report, the fix guides (`lib/scan/guides.ts`) and the blog posts as sources; anything else gets a short, polite refusal.
-- Needs `OPENAI_API_KEY`. Model: `OPENAI_CHAT_MODEL` (default `gpt-5`, reasoning effort low). Change it to a newer or cheaper model without a code change.
+- Needs `OPENAI_API_KEY`. Model: `OPENAI_CHAT_MODEL` (default `gpt-6.2-sol`, reasoning effort low; `gpt-5` was shut down on 11 Dec 2026). Change it to a newer or cheaper model without a code change.
 - Limits per account: 6 questions a minute; 10 a day on the free plan, 100 on paid plans (while `BILLING_ON` is false everyone counts as paid). Questions up to 1,000 characters, the last 10 turns sent, answers up to 2,500 output tokens.
 - Each question sends the report summary, an index of every guide and post, and the full text of the 3 that match best (not the whole library, which is about 32k tokens).
 - When the site has Google Search Console connected, the cached numbers (clicks per issue, near-page-one searches, drops, pages not indexed) go in too, from `gscBrief`.

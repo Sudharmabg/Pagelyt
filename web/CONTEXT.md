@@ -133,7 +133,7 @@ Google rank checker (`/tools/google-rank-checker`) and keyword research with AI 
 | `run.ts` | `runPrompts`: asks ChatGPT every prompt and stores the runs |
 | `chat-knowledge.ts` | Pure: `rankDocs` (keyword match of guides and blog posts), `reportBrief` (report as text for the model), `cleanTurns`, `CHAT_LIMITS`. Tests in `chat-knowledge.test.ts` |
 | `chat-store.ts` | Saved Beacon chats (`chat_threads`, `chat_messages`): `listThreads`, `getThread`, `createThread`, `touchThread`, `deleteThread`, `listMessages`, `addMessage`, `deleteMessage`, `setFeedback`, `titleFrom`, `validUuid`. In-memory fallback without Supabase |
-| `chat.ts` | Beacon (the chat helper, formerly Ask Pagelyt / Pagelyt Assistant): `buildInstructions` (scope rules, report, source index, best-matching sources), `streamAnswer` (OpenAI streaming to plain text), `chatModel` (`OPENAI_CHAT_MODEL`, default `gpt-5`) |
+| `chat.ts` | Beacon (the chat helper, formerly Ask Pagelyt / Pagelyt Assistant): `buildInstructions` (scope rules, report, source index, best-matching sources), `streamAnswer` (OpenAI streaming to plain text), `chatModel` (`OPENAI_CHAT_MODEL`, default `gpt-6.2-sol`) |
 
 ## Google integrations (`lib/google/`)
 
