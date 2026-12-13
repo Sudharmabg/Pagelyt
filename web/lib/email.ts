@@ -242,46 +242,61 @@ export function scoreAlertMail(o: ScoreAlert): Mail {
     const t = d > 0 ? TONE.good : d < 0 ? TONE.bad : { bg: C.lilac2, ink: C.muted };
     return `<span style="display:inline-block;padding:2px 9px;border-radius:999px;background:${t.bg};color:${t.ink};font-size:12px;font-weight:bold;white-space:nowrap">${d > 0 ? "▲" : d < 0 ? "▼" : "•"} ${d === 0 ? "no change" : signed(d)}</span>`;
   };
-  const badge = (n: number, size = 13) => {
-    const t = toneOf(n);
-    return `<span style="display:inline-block;min-width:30px;padding:3px 7px;border-radius:8px;background:${t.bg};color:${t.ink};font-size:${size}px;font-weight:bold;text-align:center">${n}</span>`;
+  // Same look as the report email (scanReportMail): purple header, score ring, two area tiles per row, pill lists, full-width button.
+  const kicker = (s: string) => `<p style="margin:24px 0 8px;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:${C.brand}">${h(s)}</p>`;
+  const areaCell = (a: { name: string; from: number; to: number }, left: boolean) => {
+    const t = toneOf(a.to);
+    const d = a.to - a.from;
+    const dt = d > 0 ? TONE.good : TONE.bad;
+    return `<td width="50%" valign="top" class="pl-ac" style="padding:${left ? "0 4px 8px 0" : "0 0 8px 4px"}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff;border:1px solid ${C.line};border-radius:10px"><tr>
+<td width="44" style="padding:9px 0 9px 10px"><div style="width:38px;height:30px;line-height:30px;border-radius:8px;background:${t.bg};color:${t.ink};font-size:15px;font-weight:bold;text-align:center">${a.to}</div></td>
+<td style="padding:9px 10px;font-size:13px;line-height:1.3;color:${C.ink}">${h(a.name)}<br><span style="font-size:12px;color:${C.muted}">was ${a.from} </span><span style="font-size:12px;font-weight:bold;color:${dt.ink}">${d > 0 ? "▲" : "▼"} ${signed(d)}</span></td></tr></table></td>`;
   };
-  const card = (tone: { fg: string; bg: string; ink: string }, icon: string, title: string, body: string) =>
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:14px 0 0;background:${tone.bg};border-left:4px solid ${tone.fg};border-radius:10px"><tr><td style="padding:12px 14px">
-<p style="margin:0 0 6px;font-size:13px;font-weight:bold;color:${tone.ink}">${icon}&nbsp; ${h(title)}</p>${body}</td></tr></table>`;
-  const list = (items: string[], color: string) => `<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:${color}">${items.map((t) => `<li>${h(t)}</li>`).join("")}</ul>`;
+  const areaRows: string[] = [];
+  for (let i = 0; i < o.areas.length; i += 2) areaRows.push(`<tr>${areaCell(o.areas[i], true)}${o.areas[i + 1] ? areaCell(o.areas[i + 1], false) : `<td width="50%" class="pl-ac"></td>`}</tr>`);
+  const pillList = (items: string[], label: string, tone: { bg: string; ink: string }) =>
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid ${C.line};border-radius:12px">${items
+      .map(
+        (x, i) => `<tr><td style="padding:10px 12px;${i ? `border-top:1px solid ${C.line};` : ""}font-size:14px;line-height:1.45;color:${C.ink}">${
+          label ? `<span style="display:inline-block;margin:0 8px 2px 0;padding:2px 8px;border-radius:999px;background:${tone.bg};color:${tone.ink};font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:.04em">${label}</span>` : ""
+        }${h(x)}</td></tr>`,
+      )
+      .join("")}</table>`;
   const t = toneOf(o.score);
-  const areaRows = o.areas
-    .map((a) => `<tr><td style="padding:8px 0;border-bottom:1px solid ${C.line};font-size:14px;color:${C.ink}">${h(a.name)}</td><td align="right" style="padding:8px 0;border-bottom:1px solid ${C.line};white-space:nowrap;font-size:13px;color:${C.muted}">${a.from} → ${badge(a.to)} ${deltaPill(a.to - a.from)}</td></tr>`)
-    .join("");
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid ${C.line}">
-<tr><td bgcolor="${C.brand}" style="padding:20px 22px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark});color:#fff">
+  const verdict = drop > 0 ? "Lower than last time" : drop < 0 ? "Better than last time" : "Same as last time";
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${h(o.subject)}</title><style>@media (max-width:440px){.pl-ac{display:block!important;width:100%!important;padding:0 0 8px!important}.pl-pad{padding:20px 16px!important}.pl-out{padding:16px 8px!important}}</style></head><body style="margin:0;background:${C.lilac};font-family:Arial,Helvetica,sans-serif;color:${C.ink}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="pl-out" style="padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid ${C.line}">
+<tr><td bgcolor="${C.brand}" style="padding:22px 24px 24px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark});color:#fff">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-<td style="font-size:18px;font-weight:bold;color:#fff">Pagelyt</td>
-<td align="right"><span style="display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">${o.byAdmin ? "Fresh scan" : "Scan alert"}</span></td>
+<td style="font-size:19px;font-weight:bold;color:#fff;letter-spacing:-.01em">Pagelyt</td>
+<td align="right"><span style="display:inline-block;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">${o.byAdmin ? "Fresh scan" : "Scan alert"}</span></td>
 </tr></table>
-<p style="margin:16px 0 0;font-size:24px;font-weight:bold;color:#fff">${h(o.host)}</p>
-<p style="margin:4px 0 0;font-size:13px;color:#e2cfff">${o.prevAt ? `Compared with your scan on ${dayText(o.prevAt)}` : "Compared with your last scan"}</p>
+<p style="margin:18px 0 0;font-size:13px;color:#e2cfff">${o.byAdmin ? "Fresh scan results for" : "Scheduled scan results for"}</p>
+<p style="margin:2px 0 0;font-size:26px;font-weight:bold;color:#fff;word-break:break-word">${h(o.host)}</p>
+<p style="margin:4px 0 0;font-size:13px;color:#e2cfff">${o.prevAt ? `Compared with your scan on ${h(dayText(o.prevAt))}` : "Compared with your last scan"}</p>
 </td></tr>
-<tr><td style="padding:22px">
-<p style="margin:0 0 16px;font-size:15px;line-height:1.55">Hello,<br>${h(introHtml)}</p>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.lilac};border:1px solid ${C.line};border-radius:12px"><tr>
-<td width="86" style="padding:16px 0 16px 16px"><div style="width:68px;height:68px;line-height:68px;border-radius:50%;background:${t.bg};border:4px solid ${t.fg};text-align:center;font-size:24px;font-weight:bold;color:${t.ink}">${o.score}</div></td>
+<tr><td class="pl-pad" style="padding:24px">
+<p style="margin:0 0 16px;font-size:15px;line-height:1.6;color:${C.ink}">Hello,<br>${h(introHtml)}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.lilac};border:1px solid ${C.line};border-radius:14px"><tr>
+<td width="96" style="padding:16px 0 16px 16px"><div style="width:74px;height:74px;line-height:74px;border-radius:50%;background:#fff;border:6px solid ${t.fg};text-align:center;font-size:28px;font-weight:bold;color:${t.ink}">${o.score}</div></td>
 <td style="padding:16px">
-<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:${C.muted}">Overall score</p>
-<p style="margin:0 0 6px;font-size:15px;color:${C.ink}">${drop !== 0 ? `${o.prevScore} → <b>${o.score}</b> / 100` : `<b>${o.score}</b> / 100`}</p>
-${deltaPill(-drop)}
+<p style="margin:0 0 4px;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;color:${C.muted}">Overall score</p>
+<p style="margin:0 0 6px;font-size:16px;color:${C.ink}">${drop !== 0 ? `<span style="color:${C.muted}">${o.prevScore} →</span> ` : ""}<b style="font-size:20px">${o.score}</b> / 100</p>
+${deltaPill(-drop)} <span style="font-size:13px;color:${C.muted}">${verdict}</span>
 </td></tr></table>
-${o.areas.length ? `<p style="margin:20px 0 4px;font-size:11px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:${C.brand}">Area scores</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${areaRows}</table>` : ""}
-${o.newHigh.length ? card(TONE.bad, "⚠", `New high-priority issue${o.newHigh.length > 1 ? "s" : ""}`, list(o.newHigh, TONE.bad.ink)) : ""}
-${o.fixedCount ? card(TONE.good, "✓", `Fixed since last scan (${o.fixedCount})`, list([...o.fixed, ...(moreFixed > 0 ? [`and ${moreFixed} more`] : [])], TONE.good.ink)) : ""}
-${ch ? card(TONE.ok, "◐", "Your homepage changed", `${list(changeLines, TONE.ok.ink)}<p style="margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:bold;color:${TONE.bad.ink}">If you did not make this change, check the site now: it may have been hacked.</p>`) : ""}
-<table role="presentation" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td bgcolor="${C.brand}" style="border-radius:999px;background:${C.brand}"><a href="${h(o.link)}" style="display:inline-block;padding:12px 24px;border-radius:999px;color:#fff;text-decoration:none;font-weight:bold;font-size:15px">View full report →</a></td></tr></table>
-<p style="margin:22px 0 0;font-size:14px;line-height:1.55;color:${C.muted}">Questions? Just reply to this email.<br><b style="color:${C.brand}">Pagelyt</b></p>
+${o.areas.length ? `${kicker("Area scores that moved")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${areaRows.join("")}</table>` : ""}
+${o.newHigh.length ? `${kicker(`New high-priority issue${o.newHigh.length > 1 ? "s" : ""}`)}${pillList(o.newHigh, "High", TONE.bad)}` : ""}
+${o.fixedCount ? `${kicker(`Fixed since last scan (${o.fixedCount})`)}${pillList([...o.fixed, ...(moreFixed > 0 ? [`and ${moreFixed} more`] : [])], "Fixed", TONE.good)}` : ""}
+${ch ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td style="padding:14px 16px;background:${TONE.ok.bg};border-left:4px solid ${TONE.ok.fg};border-radius:10px">
+<p style="margin:0 0 6px;font-size:13px;font-weight:bold;color:${TONE.ok.ink}">◐&nbsp; Your homepage changed</p>
+<ul style="margin:0;padding-left:18px;font-size:14px;line-height:1.6;color:${TONE.ok.ink}">${changeLines.map((x) => `<li>${h(x)}</li>`).join("")}</ul>
+<p style="margin:8px 0 0;font-size:13px;line-height:1.5;font-weight:bold;color:${TONE.bad.ink}">If you did not make this change, check the site now: it may have been hacked.</p></td></tr></table>` : ""}
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:24px 0 0"><tr><td align="center" bgcolor="${C.brand}" style="border-radius:999px;background:${C.brand};background-image:linear-gradient(135deg,${C.brand},${C.brandDark})"><a href="${h(o.link)}" style="display:block;padding:14px 24px;border-radius:999px;color:#fff;text-decoration:none;font-weight:bold;font-size:16px">Open your full report →</a></td></tr></table>
+<p style="margin:24px 0 0;padding-top:18px;border-top:1px solid ${C.line};font-size:14px;line-height:1.55;color:${C.muted}">Questions? Just reply to this email.</p>
+<p style="margin:6px 0 0;font-size:15px;line-height:1.5"><b style="color:${C.brand}">Pagelyt</b></p>
 </td></tr></table>
-<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:540px">You get these emails because scheduled scans and alerts are on for this site. You can change this under <a href="${h(o.accountLink)}" style="color:${C.brand}">Account</a> on Pagelyt.</p>
+<p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${C.muted};max-width:560px">You get these emails because scheduled scans and alerts are on for this site. You can change this under <a href="${h(o.accountLink)}" style="color:${C.muted}">Account</a> on Pagelyt.</p>
 </td></tr></table></body></html>`;
   return { from: bookingFrom(), to: o.to, subject: o.subject, text, html, replyTo: contact() };
 }

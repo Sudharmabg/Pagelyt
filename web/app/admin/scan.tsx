@@ -93,6 +93,22 @@ function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host
       return c;
     });
 
+  // Write with AI: fills subject, note and sections from the scan. The note typed so far goes in as the admin's notes.
+  const [writing, setWriting] = useState(false);
+  const writeAi = async () => {
+    if (busy || writing) return;
+    setWriting(true);
+    setMsg(null);
+    const r = await call<{ subject?: string; note?: string; sections?: { heading: string; body: string }[] }>("/api/admin/scan/email", { ...payload(), write: true });
+    setWriting(false);
+    if (r.ok && typeof r.json.note === "string") {
+      setSubject(r.json.subject ?? "");
+      setNote(r.json.note);
+      setSections((r.json.sections ?? []).map((x) => ({ key: nextKey.current++, heading: x.heading, body: x.body })));
+      setMsg({ ok: true, text: "Draft written. Read it through and change anything before you send." });
+    } else setMsg({ ok: false, text: r.json.error ?? "The AI could not write the email." });
+  };
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy || !email.trim()) return;
@@ -118,6 +134,11 @@ function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host
       <form className="adm-scan-mail" onSubmit={send} aria-label={`Email the report for ${host}`}>
         <label className="adm-mail-lab" htmlFor={`adm-mail-${id}`}>To</label>
         <input id={`adm-mail-${id}`} type="email" className="fnd-search" autoComplete="off" placeholder="name@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy} />
+
+        <div className="adm-mail-ai">
+          <button type="button" className="dash-btn" onClick={writeAi} disabled={busy || writing} aria-busy={writing}>{writing ? "Writing…" : "✨ Write with AI"}</button>
+          <span className="ag-sub">Fills the subject, note and sections from this scan. Type notes in the note box first (a name, where you met) and the AI uses them.</span>
+        </div>
 
         <label className="adm-mail-lab" htmlFor={`adm-subj-${id}`}>Subject <span className="ag-sub">optional</span></label>
         <input id={`adm-subj-${id}`} type="text" className="fnd-search" maxLength={120} placeholder={`Your website report for ${host}`} value={subject} onChange={(e) => setSubject(e.target.value)} disabled={busy} />
@@ -148,7 +169,7 @@ function SendReport({ call, id, host, onSent }: { call: Caller; id: string; host
 
         <div className="adm-mail-actions">
           <button type="button" className="dash-btn" onClick={() => setShowPreview((v) => !v)} aria-expanded={showPreview}>{showPreview ? "Hide preview" : "Preview email"}</button>
-          <button type="submit" className="dash-btn primary" disabled={busy || !email.trim()}>{busy ? "Sending…" : "Send report"}</button>
+          <button type="submit" className="dash-btn primary" disabled={busy || writing || !email.trim()}>{busy ? "Sending…" : "Send report"}</button>
         </div>
         {msg && <p className={msg.ok ? "ag-sub" : "lm-err"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
       </form>

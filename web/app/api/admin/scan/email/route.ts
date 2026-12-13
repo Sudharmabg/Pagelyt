@@ -2,6 +2,7 @@ import { adminFromRequest } from "@/lib/auth";
 import { isDisposable } from "@/lib/disposable";
 import { emailsOn, scanReportMail, sendEmail, type ReportSection } from "@/lib/email";
 import { digest, guard } from "@/lib/ratelimit";
+import { writeReportEmail } from "@/lib/scan/report-ai";
 import { overallScore } from "@/lib/scan/score";
 import { getScanRow, live, rest } from "@/lib/scan/store";
 import type { ScanResult } from "@/lib/scan/types";
@@ -15,7 +16,7 @@ const HEADING_MAX = 80;
 const BODY_MAX = 1000;
 const SEV_RANK = { high: 0, medium: 1, low: 2 } as const;
 
-type Body = { id?: string; email?: string; note?: string; subject?: string; signoff?: string; sections?: unknown; preview?: boolean };
+type Body = { id?: string; email?: string; note?: string; subject?: string; signoff?: string; sections?: unknown; preview?: boolean; write?: boolean };
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
@@ -50,7 +51,9 @@ function teaser(r: ScanResult) {
 
 /* Admin Scan tab: email a shared scan's report link to one address. The link is the same /dashboard/:id one the tab
    copies; whoever signs in through it first owns the report. Records who it went to (migration 0020, optional).
-   `preview: true` returns the rendered email instead of sending it (no address needed, no rate limit). */
+   `preview: true` returns the rendered email instead of sending it (no address needed, no rate limit).
+   `write: true` returns an AI draft of the subject, note and up to 2 sections (lib/scan/report-ai.ts); the note typed so
+   far is passed as the admin's own notes. Nothing is sent. */
 export async function POST(req: Request) {
   const a = await adminFromRequest(req);
   if ("error" in a) return a.error;
@@ -63,6 +66,18 @@ export async function POST(req: Request) {
 
   const txt = readText(b);
   if ("error" in txt) return Response.json({ error: txt.error }, { status: 400 });
+
+  if (b.write) {
+    if (!process.env.OPENAI_API_KEY && !process.env.OPENAI_MOCK_URL) return Response.json({ error: "Writing with AI needs OPENAI_API_KEY." }, { status: 501 });
+    const limited = await guard([{ key: `scan-mail-ai:u:${a.user.id}`, limit: 60, windowSec: 3_600 }]);
+    if (limited) return Response.json({ error: "That's a lot of drafts this hour. Try again later." }, { status: 429 });
+    try {
+      return Response.json(await writeReportEmail({ ...row.result, overall: overallScore(row.result.modules) }, row.host, txt.note, txt.signoff));
+    } catch (e) {
+      const m = e instanceof Error ? (e.name === "AbortError" ? "timed out" : (e.message.match(/"message":\s*"([^"]+)"/)?.[1] ?? e.message.split("\n")[0].slice(0, 200))) : "unknown error";
+      return Response.json({ error: `The AI could not write the email: ${m}` }, { status: 502 });
+    }
+  }
 
   const origin = process.env.NEXT_PUBLIC_SITE_URL || new URL(req.url).origin;
   const build = (to: string) => scanReportMail({ to, link: `${origin}/dashboard/${row.id}`, host: row.host, score: overallScore(row.result!.modules), ...teaser(row.result!), ...txt });

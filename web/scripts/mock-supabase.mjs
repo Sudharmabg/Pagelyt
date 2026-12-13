@@ -637,6 +637,21 @@ function mockOpenAI(res, body) {
     const opener = near !== "none" ? `I was searching Google and noticed ${name} shows up for ${near.split(", ")[0]}, just off page one.` : `I saw ${name} launch this week. Congratulations on shipping it.`;
     return text(JSON.stringify({ subject: `${name}: a few quick wins for your website`, body: `${opener} I ran a free Pagelyt check on your site and a few fixes stood out:\n${(finds.length ? finds : ["Missing page descriptions", "Slow first load on mobile"]).map((f) => `• ${f}`).join("\n")}\nThe full report is free. If you'd like a hand fixing these, just reply and we can book a short call.\n(This is the mock ChatGPT: set OPENAI_API_KEY for real drafts.)`, lead_score: 4 + (name.length % 6), why: "Clear, fixable issues on a site that is close to page one." }));
   }
+  // Admin Scan tab "Write with AI": subject, note and sections for the report email.
+  if (fmt === "report_email") {
+    const host = (input.match(/^Site: (.+)$/m) || [])[1] || "your site";
+    const score = (input.match(/^Overall score: (\d+)/m) || [])[1] || "?";
+    const notes = (input.match(/^Admin's notes: (.+)$/m) || [])[1] || "none";
+    const finds = [...input.matchAll(/^- \[(?:high|medium|low)\] ([^:]+):/gm)].slice(3, 6).map((m) => m[1]);
+    return text(JSON.stringify({
+      subject: `${host} scored ${score}/100: a few quick wins`,
+      note: `I ran a free Pagelyt check on ${host} and it scored ${score} out of 100. The good news is that most of what holds it back is quick to fix.${notes !== "none" ? ` (Your notes: ${notes})` : ""}\n(This is the mock ChatGPT: set OPENAI_API_KEY for real drafts.)`,
+      sections: [
+        { heading: "Quick wins I'd start with", body: (finds.length ? finds : ["Add page descriptions", "Compress the largest images"]).map((f) => `• ${f}`).join("\n") },
+        { heading: "If you'd like help", body: "Just reply to this email and we can book a short call to go through the report together." },
+      ],
+    }));
+  }
   // AI visibility: one ChatGPT answer (web search on). Names the brand about two times in three, with a link.
   if ((body.tools || []).some((t) => String(t.type).startsWith("web_search"))) {
     const named = Math.random() < 0.66;
