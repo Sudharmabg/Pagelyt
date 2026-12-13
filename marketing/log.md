@@ -18,3 +18,4 @@ Newest first. The agent reads this to avoid repeating topics and adds a row afte
 Not posted yet: the voiced reel 4 (`assets/instagram/pagelyt-reel-4-voice.mp4`). It would suit LinkedIn.
 | 9 Dec | Reel: "Your site might be the spam" (Dec 2026 spam update) | IG, LinkedIn, Peerlist, X | built, not posted |
 | 12 Dec | Reel: "ChatGPT only names one" (made-up D2C brands, AI readability) | IG, LinkedIn, Peerlist, X | built, not posted |
+| 13 Dec | Reel: "₹25,000 a month for SEO, still scoring 58?" (what really drags the score) | IG, LinkedIn | built, not posted |

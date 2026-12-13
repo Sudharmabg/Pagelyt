@@ -1,0 +1,36 @@
+{
+  "slug": "2026-12-13-seo-score",
+  "hook": "Paying ₹25,000 a month for SEO, and your website still scores 58?",
+  "instagram": {
+    "type": "reel",
+    "media": [
+      "reel-voice.mp4"
+    ],
+    "cover": "cover.png",
+    "caption": "Paying ₹25,000 a month for SEO, and your website still scores 58?\n\nHere's the part most people don't expect. A missing robots.txt costs less than half a point in a 100-point audit score.\n\nWhat actually sinks a score:\n→ Security and site health (they count 1.5×)\n→ Speed (1.2×)\n\nOne serious issue costs almost 4 points:\n1. SSL certificate expiring in under 14 days\n2. Insecure http:// files on an https page\n3. A server slower than 1.8 seconds\n\nWhy is my website score low? Usually these, not keywords.\n\nComment CHECK and I'll tell you what's pulling yours down.\n\n(58/100 is an example score. How the points work is in the first comment 👇)\nFree website checks at pagelyt.dev\n\n#seo #websitesecurity #websitespeed #smallbusiness #digitalmarketing",
+    "firstComment": "📌 How these numbers work\n\nThe audit score starts every area at 100. A serious issue costs 22 points in its area, a medium one 10, a minor one 4. The overall score weights the areas: security and site health ×1.5, speed ×1.2, SEO ×1.\n\nSo a missing robots.txt (minor, SEO) costs about 0.45 points overall, while one serious security or site-health issue costs about 3.75.\n\nThe 58/100 in the video is an example: a site with 28 typical issues (SSL expiring, insecure files, slow server, missing alt text, no privacy policy and more). This is an audit score, not a Google ranking.",
+    "pinFirstComment": true,
+    "altText": "Reel: a ₹25,000 a month SEO fee crossed out above a score dial dropping to 58 out of 100 (example). A missing robots.txt costs under half a point, while security, site health and speed weigh most; an expiring SSL certificate, insecure files and a slow server each cost 3 to 4 points.",
+    "keywords": {
+      "pillar": "Website health + SEO",
+      "used": [
+        "SEO",
+        "website audit score",
+        "SSL",
+        "site speed",
+        "robots.txt"
+      ],
+      "question": "Why is my website score low?"
+    }
+  },
+  "linkedin": {
+    "type": "video",
+    "media": [
+      "reel-linkedin.mp4"
+    ],
+    "cover": "cover-linkedin.png",
+    "title": "What really drags your website score down",
+    "caption": "Paying ₹25,000 a month for SEO, and your website still scores 58 out of 100?\n\nThe surprise: a missing robots.txt or sitemap costs less than half a point each in a 100-point audit score.\n\nWhat really sinks a score is security, site health and speed. Security and health count 1.5×, speed 1.2×. One serious issue there costs almost 4 points:\n→ An SSL certificate expiring in under 14 days\n→ Insecure http:// files on an https page\n→ A server that takes more than 1.8 seconds to respond\n\nNone of these are about keywords or copy, and all of them are quick to check.\n\nComment CHECK and I'll tell you what's pulling your score down. How the points are calculated is in the first comment.\n\nWhen did someone last check your SSL expiry date?\n\n#SEO #WebsiteSecurity #SmallBusiness #WebPerformance #DigitalMarketing",
+    "firstComment": "📌 How these numbers work\n\nThe audit score starts every area at 100. A serious issue costs 22 points in its area, a medium one 10, a minor one 4. The overall score weights the areas: security and site health ×1.5, speed ×1.2, SEO ×1.\n\nSo a missing robots.txt (minor, SEO) costs about 0.45 points overall, while one serious security or site-health issue costs about 3.75.\n\nThe 58/100 in the video is an example: a site with 28 typical issues (SSL expiring, insecure files, slow server, missing alt text, no privacy policy and more). This is an audit score, not a Google ranking.\n\nFree website check: https://pagelyt.dev/?utm_source=linkedin&utm_medium=social&utm_campaign=seo-score"
+  }
+}
