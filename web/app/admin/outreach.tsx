@@ -145,7 +145,8 @@ export function AdminOutreach({ call }: { call: Caller }) {
         const after = (await openRun(r.id)) ?? [];
         const drafts = after.filter((c) => c.stage === "pitched").length;
         const failed = after.filter((c) => c.stage === "failed").length;
-        setStatus(`Done. ${drafts ? `${drafts} draft${drafts === 1 ? " is" : "s are"} waiting in Review.` : "No drafts this time."}${failed ? ` ${failed} failed (use Retry).` : ""}`);
+        const noDraft = after.filter((c) => c.stage === "scanned").length;
+        setStatus(`Done. ${drafts ? `${drafts} draft${drafts === 1 ? " is" : "s are"} waiting in Review.` : "No drafts this time."}${failed ? ` ${failed} failed (use Retry).` : ""}${noDraft ? ` ${noDraft} scanned but the email could not be written (see the row; Continue run tries again).` : ""}`);
       }
     } finally {
       setWorking(false);

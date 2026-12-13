@@ -125,12 +125,16 @@ positions 1–20 for each, and businesses at 8–20 become prospects) or **New l
 (an admin scan to share), and OpenAI writes a draft and a 1–10 lead score. Nothing is sent until you press
 **Approve & send** on a draft in Review. The tab drives every step, so keep it open while a run works.
 
-```
-npx wrangler secret put OUTREACH_UNSUB_SECRET   # 16+ random characters; signs unsubscribe links
-npx wrangler secret put OUTREACH_ADDRESS        # your postal address (email small print)
-npx wrangler secret put OUTREACH_TEST_TO        # comma-separated test addresses
-npx wrangler secret put PRODUCTHUNT_TOKEN       # optional
-```
+Add these in the Cloudflare dashboard (Workers → your worker → Settings → Variables and Secrets):
+
+| Name | Type | Value |
+|---|---|---|
+| `OUTREACH_UNSUB_SECRET` | Secret | 16+ random characters; signs unsubscribe links |
+| `OUTREACH_ADDRESS` | Variable | your postal address (email small print) |
+| `OUTREACH_TEST_TO` | Variable | comma-separated test addresses |
+| `PRODUCTHUNT_TOKEN` | Secret | optional; adds Product Hunt to New launches |
+| `OUTREACH_SERP_LIMIT` | Variable | optional; default 100 |
+| `OUTREACH_LIVE` | Variable | leave unset until you're ready (`1` = real sends) |
 
 - **Test mode** until `OUTREACH_LIVE=1`: emails only go to `OUTREACH_TEST_TO`. Turn it on yourself once you're ready.
 - **Searches:** outreach counts its own SerpApi searches in `serp_usage` as provider `outreach`, at most

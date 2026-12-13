@@ -49,6 +49,17 @@ export async function GET(req: Request) {
 
 type Body = { action?: string; source?: string; niche?: string; city?: string; country?: string; days?: number; max?: number; runId?: string; keyword?: string; id?: string; scanId?: string; note?: string; to?: string; email?: string; subject?: string; body?: string; signoff?: string; value?: string; reason?: string };
 
+/** A short, readable reason for the admin: OpenAI's own error message when there is one, else the first line. */
+function reason(e: unknown): string {
+  const msg = e instanceof Error ? (e.name === "AbortError" ? "timed out" : e.message) : String(e);
+  const ai = msg.match(/^OpenAI HTTP (\d+): ([\s\S]*)$/);
+  if (ai) {
+    const said = ai[2].match(/"message":\s*"((?:[^"\\]|\\.)*)/)?.[1];
+    return `OpenAI ${ai[1]}${said ? ` (${said.slice(0, 160)})` : ""}`;
+  }
+  return msg.split("\n")[0].slice(0, 200);
+}
+
 export async function POST(req: Request) {
   const a = await adminFromRequest(req);
   if ("error" in a) return a.error;
@@ -151,7 +162,11 @@ export async function POST(req: Request) {
         const run = await getRun(c.run_id);
         if (!run) return bad("Run not found.", 404);
         const scan = c.scan_id ? (await getScanRow(c.scan_id))?.result ?? null : null;
-        const p = await writePitch(c, run, scan);
+        const p = await writePitch(c, run, scan).catch(async (e: unknown) => {
+          // Keep the row at "scanned" (Continue run tries again) but say why on it.
+          await patchContact(c.id, { note: `Draft failed: ${reason(e)}`.slice(0, 300) }).catch(() => {});
+          throw e;
+        });
         await patchContact(c.id, { stage: "pitched", subject: p.subject, body: p.body, lead_score: p.lead_score, note: p.why || null });
         return Response.json({ stage: "pitched", ...p });
       }
@@ -192,7 +207,8 @@ export async function POST(req: Request) {
   } catch (e) {
     if (e instanceof CapOut) return Response.json({ error: e.message, code: "cap" }, { status: 429 });
     console.error("outreach", b.action, e instanceof Error ? e.message : e);
-    return bad(e instanceof Error && /migration|relation|does not exist|404/.test(e.message) ? "Outreach tables are missing. Run migration 0030 in Supabase." : "That step failed. Try it again.", 502);
+    const msg = e instanceof Error ? e.message : String(e);
+    return bad(/PGRST205|relation "?(public\.)?outreach_\w+"? does not exist|table '?(public\.)?outreach_/i.test(msg) ? "Outreach tables are missing. Run migration 0030 in Supabase." : `That step failed: ${reason(e)}`, 502);
   }
 }
 
