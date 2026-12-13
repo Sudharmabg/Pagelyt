@@ -57,6 +57,7 @@ export async function keepBusinesses(list: Prospect[], niche: string, max: numbe
 
 const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,24}/gi;
 const BAD_EMAIL = /\.(png|jpe?g|gif|webp|svg|css|js)$|example\.|sentry|wixpress|domain\.com|email\.com|yourcompany|@2x/i;
+const FREE_MAIL = /^(gmail|googlemail|yahoo|ymail|rediffmail|outlook|hotmail|live|icloud|me|aol|proton|protonmail|zoho|zohomail)\.[a-z.]{2,8}$/;
 const PREFER = ["hello", "contact", "info", "hi", "team", "support", "sales", "enquiry", "enquiries", "office", "admin"];
 
 /** Pulls email addresses from a page's HTML (mailto links and plain text), best first: on the site's own domain, then a
@@ -68,6 +69,9 @@ export function emailsIn(html: string, domain: string): string[] {
     if (!BAD_EMAIL.test(e) && e.length <= 80) found.add(e);
   }
   const own = (e: string) => (e.split("@")[1] === domain || e.split("@")[1]?.endsWith(`.${domain}`) ? 0 : 1);
+  // Only the site's own domain or a personal mailbox (small businesses often use Gmail). An address on any other
+  // domain is usually the web agency, a widget or a partner, not the business itself.
+  for (const e of found) if (own(e) && !FREE_MAIL.test(e.split("@")[1] ?? "")) found.delete(e);
   const general = (e: string) => {
     const i = PREFER.indexOf(e.split("@")[0]);
     return i < 0 ? PREFER.length : i;

@@ -282,7 +282,7 @@ Limits: 60 slot lookups per 10 minutes and 5 bookings an hour per IP; the databa
 ## AI visibility tracking
 
 - Per site (`/account/visibility/<siteId>`): add the questions people ask, optional brand names and competitors, run a check, and see how often ChatGPT names and cites the site, average position, share of voice and a trend. Automatic weekly checks are paused until the cron Worker is rebuilt (see Phase 2).
-- System: ChatGPT only, through the OpenAI Responses API with web search, switched on by the `OPENAI_API_KEY` secret. Model: `OPENAI_MODEL` (default `gpt-4.1-mini`). Each call uses web search, so it costs money: 5 questions weekly is about 20 calls a month per site. Keep an eye on OpenAI spend and set a monthly limit in the OpenAI dashboard.
+- System: ChatGPT only, through the OpenAI Responses API with web search, switched on by the `OPENAI_API_KEY` secret. Model: `OPENAI_MODEL` (default `gpt-6-luna`, reasoning effort low, `web_search` tool; `gpt-4.1-mini` shuts down on 14 Jan 2027). Each call uses web search, so it costs money: 5 questions weekly is about 20 calls a month per site. Keep an eye on OpenAI spend and set a monthly limit in the OpenAI dashboard.
 - Runs saved earlier from Perplexity or Claude stay in `ai_runs` but are hidden everywhere (page, shared reports).
 - Honest limits: answers vary by wording, location and time, and API answers can differ from the ChatGPT app. A failed call is stored as an error and is never counted as "not named".
 - Request and response shapes follow OpenAI's public docs; if the format changes, runs will show errors rather than wrong numbers. Parsers are covered by `node --experimental-strip-types --test lib/ai/*.test.ts`.

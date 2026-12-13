@@ -65,6 +65,10 @@ export const getContact = async (id: string) => (await rest<Contact[]>(`outreach
 export const patchContact = (id: string, p: Partial<Contact>) => rest(`outreach_contacts?id=eq.${q(id)}`, { method: "PATCH", body: JSON.stringify(p), prefer: "return=minimal" });
 
 /** Every email that went out, newest first (the Log sub-tab). */
+/** Every draft waiting for review, from all runs, newest first (the tab sorts by lead score). */
+export const pendingDrafts = (limit = 200) => rest<Contact[]>(`outreach_contacts?stage=eq.pitched&select=*&order=created_at.desc&limit=${limit}`);
+export const draftCount = async () => (await rest<{ id: string }[]>("outreach_contacts?stage=eq.pitched&select=id&limit=1000")).length;
+export const runsByIds = (ids: string[]) => (ids.length ? rest<Run[]>(`outreach_runs?id=in.(${ids.map(q).join(",")})&select=*`) : Promise.resolve([] as Run[]));
 export const sentLog = (limit = 200) => rest<Contact[]>(`outreach_contacts?sent_at=not.is.null&select=*&order=sent_at.desc&limit=${limit}`);
 
 /** Adds prospects to a run, skipping domains already in it. Returns the rows that were added. */

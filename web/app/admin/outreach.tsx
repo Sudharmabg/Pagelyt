@@ -30,6 +30,7 @@ export function AdminOutreach({ call }: { call: Caller }) {
   const [run, setRun] = useState<Run | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [serpUsed, setSerpUsed] = useState(0);
+  const [draftTotal, setDraftTotal] = useState(0);
   const [err, setErr] = useState("");
   const [status, setStatus] = useState("");
   const [working, setWorking] = useState(false);
@@ -37,9 +38,10 @@ export function AdminOutreach({ call }: { call: Caller }) {
   const stop = useRef(false);
 
   const loadRuns = useCallback(async () => {
-    const r = await call<{ runs?: Run[]; settings?: Settings; serpUsed?: number }>("/api/admin/outreach");
+    const r = await call<{ runs?: Run[]; settings?: Settings; serpUsed?: number; drafts?: number }>("/api/admin/outreach");
     if (!r.ok) return setErr(r.json.error ?? "Could not load outreach.");
     setRuns(r.json.runs ?? []);
+    setDraftTotal(r.json.drafts ?? 0);
     setSettings(r.json.settings ?? null);
     setSerpUsed(r.json.serpUsed ?? 0);
   }, [call]);
@@ -155,7 +157,8 @@ export function AdminOutreach({ call }: { call: Caller }) {
     }
   }, [act, advance, loadRuns, openRun]);
 
-  const pending = contacts.filter((c) => c.stage === "pitched").length;
+  // Drafts waiting across every run (the Review list), not just the open one.
+  const pending = draftTotal;
 
   return (
     <div className="or">
@@ -225,7 +228,11 @@ export function AdminOutreach({ call }: { call: Caller }) {
                           <td data-label="Lead">{c.lead_score ?? "–"}</td>
                           <td data-label="Status">
                             <span className={`or-stage s-${c.stage}`}>{STAGE[c.stage]}</span>
-                            {(labels[c.id] && working) || c.note ? <span className="ag-sub">{working && labels[c.id] ? labels[c.id] : c.note}</span> : null}
+                            {(() => {
+                              // A working label only means something while the row is still moving; a finished row shows its note.
+                              const live = working && labels[c.id] && ["found", "contact", "scanning", "scanned"].includes(c.stage) ? labels[c.id] : null;
+                              return live || c.note ? <span className="ag-sub">{live ?? c.note}</span> : null;
+                            })()}
                             {c.stage === "failed" && !working && <button type="button" className="fnd-link" onClick={async () => { const r = await act({ action: "retry", id: c.id }); if (r.ok) void drive(run); else setErr(r.json.error ?? "Could not retry."); }}>Retry</button>}
                           </td>
                         </tr>
@@ -252,7 +259,7 @@ export function AdminOutreach({ call }: { call: Caller }) {
         </>
       )}
 
-      {sub === "review" && <Review call={call} run={run} contacts={contacts} settings={settings} reload={() => (run ? openRun(run.id) : Promise.resolve([]))} />}
+      {sub === "review" && <Review call={call} settings={settings} changed={() => { void loadRuns(); if (run) void openRun(run.id); }} />}
       {sub === "log" && <Log call={call} />}
       {sub === "suppressions" && <Suppressions call={call} />}
     </div>
@@ -319,7 +326,8 @@ function StartForm({ disabled, productHunt, onStart }: { disabled: boolean; prod
   );
 }
 
-function Review({ call, run, contacts, settings, reload }: { call: Caller; run: Run | null; contacts: Contact[]; settings: Settings | null; reload: () => Promise<unknown> }) {
+/** Every draft waiting for review, from all runs, best lead first. */
+function Review({ call, settings, changed }: { call: Caller; settings: Settings | null; changed: () => void }) {
   const [signoff, setSignoff] = useState(() => {
     try {
       return localStorage.getItem(SIGNOFF_KEY) ?? "";
@@ -330,10 +338,24 @@ function Review({ call, run, contacts, settings, reload }: { call: Caller; run: 
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Record<string, { ok: boolean; text: string }>>({});
+  const [list, setList] = useState<{ drafts: Contact[]; runs: Record<string, Run> } | null>(null);
+  const [loadErr, setLoadErr] = useState("");
 
-  if (!run) return <p className="panel-note">Open a run first (Run tab), then its drafts show here.</p>;
-  const ready = contacts.filter((c) => c.stage === "pitched").sort((a, b) => (b.lead_score ?? 0) - (a.lead_score ?? 0));
-  const done = contacts.filter((c) => c.stage === "sent" || c.stage === "skipped");
+  const load = useCallback(async () => {
+    const r = await call<{ drafts?: Contact[]; runs?: Run[] }>("/api/admin/outreach?view=drafts");
+    if (!r.ok) return setLoadErr(r.json.error ?? "Could not load the drafts.");
+    setLoadErr("");
+    setList({ drafts: r.json.drafts ?? [], runs: Object.fromEntries((r.json.runs ?? []).map((x) => [x.id, x])) });
+  }, [call]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => void load(), 0);
+    return () => window.clearTimeout(t);
+  }, [load]);
+
+  if (loadErr) return <p className="lm-err" role="alert">{loadErr}</p>;
+  if (!list) return <p className="panel-note">Loading drafts…</p>;
+  const ready = [...list.drafts].sort((a, b) => (b.lead_score ?? 0) - (a.lead_score ?? 0));
   const d = (c: Contact) => drafts[c.id] ?? draftOf(c);
   const edit = (c: Contact, p: Partial<Draft>) => setDrafts((m) => ({ ...m, [c.id]: { ...d(c), ...p } }));
   const say = (id: string, ok: boolean, text: string) => setMsgs((m) => ({ ...m, [id]: { ok, text } }));
@@ -345,7 +367,10 @@ function Review({ call, run, contacts, settings, reload }: { call: Caller; run: 
     setBusy(null);
     if (!r.ok) return say(c.id, false, r.json.error ?? "That didn't work.");
     say(c.id, true, action === "send" ? `Sent to ${r.json.sentTo}.` : action === "skip" ? "Skipped." : "Saved.");
-    if (action !== "save") await reload();
+    if (action !== "save") {
+      // Leave the card up with its message for a moment, then take it off the list.
+      window.setTimeout(() => { void load(); changed(); }, 1500);
+    }
   };
 
   return (
@@ -360,7 +385,7 @@ function Review({ call, run, contacts, settings, reload }: { call: Caller; run: 
       </section>
 
       {ready.length === 0 ? (
-        <p className="panel-note">No drafts waiting in this run{done.length ? ` (${done.length} sent or skipped)` : ""}.</p>
+        <p className="panel-note">No drafts waiting. Start a run in the Run tab; its drafts show up here.</p>
       ) : (
         <ul className="or-cards">
           {ready.map((c) => {
@@ -375,6 +400,7 @@ function Review({ call, run, contacts, settings, reload }: { call: Caller; run: 
                     <a className="ag-sub" href={c.url} target="_blank" rel="noopener noreferrer">{c.domain}</a>
                   </div>
                   <div className="or-badges">
+                    {list.runs[c.run_id] && <span className="or-chip" title="The run that found it">{runLabel(list.runs[c.run_id])}</span>}
                     <span className="or-chip">{c.kind === "agency" ? "Agency" : c.kind === "saas" ? "New launch" : "Business"}</span>
                     <span className="or-chip" title="Lead score from 1 to 10">Lead {c.lead_score ?? "–"}/10</span>
                     <span className="or-chip">Site <Score v={c.site_score} /></span>

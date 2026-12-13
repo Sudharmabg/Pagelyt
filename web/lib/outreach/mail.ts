@@ -9,7 +9,7 @@ import { unsubToken } from "./unsub";
    Safety switch: until OUTREACH_LIVE=1 an email only goes to an address listed in OUTREACH_TEST_TO (comma-separated),
    so a test run can never reach a real prospect. */
 
-export const outreachLive = () => process.env.OUTREACH_LIVE === "1";
+export const outreachLive = () => /^(1|true|yes|on)$/i.test((process.env.OUTREACH_LIVE ?? "").trim());
 export const testAddresses = () => (process.env.OUTREACH_TEST_TO ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 
 /** Null when this address may be emailed now, else why not. */

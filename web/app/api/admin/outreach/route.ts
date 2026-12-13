@@ -4,7 +4,7 @@ import { findEmail, keepBusinesses, pickKeywords, writePitch } from "@/lib/outre
 import { blockedByTestMode, outreachLive, outreachMail, testAddresses } from "@/lib/outreach/mail";
 import { CapOut, nearPageOne, type Prospect, productHunt, productHuntOn, serpCap, serpUsed, showHn, top20 } from "@/lib/outreach/sources";
 import {
-  addContacts, blockedDomains, createRun, getContact, getRun, isSuppressed, listRuns, listSuppressions, normDomain, patchContact, patchRun, runContacts, sentLog, suppress, unsuppress,
+  addContacts, blockedDomains, createRun, draftCount, getContact, getRun, isSuppressed, listRuns, listSuppressions, normDomain, patchContact, patchRun, pendingDrafts, runContacts, runsByIds, sentLog, suppress, unsuppress,
   type Contact, type Source,
 } from "@/lib/outreach/store";
 import { unsubOn } from "@/lib/outreach/unsub";
@@ -16,7 +16,7 @@ import { checkEmail } from "@/lib/validate";
    inside the Worker limits:
      start → (local) search per keyword → filter → per prospect: contact → scan (the tab uses /api/admin/scan and the
      normal scan steps) → scanned → pitch → review: send or skip.
-   GET: ?run=<id> one run with its prospects; ?view=log the sent emails; ?view=suppressions the do-not-contact list;
+   GET: ?run=<id> one run with its prospects; ?view=drafts every draft waiting for review (all runs); ?view=log the sent emails; ?view=suppressions the do-not-contact list;
    otherwise the recent runs and the settings. Admin only. */
 
 const MAX_PROSPECTS = 15;
@@ -40,8 +40,12 @@ export async function GET(req: Request) {
       return Response.json({ run, contacts: await runContacts(runId), serpUsed: await serpUsed() });
     }
     if (u.searchParams.get("view") === "log") return Response.json({ log: await sentLog() });
+    if (u.searchParams.get("view") === "drafts") {
+      const drafts = await pendingDrafts();
+      return Response.json({ drafts, runs: await runsByIds([...new Set(drafts.map((c) => c.run_id))]) });
+    }
     if (u.searchParams.get("view") === "suppressions") return Response.json({ suppressions: await listSuppressions() });
-    return Response.json({ runs: await listRuns(), settings: settings(), serpUsed: await serpUsed() });
+    return Response.json({ runs: await listRuns(), settings: settings(), serpUsed: await serpUsed(), drafts: await draftCount() });
   } catch {
     return bad("Could not load outreach. If this is the first time, run migration 0030 in Supabase (see DEPLOY.md).", 503);
   }

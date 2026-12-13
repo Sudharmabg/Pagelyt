@@ -25,8 +25,9 @@ test("neverProspect drops directories and their subdomains", () => {
 });
 
 test("emailsIn prefers the site's own general inbox and skips junk", () => {
-  const html = `<a href="mailto:jane@gmail.com">x</a> logo@2x.png info&#64;smile.in hello@smile.in user@example.com x@sentry.io`;
+  const html = `<a href="mailto:jane@gmail.com">x</a> logo@2x.png info&#64;smile.in hello@smile.in user@example.com x@sentry.io sales@webagency.com`;
   assert.deepEqual(emailsIn(html, "smile.in"), ["hello@smile.in", "info@smile.in", "jane@gmail.com"]);
+  assert.deepEqual(emailsIn(`care@widget-vendor.com`, "smile.in"), []);
 });
 
 test("unsubscribe tokens round-trip and reject tampering", async () => {
