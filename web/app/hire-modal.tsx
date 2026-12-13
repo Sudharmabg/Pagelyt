@@ -60,28 +60,10 @@ function frameFrom(src: DOMRect, box: DOMRect) {
 
 export default function HireModal({ who, from, onSent, onClosed }: { who: HireWho | null; from: DOMRect | null; onSent: () => void; onClosed: (sent: boolean) => void }) {
   const dlg = useRef<HTMLDialogElement>(null);
-  const form = useRef<HTMLFormElement>(null);
-  const report = useLatestReport();
   const [settled, setSettled] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const [service, setService] = useState<Service | null>(null);
-  const [picks, setPicks] = useState<string[]>([]);
-  const [timeline, setTimeline] = useState("");
-  const [site, setSite] = useState("");
-  const [siteTouched, setSiteTouched] = useState(false);
-  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
   const [sent, setSent] = useState(false);
-  const [guestName, setGuestName] = useState("");
-  const [guestEmail, setGuestEmail] = useState("");
-  const human = useTurnstile(!who && !sent);
-  const name = who?.name ?? guestName.trim();
-  const email = who?.email ?? guestEmail.trim();
-  const first = name.split(" ")[0] || name;
-  const hasReport = !!report && report.score !== null;
-  // Until they type their own, the website box follows their latest report (not for "Collaborate": that asks for a repo).
-  const siteValue = siteTouched ? site : service === "Collaborate on a project" ? "" : (report?.host ?? "");
 
   useLayoutEffect(() => {
     const d = dlg.current;
@@ -139,6 +121,87 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
     }).onfinish = done;
   }, [busy, leaving, from, onClosed, sent]);
 
+  // Swipe the sheet's handle down to dismiss it (phones). Past 90px, or a quick flick, closes; otherwise it springs back.
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
+  const onGrabDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!sheet() || busy || leaving) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
+  };
+  const onGrabMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const g = drag.current;
+    const d = dlg.current;
+    if (!g || !d) return;
+    // Upward pulls resist (a quarter of the distance); downward follows the finger.
+    g.dy = e.clientY - g.y;
+    d.style.transform = `translateY(${g.dy > 0 ? g.dy : g.dy / 4}px)`;
+  };
+  const onGrabUp = () => {
+    const g = drag.current;
+    const d = dlg.current;
+    drag.current = null;
+    if (!g || !d) return;
+    const speed = g.dy / Math.max(1, performance.now() - g.t);
+    if (g.dy > 90 || (g.dy > 20 && speed > 0.5)) return close(g.dy);
+    const from = d.style.transform;
+    d.style.transform = "";
+    d.animate([{ transform: from || "none" }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  };
+
+  return (
+    <dialog
+      ref={dlg}
+      className={`hn-modal${settled ? " is-in" : ""}${leaving ? " hn-leaving" : ""}`}
+      aria-labelledby="hn-h"
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => onBackdrop(e, close)}
+    >
+      <div className="hn-grab" aria-hidden="true" onPointerDown={onGrabDown} onPointerMove={onGrabMove} onPointerUp={onGrabUp} onPointerCancel={onGrabUp} />
+      <ModalX onClick={() => close()} disabled={busy} label="Not now" />
+      <HireForm
+        who={who}
+        onBusy={setBusy}
+        onSent={() => {
+          setSent(true);
+          onSent();
+        }}
+        onClose={() => close()}
+      />
+    </dialog>
+  );
+}
+
+/** The offer and the request form: inside the modal, and on its own on /hire-a-developer (no `onClose`: no
+    "Not now" or "Done" buttons there). */
+export function HireForm({ who, onSent, onClose, onBusy }: { who: HireWho | null; onSent?: () => void; onClose?: () => void; onBusy?: (busy: boolean) => void }) {
+  const form = useRef<HTMLFormElement>(null);
+  const report = useLatestReport();
+  const [service, setService] = useState<Service | null>(null);
+  const [picks, setPicks] = useState<string[]>([]);
+  const [timeline, setTimeline] = useState("");
+  const [site, setSite] = useState("");
+  const [siteTouched, setSiteTouched] = useState(false);
+  const [note, setNote] = useState("");
+  const [busy, setBusyHere] = useState(false);
+  const [err, setErr] = useState("");
+  const [sent, setSent] = useState(false);
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const human = useTurnstile(!who && !sent);
+  const name = who?.name ?? guestName.trim();
+  const email = who?.email ?? guestEmail.trim();
+  const first = name.split(" ")[0] || name;
+  const hasReport = !!report && report.score !== null;
+  // Until they type their own, the website box follows their latest report (not for "Collaborate": that asks for a repo).
+  const siteValue = siteTouched ? site : service === "Collaborate on a project" ? "" : (report?.host ?? "");
+  const setBusy = (b: boolean) => {
+    setBusyHere(b);
+    onBusy?.(b);
+  };
+
   const choose = (s: Service) => {
     if (s === service) return;
     setService(s);
@@ -183,7 +246,7 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
       return setErr(r?.status === 429 ? "That's a few requests in a row. Please try again in a little while." : (j?.error ?? "That didn't go through. Please try again, or email me directly."));
     }
     setSent(true);
-    onSent();
+    onSent?.();
   };
 
   // Escape is handled by the dialog's cancel event; Ctrl/⌘+Enter sends from anywhere in the form.
@@ -200,50 +263,11 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
     return () => f.removeEventListener("keydown", onKey);
   }, [sent]);
 
-  // Swipe the sheet's handle down to dismiss it (phones). Past 90px, or a quick flick, closes; otherwise it springs back.
-  const drag = useRef<{ y: number; t: number; dy: number } | null>(null);
-  const onGrabDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!sheet() || busy || leaving) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { y: e.clientY, t: performance.now(), dy: 0 };
-  };
-  const onGrabMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const g = drag.current;
-    const d = dlg.current;
-    if (!g || !d) return;
-    // Upward pulls resist (a quarter of the distance); downward follows the finger.
-    g.dy = e.clientY - g.y;
-    d.style.transform = `translateY(${g.dy > 0 ? g.dy : g.dy / 4}px)`;
-  };
-  const onGrabUp = () => {
-    const g = drag.current;
-    const d = dlg.current;
-    drag.current = null;
-    if (!g || !d) return;
-    const speed = g.dy / Math.max(1, performance.now() - g.t);
-    if (g.dy > 90 || (g.dy > 20 && speed > 0.5)) return close(g.dy);
-    const from = d.style.transform;
-    d.style.transform = "";
-    d.animate([{ transform: from || "none" }, { transform: "none" }], { duration: 300, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-  };
-
   const info = service ? SERVICES[service] : null;
   const st = (i: number) => ({ "--i": i }) as React.CSSProperties;
 
   return (
-    <dialog
-      ref={dlg}
-      className={`hn-modal${settled ? " is-in" : ""}${leaving ? " hn-leaving" : ""}`}
-      aria-labelledby="hn-h"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => onBackdrop(e, close)}
-    >
-      <div className="hn-grab" aria-hidden="true" onPointerDown={onGrabDown} onPointerMove={onGrabMove} onPointerUp={onGrabUp} onPointerCancel={onGrabUp} />
-      <ModalX onClick={() => close()} disabled={busy} label="Not now" />
-      <div className="hn-body">
+    <div className="hn-body">
         {sent ? (
           <div className="hn-done" role="status">
             <svg className="hn-check" viewBox="0 0 52 52" aria-hidden="true">
@@ -256,7 +280,7 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
             </p>
             <div className="hn-act">
               <a className="hn-btn ghost" href={PORTFOLIO} target="_blank" rel="noopener">See my work ↗</a>
-              <button type="button" className="hn-btn" onClick={() => close()}>Done</button>
+              {onClose && <button type="button" className="hn-btn" onClick={onClose}>Done</button>}
             </div>
           </div>
         ) : (
@@ -387,7 +411,7 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
             {err && <p className="hn-err" role="alert">{err}</p>}
             <div className="hn-act hn-st" style={st(7)}>
               <span className="hn-fine">{who ? <>I&rsquo;ll reply to {who.email}</> : "I reply within 24 hours"}</span>
-              <button type="button" className="hn-btn ghost" onClick={() => close()} disabled={busy}>Not now</button>
+              {onClose && <button type="button" className="hn-btn ghost" onClick={onClose} disabled={busy}>Not now</button>}
               <button type="submit" className={`hn-btn${service ? "" : " idle"}`} disabled={busy} aria-keyshortcuts="Control+Enter Meta+Enter">
                 {busy ? <span className="hn-spin" aria-hidden="true" /> : null}
                 {busy ? "Sending…" : "Contact me"} {!busy && <span className="hn-arr" aria-hidden="true">→</span>}
@@ -395,7 +419,6 @@ export default function HireModal({ who, from, onSent, onClosed }: { who: HireWh
             </div>
           </form>
         )}
-      </div>
-    </dialog>
+    </div>
   );
 }

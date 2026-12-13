@@ -8989,28 +8989,35 @@ i.rv-them { background: repeating-linear-gradient(45deg, var(--d-line) 0 4px, tr
 .bhome-field button { height: 42px; padding: 0 1rem; border: 0; border-radius: 12px; background: #7b3fe0; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .bhome-field button:hover { background: #6a2fd0; }
 .bhome-err { margin: .4rem 0 0; font-size: .8rem; color: #b42318; }
-@media (max-width: 900px) { .bhome-fab { right: 16px; bottom: calc(20px + env(safe-area-inset-bottom)); } .bhome-chip-wrap { right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); } }
-@media (max-width: 760px) {
-  .bhome-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  .bhome-chip-wrap { bottom: calc(136px + env(safe-area-inset-bottom)); }
-}
+/* Where Beacon's button sits: --bf-r / --bf-b, so its close X (.bhome-fab-x) and the preview bubble follow it. */
+body { --bf-r: 20px; --bf-b: 20px; }
+.asst-fab.bhome-fab { right: var(--bf-r); bottom: var(--bf-b); }
+.beacon-chip.bhome-chip-wrap { right: var(--bf-r); bottom: calc(var(--bf-b) + 56px); }
+@media (max-width: 900px) { body { --bf-r: 16px; --bf-b: calc(20px + env(safe-area-inset-bottom)); } }
+@media (max-width: 760px) { body { --bf-b: calc(80px + env(safe-area-inset-bottom)); } }
 @media (max-width: 640px) {
   .bhome-pop { inset: auto 0 0 0; width: auto; height: min(82dvh, 620px); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
   .bhome-fab.open { display: none; }
 }
-/* Guests also get the "Need a developer?" pill (hire-nudge.tsx) in that corner: Beacon stacks above it. */
+/* The "Need a developer?" pill (hire-nudge.tsx) shares that corner: Beacon stacks above it, clear of the pill's
+   bob and its close button. */
 @media (min-width: 761px) {
-  body:has(.hn-float) .bhome-fab { bottom: 90px; }
-  body:has(.hn-float) .bhome-chip-wrap { bottom: 148px; }
+  body:has(.hn-float) { --bf-b: 96px; }
   body:has(.hn-float) .bhome-pop { bottom: 150px; height: min(560px, calc(100dvh - 180px)); }
 }
 /* Phones: the home page's sticky "Analyse my website" bar owns the bottom edge, so the pill sits above it
    (where Beacon's button normally is) and Beacon moves up one step. */
 @media (max-width: 760px) {
   body:has(.sticky-cta) .hn-float { bottom: calc(80px + env(safe-area-inset-bottom)); }
-  body:has(.hn-float) .bhome-fab { bottom: calc(142px + env(safe-area-inset-bottom)); }
-  body:has(.hn-float) .bhome-chip-wrap { bottom: calc(198px + env(safe-area-inset-bottom)); }
+  body:has(.hn-float) { --bf-b: calc(156px + env(safe-area-inset-bottom)); }
 }
+/* Closing Beacon: a small X on the button's corner; closed, only the round icon stays (7 days). */
+.bhome-fab-x { position: fixed; right: calc(var(--bf-r) - 8px); bottom: calc(var(--bf-b) + 30px); z-index: 62; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: pointer; }
+.bhome-fab-x span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: #1f1640; box-shadow: 0 2px 8px rgba(29,16,32,.25); }
+.bhome-fab-x:focus-visible span { outline: 2px solid #7b3fe0; outline-offset: 2px; }
+.bhome-fab.mini { width: 50px; height: 50px; padding: 0; justify-content: center; }
+.bhome-fab.mini > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media print { .bhome-fab-x { display: none; } }
 @media print { .bhome-fab, .bhome-pop { display: none; } }
 
 /* The dashboard sidebar is a fixed bottom bar up to 900px, so the Ask button and the widget sit above it. */
@@ -12901,3 +12908,38 @@ html:has(.hn-modal[open]) { overflow: hidden; }
 .human-box:empty { display: none; }
 .human-box { display: flex; justify-content: center; margin-top: .6rem; }
 .note-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; cursor: pointer; }
+/* The pill's X: bigger on touch screens, with a 44px tap area, always visible there. */
+@media (hover: none) {
+  .hn-float-x { top: -9px; right: -9px; width: 28px; height: 28px; }
+  .hn-float-x svg { width: 12px; height: 12px; }
+  .hn-float-x::before { content: ""; position: absolute; inset: -8px; }
+}
+/* /hire-a-developer: the pop-up's form shown inline (app/hire-a-developer). */
+.hire-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 32px; align-items: start; }
+.hire-how { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+.hire-how li { box-shadow: 0 10px 30px rgba(106, 48, 189, .08); }
+.hire-more { margin-top: 20px; color: var(--n600); line-height: 1.7; }
+.hn-modal.hn-inline { position: relative; inset: auto; margin: 0; width: 100%; max-width: 100%; height: auto; max-height: none; overflow: visible; border-radius: 24px; box-shadow: 0 18px 50px rgba(106, 48, 189, .14), 0 0 0 1px rgba(29,16,32,.06); will-change: auto; scroll-margin-top: 90px; }
+.hn-inline .hn-body { max-height: none; overflow: visible; }
+.hn-inline form .hn-act { position: static; margin: 0; padding: 0; box-shadow: none; background: none; }
+.hn-wait { margin: 0; padding: 2rem 1.6rem; color: var(--n600); }
+@media (max-width: 900px) { .hire-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .hn-modal.hn-inline { border-radius: 20px; }
+  .hn-inline .hn-body { padding: 1.3rem 1rem 1.1rem; }
+}
+/* Dashboard: a signed-in person's "Need a developer?" pill shares the corner with the dashboard's Ask Beacon
+   button (.asst-fab), so Beacon, its tip and its panel move up one step. Up to 900px the dashboard has a fixed
+   bottom bar, so the pill sits above it too. */
+@media (min-width: 901px) {
+  body:has(.hn-float) .asst-fab:not(.bhome-fab) { bottom: 96px; }
+  body:has(.hn-float) .dash .beacon-chip { bottom: 158px; }
+  body:has(.hn-float) .asst-pop { bottom: 160px; height: min(600px, calc(100dvh - 240px)); }
+}
+@media (max-width: 900px) {
+  body:has(.dash) .hn-float { bottom: calc(100px + env(safe-area-inset-bottom)); }
+  body:has(.dash):has(.hn-float) .asst-fab:not(.bhome-fab) { bottom: calc(176px + env(safe-area-inset-bottom)); }
+  body:has(.dash):has(.hn-float) .dash .beacon-chip { bottom: calc(232px + env(safe-area-inset-bottom)); }
+}
+/* Never two pop-ups at once: the pill steps aside while any other dialog is open (e.g. the dashboard's agency question). */
+body:has(dialog[open]:not(.hn-modal)) .hn-float { display: none; }

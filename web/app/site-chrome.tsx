@@ -17,6 +17,7 @@ const FOOTER_TOOLS: ToolSlug[] = ["google-rank-checker", "keyword-research", "sp
 const MENU: [string, string][] = [
   ["How it works", "/how-it-works"],
   ["Consultation", "/consultation"],
+  ["Hire a developer", "/hire-a-developer"],
   ["Blog", "/blog"],
 ];
 
@@ -106,6 +107,7 @@ export function SiteFooter() {
             <h4>Company</h4>
             <Link href="/about">About Pagelyt</Link>
             <Link href="/consultation">Book a consultation</Link>
+            <Link href="/hire-a-developer">Hire a developer</Link>
             <Link href="/contact">Contact us</Link>
             <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
           </nav>

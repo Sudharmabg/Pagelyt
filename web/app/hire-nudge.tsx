@@ -29,22 +29,39 @@ export function openHire(from?: Element | null) {
 }
 
 const WEEK = 7 * 24 * 60 * 60 * 1000;
-const GUEST_KEY = "pagelyt:hire:guest"; // "hidden" (dismissed this session) or "sent"
-function guestOff() {
+const GUEST_KEY = "pagelyt:hire:guest"; // "sent": this browser sent a request as a guest
+/* Closing the pill (its X, or the modal without sending) hides it on this browser for 3 days, signed in or not. */
+const HIDE_KEY = "pagelyt:hire:hidden";
+const HIDE_MS = 3 * 24 * 60 * 60 * 1000;
+function hiddenNow() {
   try {
-    return sessionStorage.getItem(GUEST_KEY) === "hidden" || localStorage.getItem(GUEST_KEY) === "sent";
+    return Date.now() - (Number(localStorage.getItem(HIDE_KEY)) || 0) < HIDE_MS;
   } catch {
     return false;
   }
 }
-function setGuest(v: "hidden" | "sent") {
+function hideForDays() {
   try {
-    (v === "sent" ? localStorage : sessionStorage).setItem(GUEST_KEY, v);
+    localStorage.setItem(HIDE_KEY, String(Date.now()));
   } catch {
     /* private mode */
   }
 }
-const HIDDEN_ON = ["/admin", "/auth", "/print", "/login", "/check-email", "/oauth", "/unsubscribe"];
+function guestOff() {
+  try {
+    return hiddenNow() || localStorage.getItem(GUEST_KEY) === "sent";
+  } catch {
+    return false;
+  }
+}
+function setGuest(v: "sent") {
+  try {
+    localStorage.setItem(GUEST_KEY, v);
+  } catch {
+    /* private mode */
+  }
+}
+const HIDDEN_ON = ["/admin", "/auth", "/print", "/login", "/check-email", "/oauth", "/unsubscribe", "/hire-a-developer"];
 
 type Seen = { signIn?: string; at?: number; sent?: number };
 const keyOf = (uid: string) => `pagelyt:hire:${uid}`;
@@ -77,6 +94,7 @@ export function HireNudge() {
   const [phase, setPhase] = useState<Phase>("wait");
   const [from, setFrom] = useState<DOMRect | null>(null);
   const pill = useRef<HTMLButtonElement>(null);
+  const nudged = useRef(false); // the modal came from the pill (not the menu or the developer page)
   const hidden = HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`));
   const home = path === "/";
   const consent = useConsentAnswered();
@@ -122,7 +140,7 @@ export function HireNudge() {
   // Pop the pill once it's this pop-up's turn and nothing else is open (a dialog, or Beacon's panel).
   useEffect(() => {
     if (phase !== "wait" || !clear || hidden || !known) return;
-    if (who ? !due(who.uid, who.signIn) : !home || guestOff()) return;
+    if (who ? hiddenNow() || !due(who.uid, who.signIn) : !home || guestOff()) return;
     let t = 0;
     const tryShow = () => {
       if (document.querySelector("dialog[open], .bhome-pop")) {
@@ -130,6 +148,7 @@ export function HireNudge() {
         return;
       }
       if (who) writeSeen(who.uid, { signIn: who.signIn, at: Date.now() });
+      nudged.current = true;
       setPhase("pill");
     };
     t = window.setTimeout(tryShow, 800);
@@ -145,6 +164,7 @@ export function HireNudge() {
   useEffect(() => {
     const on = (e: Event) => {
       setFrom((e as CustomEvent<DOMRect | null>).detail ?? null);
+      nudged.current = false;
       setPhase("open");
     };
     window.addEventListener(EVENT, on);
@@ -168,9 +188,9 @@ export function HireNudge() {
         <button
           type="button"
           className="hn-float-x"
-          aria-label="Hide for now"
+          aria-label="Hide for 3 days"
           onClick={() => {
-            if (!who) setGuest("hidden");
+            hideForDays();
             setPhase("done");
           }}
         >
@@ -185,7 +205,12 @@ export function HireNudge() {
       from={from}
       onSent={() => (who ? writeSeen(who.uid, { sent: Date.now() }) : setGuest("sent"))}
       // A guest who closes without sending gets the floating pill back.
-      onClosed={(sent) => setPhase(!who && !sent && path === "/" ? "pill" : "done")}
+      // Closed without sending: same as the pill's X, hidden for 3 days. (Opened from the menu or the developer page,
+      // closing never hides anything: nothing was nudged.)
+      onClosed={(sent) => {
+        if (!sent && nudged.current) hideForDays();
+        setPhase("done");
+      }}
     />
   );
 }

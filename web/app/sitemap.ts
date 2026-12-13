@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/fix",
     "/blog",
     "/consultation",
+    "/hire-a-developer",
     "/faq",
     "/about",
     "/contact",
