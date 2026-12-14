@@ -729,7 +729,7 @@ export const MORE_POSTS: Post[] = [
       {
         ul: [
           "Each **include** adds a service that sends for you, such as your mailbox provider, newsletter tool or invoicing software.",
-          "**~all** (soft fail) marks anything else as suspicious. **-all** (hard fail) says reject it.",
+          "**~all** (soft fail) marks anything else as suspicious. **-all** (hard fail) says reject it. Never use **+all**, which lets anyone send as you; see [how to fix an SPF record that ends in +all](/fix/spf-open).",
           "You can only have **one** SPF record per domain. Merge services into one line rather than adding a second record.",
           "SPF allows at most 10 DNS lookups. Too many includes break it silently.",
         ],
@@ -739,7 +739,7 @@ export const MORE_POSTS: Post[] = [
         p: "**DKIM (DomainKeys Identified Mail)** adds a digital signature to every email. Your email provider signs outgoing messages with a private key, and you publish the matching public key in DNS. Receivers check the signature to confirm the message really came from your domain and wasn't altered on the way.",
       },
       {
-        p: "You don't write DKIM records yourself. Each sending service (Google Workspace, Microsoft 365, Mailchimp and so on) gives you a record to add, usually at an address like selector._domainkey.yourdomain.com. Turn it on in **every** service that sends as your domain.",
+        p: "You don't write DKIM records yourself. Each sending service (Google Workspace, Microsoft 365, Mailchimp and so on) gives you a record to add, usually at an address like selector._domainkey.yourdomain.com. Our guide to [setting up DKIM](/fix/no-dkim) covers the main providers. Turn it on in **every** service that sends as your domain.",
       },
       { h2: "What is DMARC?" },
       {
@@ -831,7 +831,7 @@ export const MORE_POSTS: Post[] = [
         ],
       },
       {
-        p: "The best approach is to serve AVIF where it's supported, with WebP or JPEG as a fallback. Many image CDNs and website platforms do this for you automatically. By hand, it looks like this:",
+        p: "The best approach is to serve AVIF where it's supported, with WebP or JPEG as a fallback. Many image CDNs and website platforms do this for you automatically; our guide to [serving images as WebP or AVIF](/fix/img-legacy-format) has the setting for WordPress, Shopify, Cloudflare and Next.js. By hand, it looks like this:",
       },
       {
         code: '<picture>\n  <source srcset="hero.avif" type="image/avif">\n  <source srcset="hero.webp" type="image/webp">\n  <img src="hero.jpg" alt="Plumber fixing a boiler"\n       width="1600" height="900" fetchpriority="high">\n</picture>',

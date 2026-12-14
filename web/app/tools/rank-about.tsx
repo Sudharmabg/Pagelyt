@@ -3,7 +3,7 @@
 
 export const RANK_ABOUT: Record<string, string[]> = {
   "google-rank-checker": [
-    "Type a search your customers would use, like \"dentist in pune\", and we look at Google's top 30 for it.",
+    "Type a search your customers would use, like \"dentist in pune\", pick a country, and we look at Google's top 30 for it.",
     "You see your position, or that you're not in the top 30 yet, plus which of your pages showed up.",
     "The sites ranking above you are listed with their titles, so you can see what they offer that you don't.",
     "Check a few searches a week: one move up page one can bring noticeably more visits.",

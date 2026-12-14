@@ -438,6 +438,46 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
   },
 
   /* ---------------- Code security ---------------- */
+  "img-legacy-format": {
+    searchTitle: "Serve Images in Next-Gen Formats? How to Convert Images to WebP or AVIF",
+    whatIs:
+      "WebP and AVIF are modern image formats that store photos in much smaller files than JPEG or PNG at the same visual quality, typically 25 to 35% smaller for WebP and often more for AVIF. Every current browser shows WebP. PageSpeed Insights flags JPEG and PNG as \"Serve images in next-gen formats\". The fix is to convert your images, or let your CDN, image plugin or framework convert them automatically.",
+    seenAs: ["Serve images in next-gen formats", "Images are served as JPEG/PNG instead of WebP or AVIF", "Improve image delivery"],
+    platforms: [
+      {
+        name: "HTML",
+        where: "Serve the modern formats first and keep a JPEG fallback:",
+        code: '<picture>\n  <source srcset="hero.avif" type="image/avif">\n  <source srcset="hero.webp" type="image/webp">\n  <img src="hero.jpg" alt="…" width="1200" height="600">\n</picture>',
+      },
+      {
+        name: "Command line",
+        where: "Convert files with Google's cwebp, or ImageMagick for a whole folder:",
+        code: "cwebp -q 80 photo.jpg -o photo.webp\n\n# every JPEG in a folder\nmagick mogrify -format webp -quality 80 *.jpg",
+        note: "Quality 75 to 82 is usually indistinguishable from the original. For a handful of images, the free Squoosh web app does the same in the browser.",
+      },
+      {
+        name: "WordPress",
+        where: "WordPress accepts WebP uploads (and AVIF from version 6.5). To convert your existing library, use an image optimisation plugin with WebP or AVIF conversion, or your host's image CDN.",
+        note: "Clear your page cache after converting, so pages link the new files.",
+      },
+      {
+        name: "Shopify",
+        where: "Images uploaded to Shopify and shown with the image_url filter are served as WebP or AVIF automatically to browsers that support them.",
+        code: "{{ product.featured_image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200' }}",
+        note: "If the scan still flags images, they're usually linked directly as theme assets or from another site. Upload them to Shopify and use image_url instead.",
+      },
+      {
+        name: "Cloudflare",
+        where: "Speed → Optimization → Image Optimization → Polish: Lossy, and switch on WebP. Polish is on Pro plans and above.",
+        note: "Cloudflare serves WebP only when it's smaller than the original and the browser supports it.",
+      },
+      {
+        name: "Next.js",
+        where: "next/image serves WebP automatically. To serve AVIF first, add this to next.config:",
+        code: "images: {\n  formats: ['image/avif', 'image/webp'],\n},",
+      },
+    ],
+  },
   "code-vuln-lib": {
     searchTitle: "Vulnerable JavaScript Library Detected? How to Update jQuery and Others Safely",
     whatIs:

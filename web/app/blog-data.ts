@@ -525,6 +525,9 @@ export const POSTS: Post[] = [
       {
         p: "Even if your website is secure, scammers can send email that appears to come from your domain unless you publish email authentication records in DNS. That is a topic of its own: see [SPF, DKIM and DMARC explained](/blog/spf-dkim-dmarc-explained) for what each record does and how to set them up.",
       },
+      {
+        p: "Two DNS records protect the domain itself: [DNSSEC](/fix/no-dnssec) stops forged DNS answers sending visitors to a fake server, and a [CAA record](/fix/no-caa) limits which certificate authorities can issue HTTPS certificates for you. Finally, publish a [security.txt file](/fix/no-security-txt) so anyone who finds a problem knows how to reach you.",
+      },
       { h2: "5. Keep the basics in order" },
       {
         ul: [
@@ -532,7 +535,20 @@ export const POSTS: Post[] = [
           "Never put secret API keys in front-end JavaScript, where anyone can read them. See [how to remove a secret key from your JavaScript](/fix/code-secret).",
           "Use strong, unique admin passwords and two-factor authentication.",
           "Keep regular off-site backups and test that you can restore them.",
-          "Publish a clear privacy policy, and a cookie consent banner where the law requires one. See [adding a privacy policy](/fix/no-privacy-policy).",
+          "Publish a clear privacy policy, and a cookie consent banner where the law requires one. See [adding a privacy policy](/fix/no-privacy-policy) and [adding cookie consent](/fix/no-cookie-consent).",
+        ],
+      },
+      { h2: "6. Check the JavaScript you ship" },
+      {
+        p: "Your pages run JavaScript from your own code, plugins and CDNs, and attackers read it as easily as browsers do. Five checks catch most problems:",
+      },
+      {
+        ul: [
+          "Update any library with [known vulnerabilities](/fix/code-vuln-lib), and [move off libraries that no longer get security fixes](/fix/code-eol-lib), such as old jQuery or AngularJS versions.",
+          "Add [integrity checks to files loaded from a CDN](/fix/code-no-sri), so a tampered copy is refused.",
+          "[Stop publishing source maps](/fix/code-source-map) on the live site; they hand out your original code and comments.",
+          "Remove [eval, document.write and inline handlers](/fix/code-risky), and [stop writing URL values into the page as HTML](/fix/code-dom-xss), the most common cause of cross-site scripting.",
+          "Make sure every form [sends over HTTPS](/fix/code-form-http), including forms on old landing pages.",
         ],
       },
       { h2: "Does website security affect SEO?" },
@@ -594,7 +610,7 @@ export const POSTS: Post[] = [
       { h3: "Images and media" },
       {
         ul: [
-          "Every meaningful image has alt text that describes its content or purpose.",
+          "Every meaningful image has alt text that describes its content or purpose. See [how to write good image alt text](/fix/a11y-alt).",
           "Decorative images have empty alt text (alt=\"\") so screen readers skip them.",
           "Videos have captions, and audio has a transcript.",
         ],
@@ -673,14 +689,17 @@ export const POSTS: Post[] = [
   {
     slug: "free-website-audit-what-to-check",
     tag: "Website audits",
-    title: "Free Website Audit: What to Check and What to Fix First",
+    title: "Free Website Audit Checklist: What to Check and Fix First",
     description:
-      "How to run a free website audit: what to check in each of nine areas, from speed and SEO to security and email, and how to rank the fixes by impact.",
+      "A free website audit checklist: 39 checks across SEO, speed, AI search, security, accessibility and email, each with a fix guide, plus what to fix first.",
     h1: "How to audit your website for free, and what to fix first.",
     lead: "A website audit is a health check-up for your site. Here's what a complete one covers, how long it takes and how to turn a long list of findings into a short plan.",
     keywords: [
       "free website audit",
       "website audit checklist",
+      "free site audit",
+      "free site audit no sign up",
+      "website audit template",
       "how to audit a website",
       "website analysis tool",
       "check my website",
@@ -706,6 +725,91 @@ export const POSTS: Post[] = [
           "**Domain and email:** domain expiry, nameservers, and the SPF, DKIM and DMARC records that stop spoofing. See [SPF, DKIM and DMARC explained](/blog/spf-dkim-dmarc-explained).",
           "**Privacy:** a privacy policy, terms of use, cookie consent before trackers load, and how many outside scripts the page pulls in.",
           "**Code security:** old JavaScript libraries with known flaws and secret keys left in public scripts.",
+        ],
+      },
+      { h2: "How to audit your website for free in 5 steps" },
+      {
+        ol: [
+          "**Run an automated scan** of your homepage and one or two key pages. On Pagelyt you can [start a free audit](/) from the homepage without creating an account, and see your scores and top three issues.",
+          "**Check Google's view** in Search Console: the Pages report shows what isn't indexed and why. See [how to set up Google Search Console](/blog/google-search-console-setup-guide).",
+          "**Work through the checklist below**, area by area, marking each item as passed or failed.",
+          "**Sort the failures** by impact and effort, using the order further down this page.",
+          "**Fix, then re-check.** Rescan each page after a fix, and request indexing for pages you changed.",
+        ],
+      },
+      { h2: "Free website audit checklist" },
+      {
+        p: "Use this as your audit template. Each item links to a step-by-step guide for fixing it.",
+      },
+      { h3: "SEO" },
+      {
+        ul: [
+          "Every page has a unique [title tag](/fix/no-title) and [meta description](/fix/no-description).",
+          "Each page has a [canonical URL](/fix/no-canonical) pointing at itself, or at the main version of a duplicate.",
+          "A [sitemap](/fix/no-sitemap) is published and submitted in Search Console.",
+          "Key pages have [Open Graph tags](/fix/no-og), so shared links show a title and image.",
+          "Pages describe themselves with [structured data](/fix/no-structured-data).",
+          "There are no [broken links](/fix/broken-links) inside the site.",
+        ],
+      },
+      { h3: "AI search (GEO)" },
+      {
+        ul: [
+          "robots.txt and your firewall [let AI assistants read the site](/fix/ai-blocked).",
+          "An [llms.txt file](/fix/no-llms) points AI tools at your most useful pages.",
+          "Common questions are answered in an [FAQ that AI and search can quote](/fix/no-faq).",
+        ],
+      },
+      { h3: "Performance" },
+      {
+        ul: [
+          "The server [responds quickly](/fix/slow-response), ideally in under 0.8 seconds.",
+          "Text files are sent with [compression](/fix/no-compression) such as Brotli or gzip.",
+          "Images below the first screen are [lazy-loaded](/fix/no-lazy).",
+          "Photos are served as [WebP or AVIF](/fix/img-legacy-format) rather than JPEG or PNG.",
+        ],
+      },
+      { h3: "Security" },
+      {
+        ul: [
+          "HTTPS is enforced with the [HSTS header](/fix/hsts).",
+          "A [Content-Security-Policy](/fix/csp) limits where scripts can load from.",
+          "Other sites [can't embed yours](/fix/clickjacking) in a frame.",
+          "[X-Content-Type-Options](/fix/nosniff) and a [Referrer-Policy](/fix/referrer) are set.",
+          "A [security.txt file](/fix/no-security-txt) tells researchers how to report a problem.",
+        ],
+      },
+      { h3: "Code security" },
+      {
+        ul: [
+          "No JavaScript library has [known vulnerabilities](/fix/code-vuln-lib) or has [stopped getting security fixes](/fix/code-eol-lib).",
+          "No [secret keys are in public JavaScript](/fix/code-secret), and [source maps aren't published](/fix/code-source-map).",
+          "Files loaded from a CDN carry [integrity checks](/fix/code-no-sri).",
+          "Scripts avoid [eval and inline handlers](/fix/code-risky) and don't [write URL values into the page as HTML](/fix/code-dom-xss).",
+          "Every form [sends over HTTPS](/fix/code-form-http).",
+        ],
+      },
+      { h3: "Accessibility" },
+      {
+        ul: [
+          "Every meaningful image has [good alt text](/fix/a11y-alt).",
+          "Every form field has a [visible label](/fix/form-labels).",
+        ],
+      },
+      { h3: "Domain and email" },
+      {
+        ul: [
+          "An [SPF record](/fix/no-spf) lists your mail senders, and it [doesn't end in +all](/fix/spf-open).",
+          "[DKIM](/fix/no-dkim) signs your email.",
+          "A [DMARC record](/fix/no-dmarc) is published and [moved beyond p=none](/fix/dmarc-none) once reports are clean.",
+          "[DNSSEC](/fix/no-dnssec) is on, and a [CAA record](/fix/no-caa) lists your certificate authorities.",
+        ],
+      },
+      { h3: "Privacy" },
+      {
+        ul: [
+          "A [privacy policy](/fix/no-privacy-policy) is linked from every page.",
+          "Trackers wait for [cookie consent](/fix/no-cookie-consent) where the law requires it.",
         ],
       },
       { h2: "How to prioritise website fixes" },
@@ -755,6 +859,14 @@ export const POSTS: Post[] = [
       [
         "Which website issues should I fix first?",
         "Fix critical issues that are quick to resolve first, such as an expiring SSL certificate or pages blocked from search engines. Then move to high-impact fixes like image compression and broken links.",
+      ],
+      [
+        "Is there a free site audit with no sign-up?",
+        "Yes. Pagelyt runs a free audit from its homepage without an account and shows your scores and top three issues. Signing in, also free, unlocks the full report and every fix guide.",
+      ],
+      [
+        "Is there a website audit checklist I can use as a template?",
+        "Yes. The checklist on this page covers 39 checks across SEO, AI search, performance, security, code, accessibility, email and privacy, and each item links to a guide for fixing it.",
       ],
       [
         "Can I audit a competitor's website?",

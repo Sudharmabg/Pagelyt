@@ -6,7 +6,7 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/how-it-works": "2026-11-22",
   "/use-cases": "2026-11-05",
   "/tools": "2026-12-05",
-  "/fix": "2026-12-10",
+  "/fix": "2026-12-14",
   "/blog": "2026-12-05",
   "/consultation": "2026-11-14",
   "/faq": "2026-11-10",
@@ -15,7 +15,7 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/bot": "2026-11-11",
   "/privacy": "2026-11-20",
   "/terms": "2026-11-05",
-  "/fix/": "2026-12-10",
+  "/fix/": "2026-12-14",
   "/features/": "2026-12-09",
   "/blog/": "2026-12-14",
   "/tools/": "2026-12-14",
@@ -24,8 +24,8 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/blog/why-is-my-website-slow": "2026-11-22",
   "/blog/technical-seo-checklist": "2026-12-05",
   "/blog/website-security-checklist": "2026-12-14",
-  "/blog/website-accessibility-checklist": "2026-12-02",
-  "/blog/free-website-audit-what-to-check": "2026-12-05",
+  "/blog/website-accessibility-checklist": "2026-12-14",
+  "/blog/free-website-audit-what-to-check": "2026-12-14",
   "/blog/why-is-my-website-not-showing-on-google": "2026-12-05",
   "/blog/how-to-get-cited-in-google-ai-overviews": "2026-12-14",
   "/blog/robots-txt-for-ai-crawlers": "2026-12-14",
@@ -33,7 +33,7 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/blog/schema-markup-guide": "2026-12-02",
   "/blog/pagespeed-insights-score-explained": "2026-12-05",
   "/blog/spf-dkim-dmarc-explained": "2026-12-14",
-  "/blog/image-optimisation-for-website-speed": "2026-12-05",
+  "/blog/image-optimisation-for-website-speed": "2026-12-14",
   "/blog/meta-title-and-description-guide": "2026-12-14",
   "/blog/google-search-console-setup-guide": "2026-11-22",
   "/blog/google-analytics-4-setup-guide": "2026-11-22",
@@ -99,11 +99,11 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "website-accessibility-checklist": {
     "published": "2026-11-08",
-    "updated": "2026-12-02"
+    "updated": "2026-12-14"
   },
   "free-website-audit-what-to-check": {
     "published": "2026-11-08",
-    "updated": "2026-12-05"
+    "updated": "2026-12-14"
   },
   "why-is-my-website-not-showing-on-google": {
     "published": "2026-11-09",
@@ -135,7 +135,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "image-optimisation-for-website-speed": {
     "published": "2026-11-09",
-    "updated": "2026-12-05"
+    "updated": "2026-12-14"
   },
   "meta-title-and-description-guide": {
     "published": "2026-11-09",
@@ -295,5 +295,21 @@ export const GUIDE_DATES: Record<string, { published: string; updated: string }>
   "code-form-http": {
     "published": "2026-11-22",
     "updated": "2026-12-10"
+  },
+  "no-security-txt": {
+    "published": "2026-12-14",
+    "updated": "2026-12-14"
+  },
+  "no-dnssec": {
+    "published": "2026-12-14",
+    "updated": "2026-12-14"
+  },
+  "no-caa": {
+    "published": "2026-12-14",
+    "updated": "2026-12-14"
+  },
+  "img-legacy-format": {
+    "published": "2026-12-14",
+    "updated": "2026-12-14"
   }
 };

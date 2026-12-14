@@ -152,6 +152,41 @@ const GUIDE_SEARCH_CORE: Record<string, GuideSearch> = {
     seenAs: ["Referrer-Policy header missing", "Missing headers: Referrer-Policy", "Referrer-Policy header not set"],
     platforms: headerTabs("Referrer-Policy", "strict-origin-when-cross-origin"),
   },
+  "no-security-txt": {
+    searchTitle: "No security.txt File? How to Create One (with Example)",
+    whatIs:
+      "security.txt is a plain text file at /.well-known/security.txt that tells security researchers how to report a vulnerability on your site. Defined in RFC 9116, it needs two lines: Contact, an email address or web form, and Expires, a date less than a year ahead. Scanners flag a missing file because, without it, real security reports often get lost or end up published before you hear about them.",
+    seenAs: ["No security.txt file", "security.txt not found", "Missing /.well-known/security.txt"],
+    platforms: [
+      {
+        name: "Any server",
+        where: "Save this as security.txt in a folder named .well-known at the root of your site, so it opens at https://yourdomain.com/.well-known/security.txt:",
+        code: "Contact: mailto:security@yourdomain.com\nExpires: 2027-12-01T00:00:00.000Z\nPreferred-Languages: en\nCanonical: https://yourdomain.com/.well-known/security.txt",
+        note: "Nginx and Apache serve .txt files as text/plain already. Some setups hide folders starting with a dot; check the address opens.",
+      },
+      {
+        name: "Cloudflare",
+        where: "Dashboard → your domain → Security Center → Security.txt → Add. Fill in the contact and expiry, and Cloudflare serves the file for you.",
+      },
+      {
+        name: "WordPress",
+        where: "Upload the file with your host's file manager or SFTP to public_html/.well-known/security.txt. Plugins that create it for you are also available.",
+        note: "Security plugins sometimes block /.well-known/. If the address returns 403, allow it in the plugin's settings.",
+      },
+      {
+        name: "Vercel / Next.js",
+        where: "Put the file at public/.well-known/security.txt and redeploy.",
+      },
+      {
+        name: "Netlify",
+        where: "Put the file at .well-known/security.txt inside your publish folder (for example public/ or dist/) and redeploy.",
+      },
+      {
+        name: "Shopify",
+        note: "Shopify themes can't serve files under /.well-known/. Publish your security contact on a page and add a URL redirect from /.well-known/security.txt to it (Online Store → Navigation → URL redirects). Many tools follow it, but the plain file is the standard.",
+      },
+    ],
+  },
   "no-spf": {
     searchTitle: "No SPF Record Found? How to Set Up SPF for Your Domain",
     whatIs:
@@ -248,6 +283,74 @@ const GUIDE_SEARCH_CORE: Record<string, GuideSearch> = {
         where: "Account → Domains → Authenticate next to your domain.",
         code: "Name/Host: k2._domainkey   Type: CNAME   Value: dkim2.mcsv.net\nName/Host: k3._domainkey   Type: CNAME   Value: dkim3.mcsv.net",
         note: "Mailchimp also asks for a DMARC record if you don't have one.",
+      },
+    ],
+  },
+  "no-dnssec": {
+    searchTitle: "DNSSEC Not Enabled? How to Turn On DNSSEC at Your DNS Host and Registrar",
+    whatIs:
+      "DNSSEC adds digital signatures to your domain's DNS records, so resolvers can check that an answer, such as your website's IP address or mail server, really came from your DNS host and wasn't forged. Turning it on takes two parts: your DNS host signs the zone, and your registrar publishes a DS record that links to it. Many hosts, including Cloudflare, do the first part in one click.",
+    seenAs: ["DNSSEC is not enabled", "DNSSEC not configured", "No DS records found", "Domain is not DNSSEC signed"],
+    platforms: [
+      {
+        name: "Cloudflare",
+        where: "Dashboard → your domain → DNS → Settings → DNSSEC → Enable DNSSEC. Cloudflare then shows the DS record.",
+        note: "If Cloudflare is also your registrar, the DS record is added for you. Otherwise copy it to your registrar.",
+      },
+      {
+        name: "GoDaddy",
+        where: "If GoDaddy hosts your DNS, DNSSEC is part of its Premium DNS add-on. If your DNS is elsewhere: My Products → your domain → DNS → DNSSEC → Add, then paste the DS record from your DNS host.",
+      },
+      {
+        name: "Namecheap",
+        where: "Domain List → Manage → Advanced DNS → DNSSEC. With Namecheap's own DNS, switch it on. With DNS elsewhere, add the DS record values (key tag, algorithm, digest type, digest) from your DNS host.",
+      },
+      {
+        name: "AWS Route 53",
+        where: "Hosted zones → your zone → DNSSEC signing → Enable DNSSEC signing (it creates a key-signing key in AWS KMS), then View information to create DS record, and add it at your registrar.",
+      },
+      {
+        name: "Google Cloud DNS",
+        where: "Cloud DNS → your zone → DNSSEC: On. Then open Registrar setup to see the DS record and add it at your registrar.",
+      },
+      {
+        name: "Registrar (DS record)",
+        where: "Wherever your domain is registered, find the DNSSEC or DS records section and add the values your DNS host gives you:",
+        code: "Key tag: 2371\nAlgorithm: 13 (ECDSAP256SHA256)\nDigest type: 2 (SHA-256)\nDigest: (the long value from your DNS host)",
+        note: "The numbers above are an example. Paste your own values exactly.",
+      },
+    ],
+  },
+  "no-caa": {
+    searchTitle: "No CAA Record? How to Add a CAA DNS Record (Let's Encrypt, Google & More)",
+    whatIs:
+      "A CAA (Certification Authority Authorization) record is a DNS record that lists which certificate authorities may issue HTTPS certificates for your domain. Authorities must check it before issuing, and refuse if they aren't listed. That stops a mistaken or fraudulent certificate being issued by anyone else. You add one line per authority you use, such as 0 issue \"letsencrypt.org\", and subdomains inherit it.",
+    seenAs: ["No CAA record", "CAA record missing", "DNS CAA not configured"],
+    platforms: [
+      {
+        name: "Any DNS host",
+        where: "Add a CAA record on the root domain (Name/Host: @) for each authority you use. Common values:",
+        code: '0 issue "letsencrypt.org"      (Let\'s Encrypt)\n0 issue "pki.goog"             (Google Trust Services)\n0 issue "digicert.com"         (DigiCert)\n0 issue "sectigo.com"          (Sectigo)\n0 issue "amazon.com"           (AWS Certificate Manager)\n0 iodef "mailto:security@yourdomain.com"',
+        note: "Keep only the lines for authorities you actually use. Add issuewild with the same value if you have a wildcard certificate.",
+      },
+      {
+        name: "Cloudflare",
+        where: "Dashboard → your domain → DNS → Records → Add record. Type: CAA, Name: @, Tag: Only allow specific hostnames, CA domain name: letsencrypt.org.",
+        note: "On proxied domains, Cloudflare automatically adds the authorities its own edge certificates need once you add any CAA record.",
+      },
+      {
+        name: "Vercel",
+        where: "Vercel issues certificates with Let's Encrypt. At your DNS host, add:",
+        code: '0 issue "letsencrypt.org"',
+      },
+      {
+        name: "Netlify",
+        where: "Netlify issues certificates with Let's Encrypt. At your DNS host (or Netlify DNS → your domain → Add new record → CAA), add:",
+        code: '0 issue "letsencrypt.org"',
+      },
+      {
+        name: "GoDaddy",
+        where: "My Products → your domain → DNS → Add New Record. Type: CAA, Name: @, Flags: 0, Tag: issue, Value: your authority, for example letsencrypt.org.",
       },
     ],
   },

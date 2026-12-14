@@ -84,6 +84,22 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     ],
     related: ["hsts", "nosniff", "no-cookie-consent"],
   },
+  "no-security-txt": {
+    time: "About 10 minutes, plus a yearly update",
+    mistakes: [
+      "Letting the Expires date pass, which tells researchers the contact may no longer be read.",
+      "Using a personal inbox that nobody checks when that person is away.",
+      "Putting the file at /security.txt only. The standard location is /.well-known/security.txt.",
+    ],
+    faq: [
+      ["What is security.txt?", "A plain text file at /.well-known/security.txt, defined in the standard RFC 9116, that tells anyone who finds a security problem on your site how to contact you."],
+      ["Is security.txt required?", "No law requires it, but security scanners and researchers look for it, and some government and industry guidance recommends it. It takes minutes to add."],
+      ["What fields does security.txt need?", "Contact (an email, phone or web address) and Expires (a date, ideally less than a year ahead) are required. Preferred-Languages, Policy, Canonical and Encryption are optional."],
+      ["Will I get spam if I publish a security contact?", "A little, so use a dedicated address such as security@ with a filter. Real reports are worth it: the alternative is hearing about a problem after it's public."],
+      ["Do I need a bug bounty to have security.txt?", "No. The file is just a contact. You can add a Policy line linking to a page that says how you handle reports and whether you offer rewards."],
+    ],
+    related: ["csp", "hsts", "code-secret"],
+  },
   "no-llms": {
     time: "About 30 minutes",
     mistakes: [
@@ -354,6 +370,38 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     ],
     related: ["no-dmarc", "dmarc-none", "no-spf"],
   },
+  "no-dnssec": {
+    time: "About 15 minutes of work, then a few hours for the DS record to spread",
+    mistakes: [
+      "Turning DNSSEC on at the DNS host but never adding the DS record at the registrar, so nothing is actually protected.",
+      "Moving DNS to a new host while the old DS record is still at the registrar. Validating resolvers then reject every answer and the site and email go dark.",
+      "Copying the DS record by hand with a typo. Use the registrar's own DNSSEC form and paste the values exactly.",
+    ],
+    faq: [
+      ["What is DNSSEC in simple terms?", "A way of signing DNS records so resolvers can check an answer really came from your domain's DNS host and wasn't changed on the way. It doesn't encrypt anything; it proves the answer is genuine."],
+      ["Will DNSSEC slow my website down?", "Not noticeably. Signed answers are a little larger, and validating resolvers cache them like any other DNS answer."],
+      ["Does DNSSEC help SEO?", "Not directly. Google doesn't rank sites higher for it. It protects visitors and email from being sent to a fake server, which protects your traffic and reputation."],
+      ["What is a DS record?", "A Delegation Signer record. It sits at your registrar (in the .com, .in or .co.uk zone) and points to the key your DNS host signs with, linking your domain into the chain of trust."],
+      ["How do I turn DNSSEC off safely?", "Remove the DS record at your registrar first, wait at least a day for caches to expire, then turn signing off at the DNS host. Doing it the other way round breaks resolution."],
+    ],
+    related: ["no-caa", "no-dmarc", "hsts"],
+  },
+  "no-caa": {
+    time: "About 10 minutes",
+    mistakes: [
+      "Listing only your own certificate authority and forgetting the ones your CDN uses, so the CDN's next renewal fails.",
+      "Adding issue \";\" (allow nobody) on the root domain while a subdomain still needs certificates.",
+      "Typing the authority's company name instead of its CAA domain, such as \"Let's Encrypt\" instead of letsencrypt.org.",
+    ],
+    faq: [
+      ["What does a CAA record do?", "It tells certificate authorities which of them may issue certificates for your domain. An authority not on the list must refuse, which blocks mistaken or fraudulent certificates."],
+      ["Which CAA value do I need for Let's Encrypt?", "0 issue \"letsencrypt.org\". Add a separate line for each other authority you use, for example \"pki.goog\" for Google Trust Services or \"digicert.com\" for DigiCert."],
+      ["Do I need CAA if I use Cloudflare?", "It's optional. If you add any CAA record on a Cloudflare-proxied domain, Cloudflare automatically adds the authorities its own certificates need, so your edge certificates keep renewing."],
+      ["Do subdomains need their own CAA records?", "No. Authorities check the exact name first and then walk up to the parent, so a record on yourdomain.com covers every subdomain that has none of its own."],
+      ["What happens if I get the CAA record wrong?", "Your existing certificate keeps working, but the next issue or renewal from an authority that isn't listed fails. Fix the record and renew again; nothing visitors see changes until the old certificate expires."],
+    ],
+    related: ["no-dnssec", "hsts", "no-security-txt"],
+  },
   "no-dmarc": {
     time: "About 20 minutes, then a few weeks to tighten",
     mistakes: [
@@ -431,6 +479,22 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
       ["Does lazy loading hurt SEO?", "Not with native loading=\"lazy\". Google renders the page and sees the images. Old JavaScript lazy-loaders that hide the real address in data-src can hide images from crawlers."],
     ],
     related: ["a11y-alt", "no-compression", "slow-response"],
+  },
+  "img-legacy-format": {
+    time: "10 minutes with a CDN or plugin; an hour or two by hand",
+    mistakes: [
+      "Converting the image but still linking the old JPEG in the page, so nothing changes for visitors.",
+      "Turning quality up to 100 on conversion, which throws away most of the saving.",
+      "Converting logos and icons to lossy WebP when an SVG would be smaller and sharper.",
+    ],
+    faq: [
+      ["Is WebP better than JPEG?", "For photos on the web, usually yes: the same quality in a file typically 25 to 35% smaller. JPEG is still fine for downloads and email attachments, where compatibility matters more than size."],
+      ["Should I use WebP or AVIF?", "WebP is the safe default: every current browser supports it and it encodes quickly. AVIF is often smaller again but slower to create. Serving AVIF with a WebP fallback in a picture element gets you both."],
+      ["Do all browsers support WebP and AVIF?", "WebP works in every current version of Chrome, Edge, Firefox and Safari. AVIF works in current Chrome, Edge and Firefox, and in Safari from version 16. A picture element with a JPEG fallback covers anything older."],
+      ["Does WebP help SEO?", "Indirectly. Smaller images make pages load faster, which improves Largest Contentful Paint, one of the Core Web Vitals Google uses, and Google Images indexes WebP and AVIF like any other format."],
+      ["How do I convert images to WebP for free?", "Use Squoosh in the browser for a few images, Google's cwebp command-line tool for a folder, or turn on automatic conversion in your image plugin, CDN or framework so new uploads are converted too."],
+    ],
+    related: ["no-lazy", "no-compression", "slow-response"],
   },
   "code-vuln-lib": {
     time: "1 to 4 hours, depending on testing",
