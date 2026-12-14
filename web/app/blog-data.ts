@@ -142,10 +142,24 @@ export const POSTS: Post[] = [
       "what is LCP",
       "what is INP",
       "what is CLS",
+      "what is CLS in core web vitals",
+      "what is LCP in core web vitals",
+      "types of core web vitals",
       "improve core web vitals",
       "page experience ranking factor",
     ],
     body: [
+      { h2: "What are the types of Core Web Vitals?" },
+      {
+        p: "There are three types of Core Web Vitals, one for each part of how a page feels: loading (LCP), responsiveness (INP) and visual stability (CLS). Each one has a good, needs improvement and poor range, measured on real visits.",
+      },
+      {
+        ul: [
+          "**LCP, Largest Contentful Paint (loading):** when the main content appears. Good is 2.5 seconds or less.",
+          "**INP, Interaction to Next Paint (responsiveness):** how fast the page reacts to a click, tap or key press. Good is 200 milliseconds or less.",
+          "**CLS, Cumulative Layout Shift (visual stability):** how much the layout jumps while loading. Good is 0.1 or less.",
+        ],
+      },
       { h2: "What are Core Web Vitals?" },
       {
         p: "Core Web Vitals are three metrics Google uses to measure real-world user experience on a web page: how quickly the main content loads, how quickly the page responds when someone interacts with it, and how stable the layout is while it loads. They are part of Google's page experience signals.",
@@ -168,7 +182,11 @@ export const POSTS: Post[] = [
           "CLS: 0.1 or less is good; over 0.25 is poor.",
         ],
       },
-      { h2: "What is LCP and how do I improve it?" },
+      { h2: "What is LCP in Core Web Vitals?" },
+      {
+        p: "LCP (Largest Contentful Paint) is the Core Web Vital for loading. It measures how long the largest image or text block in the viewport takes to appear, from the moment the visitor starts loading the page. Good is 2.5 seconds or less.",
+      },
+      { h3: "How to improve LCP" },
       {
         p: "Largest Contentful Paint is the time it takes for the biggest visible element, usually a hero image, video poster or large heading, to appear on screen. A slow LCP makes a page feel like it isn't loading.",
       },
@@ -180,7 +198,11 @@ export const POSTS: Post[] = [
           "Remove render-blocking CSS and JavaScript from the top of the page.",
         ],
       },
-      { h2: "What is INP and how do I improve it?" },
+      { h2: "What is INP in Core Web Vitals?" },
+      {
+        p: "INP (Interaction to Next Paint) is the Core Web Vital for responsiveness. It measures the slowest typical delay between a visitor's click, tap or key press and the next frame the browser paints. Good is 200 milliseconds or less.",
+      },
+      { h3: "How to improve INP" },
       {
         p: "Interaction to Next Paint measures the delay between a visitor clicking, tapping or typing and the page visibly responding. It replaced First Input Delay (FID) as a Core Web Vital in March 2024. Poor INP is almost always caused by too much JavaScript running on the main thread.",
       },
@@ -192,7 +214,11 @@ export const POSTS: Post[] = [
           "Avoid heavy work inside click and input handlers.",
         ],
       },
-      { h2: "What is CLS and how do I improve it?" },
+      { h2: "What is CLS in Core Web Vitals?" },
+      {
+        p: "CLS (Cumulative Layout Shift) is the Core Web Vital for visual stability. It scores how far visible content moves unexpectedly while the page is open, with no unit: 0 means nothing moved. Good is 0.1 or less; over 0.25 is poor.",
+      },
+      { h3: "How to improve CLS" },
       {
         p: "Cumulative Layout Shift measures how much content jumps around while the page loads. It's the reason you sometimes tap the wrong button because an ad pushed it down.",
       },
@@ -227,6 +253,18 @@ export const POSTS: Post[] = [
       [
         "What is a good LCP score?",
         "An LCP of 2.5 seconds or less is good. Between 2.5 and 4 seconds needs improvement, and over 4 seconds is poor.",
+      ],
+      [
+        "What is CLS in Core Web Vitals?",
+        "CLS (Cumulative Layout Shift) is the Core Web Vital for visual stability. It measures how much content unexpectedly moves while the page loads. A score of 0.1 or less is good.",
+      ],
+      [
+        "What is LCP in Core Web Vitals?",
+        "LCP (Largest Contentful Paint) is the Core Web Vital for loading. It measures when the largest visible image or text block appears. 2.5 seconds or less is good.",
+      ],
+      [
+        "What is the difference between LCP and CLS?",
+        "LCP measures how fast the main content shows up; CLS measures whether the layout stays still while it does. A page can load fast and still jump around, so you need both to pass.",
       ],
       [
         "What replaced First Input Delay?",
@@ -468,11 +506,11 @@ export const POSTS: Post[] = [
       },
       {
         ul: [
-          "**Strict-Transport-Security (HSTS)** forces browsers to always use HTTPS for your domain.",
-          "**Content-Security-Policy (CSP)** limits where scripts and other resources can load from, which reduces the impact of cross-site scripting (XSS).",
-          "**X-Content-Type-Options: nosniff** stops browsers guessing file types.",
-          "**X-Frame-Options or CSP frame-ancestors** prevents your site being embedded in other pages for clickjacking.",
-          "**Referrer-Policy** controls how much of your URLs is shared with other sites.",
+          "**Strict-Transport-Security (HSTS)** forces browsers to always use HTTPS for your domain. See [how to add the HSTS header](/fix/hsts).",
+          "**Content-Security-Policy (CSP)** limits where scripts and other resources can load from, which reduces the impact of cross-site scripting (XSS). See [how to add a Content Security Policy](/fix/csp).",
+          "**X-Content-Type-Options: nosniff** stops browsers guessing file types. See [how to add nosniff](/fix/nosniff).",
+          "**X-Frame-Options or CSP frame-ancestors** prevents your site being embedded in other pages for clickjacking. See [how to stop clickjacking](/fix/clickjacking).",
+          "**Referrer-Policy** controls how much of your URLs is shared with other sites. See [how to set a Referrer-Policy](/fix/referrer).",
           "**Permissions-Policy** switches off browser features like camera or geolocation that you don't use.",
         ],
       },
@@ -491,6 +529,7 @@ export const POSTS: Post[] = [
       {
         ul: [
           "Update your CMS, themes and plugins promptly, and remove ones you don't use.",
+          "Never put secret API keys in front-end JavaScript, where anyone can read them. See [how to remove a secret key from your JavaScript](/fix/code-secret).",
           "Use strong, unique admin passwords and two-factor authentication.",
           "Keep regular off-site backups and test that you can restore them.",
           "Publish a clear privacy policy, and a cookie consent banner where the law requires one. See [adding a privacy policy](/fix/no-privacy-policy).",

@@ -17,24 +17,24 @@ export const SITEMAP_DATES: Record<string, string> = {
   "/terms": "2026-11-05",
   "/fix/": "2026-12-10",
   "/features/": "2026-12-09",
-  "/blog/": "2026-12-05",
-  "/tools/": "2026-12-09",
+  "/blog/": "2026-12-14",
+  "/tools/": "2026-12-14",
   "/blog/what-is-geo-generative-engine-optimisation": "2026-12-05",
-  "/blog/core-web-vitals-explained": "2026-12-02",
+  "/blog/core-web-vitals-explained": "2026-12-14",
   "/blog/why-is-my-website-slow": "2026-11-22",
   "/blog/technical-seo-checklist": "2026-12-05",
-  "/blog/website-security-checklist": "2026-11-22",
+  "/blog/website-security-checklist": "2026-12-14",
   "/blog/website-accessibility-checklist": "2026-12-02",
   "/blog/free-website-audit-what-to-check": "2026-12-05",
   "/blog/why-is-my-website-not-showing-on-google": "2026-12-05",
-  "/blog/how-to-get-cited-in-google-ai-overviews": "2026-12-05",
-  "/blog/robots-txt-for-ai-crawlers": "2026-12-05",
+  "/blog/how-to-get-cited-in-google-ai-overviews": "2026-12-14",
+  "/blog/robots-txt-for-ai-crawlers": "2026-12-14",
   "/blog/what-is-llms-txt": "2026-12-05",
   "/blog/schema-markup-guide": "2026-12-02",
   "/blog/pagespeed-insights-score-explained": "2026-12-05",
-  "/blog/spf-dkim-dmarc-explained": "2026-11-22",
+  "/blog/spf-dkim-dmarc-explained": "2026-12-14",
   "/blog/image-optimisation-for-website-speed": "2026-12-05",
-  "/blog/meta-title-and-description-guide": "2026-12-05",
+  "/blog/meta-title-and-description-guide": "2026-12-14",
   "/blog/google-search-console-setup-guide": "2026-11-22",
   "/blog/google-analytics-4-setup-guide": "2026-11-22",
   "/blog/google-ads-setup-guide": "2026-11-22",
@@ -83,7 +83,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "core-web-vitals-explained": {
     "published": "2026-11-08",
-    "updated": "2026-12-02"
+    "updated": "2026-12-14"
   },
   "why-is-my-website-slow": {
     "published": "2026-11-08",
@@ -95,7 +95,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "website-security-checklist": {
     "published": "2026-11-08",
-    "updated": "2026-11-22"
+    "updated": "2026-12-14"
   },
   "website-accessibility-checklist": {
     "published": "2026-11-08",
@@ -111,11 +111,11 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "how-to-get-cited-in-google-ai-overviews": {
     "published": "2026-11-09",
-    "updated": "2026-12-05"
+    "updated": "2026-12-14"
   },
   "robots-txt-for-ai-crawlers": {
     "published": "2026-11-09",
-    "updated": "2026-12-05"
+    "updated": "2026-12-14"
   },
   "what-is-llms-txt": {
     "published": "2026-11-09",
@@ -131,7 +131,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "spf-dkim-dmarc-explained": {
     "published": "2026-11-09",
-    "updated": "2026-11-22"
+    "updated": "2026-12-14"
   },
   "image-optimisation-for-website-speed": {
     "published": "2026-11-09",
@@ -139,7 +139,7 @@ export const POST_DATES: Record<string, { published: string; updated: string }> 
   },
   "meta-title-and-description-guide": {
     "published": "2026-11-09",
-    "updated": "2026-12-05"
+    "updated": "2026-12-14"
   },
   "google-search-console-setup-guide": {
     "published": "2026-11-14",

@@ -266,12 +266,16 @@ export const TOOL_LIST: ToolInfo[] = [
     about: [
       "A page that isn't in Google's index can't rank for anything, however good it is. New pages, pages set to noindex by mistake and pages whose canonical points elsewhere are the usual reasons.",
       "We search Google for your page's address with a site: search, then load the page to check that it answers, isn't set to noindex and doesn't point its canonical somewhere else. If your site is connected to Search Console, we add Google's own verdict for the page and when it was last crawled. You also see the other pages of your site that Google shows.",
+      "Search Console sorts pages that aren't indexed into reasons. Discovered, currently not indexed means Google knows the address but hasn't crawled it yet, which is common on new sites with few links. Crawled, currently not indexed means Google read the page and decided not to add it for now, usually because it looks thin or too close to another page. Excluded by noindex and Alternate page with canonical are settings on your side, and this checker shows both.",
+      "If the page is missing, work through it in order: make sure it loads with a 200 status, remove any noindex, point the canonical at the page itself, link to it from pages that are already on Google, add it to your sitemap, then request indexing with URL Inspection in Search Console. Give it a week or two before checking again.",
     ],
     faq: [
       ["Is a site: search exact?", "No. It's a quick sample of what Google has, and it can miss pages that are indexed. Search Console's URL Inspection is the only exact answer, which is why we add it when your site is connected."],
       ["My page is new. How long until it's on Google?", "Usually days to a few weeks. Add it to your sitemap, link to it from pages already on Google, and request indexing in Search Console."],
       ["What does a canonical pointing elsewhere mean?", "The page tells Google another address is the main version, so Google indexes that one instead. That's right for duplicates, but a mistake on a page you want found."],
       ["Why would a page be set to noindex?", "Often a leftover from a staging site, a plugin setting or a theme option. Remove the noindex tag or header and request indexing again."],
+      ["What does Discovered, currently not indexed mean?", "Google has found the address, usually in your sitemap or a link, but hasn't crawled it yet. Add links to it from pages already on Google and request indexing; on new sites it often clears on its own."],
+      ["What does Crawled, currently not indexed mean?", "Google read the page and chose not to index it for now. Make the page more useful and clearly different from your other pages, link to it, then request indexing again."],
     ],
   },
   {
@@ -353,12 +357,16 @@ export const TOOL_LIST: ToolInfo[] = [
     about: [
       "Google rewrites a large share of page titles and most meta descriptions. When it does, the words you chose to win the click aren't the ones searchers see.",
       "We look your page up on Google with a site: search, read the title and snippet it shows, and compare them with your page's title tag, meta description and main heading. You see whether the title is used as written, has your site's name added, is cut off or rewritten (and whether Google borrowed your H1), and whether the snippet is your description, a mix, or page text, with what to change.",
+      "Google usually takes a rewritten title from the page's main heading, from the anchor text of links pointing to it, or from text near the top of the page. That's why the fix is rarely a trick: write one clear, specific title for each page, keep it around 50–60 characters, and make the H1 say the same thing in different words.",
+      "Snippets work differently. Google picks the text that best matches each search, so the same page can show different snippets for different searches. A description that sums up the page well, mentions the main topic early and differs from every other page on your site is shown more often. Use this checker after you change a title or description, once Google has recrawled the page, to see whether the new version is the one searchers get.",
     ],
     faq: [
       ["Why does Google rewrite titles?", "When a title is vague, too long, stuffed with keywords, the same on many pages, or doesn't match what the page is about. Google then often uses the page's main heading (H1) or other prominent text."],
       ["Why does Google ignore my meta description?", "Google picks the text that best answers each search. If your description is generic or doesn't match what people search for, it shows a passage from the page. It can differ from one search to another, so some rewriting is normal."],
       ["How soon will Google show my new title?", "After it recrawls the page, often within a few days to a few weeks. Requesting indexing in Search Console can speed it up."],
       ["Is a site name added to my title a problem?", "No. Google often adds the site's name to the end of a title; that's normal and helps people recognise you."],
+      ["Where does Google get the replacement title from?", "Most often from the page's H1, then from other headings, link text pointing at the page, or the first lines of content. If your H1 and title agree, the rewrite is usually close to what you wrote."],
+      ["Why does my snippet differ from my meta description?", "Google chooses the snippet for each search. If another passage matches the search better, it shows that. A specific, unique description is used more often."],
     ],
   },
   {
@@ -429,17 +437,21 @@ export const TOOL_LIST: ToolInfo[] = [
     blurb: "Check JSON-LD structured data on many pages at once and see which required fields are missing.",
     title: "Bulk Schema Checker: Test JSON-LD on Many Pages at Once",
     description:
-      "Free bulk schema checker. Paste up to 10 URLs or load your sitemap, and see each page's JSON-LD types, invalid blocks and missing required fields.",
+      "Free bulk schema checker. Paste up to 50 URLs or load your sitemap, and see each page's JSON-LD types, invalid blocks and missing required fields.",
     h1: "Bulk schema checker",
     lead: "Check the structured data on many pages in one go: which types each page has, broken JSON, and the fields Google needs.",
     about: [
       "Structured data earns rich results such as stars, prices and FAQs, and gives AI assistants facts they can quote. One missing required field can make Google ignore a whole block.",
       "This checker reads every JSON-LD block on each page and checks Product, Article, LocalBusiness, Organization, FAQ, Event, Recipe and Breadcrumb data against the fields Google documents. Load your sitemap to check a whole section at once.",
+      "Bulk checking matters because structured data usually comes from templates. A bug in one product or blog template breaks the same field on every page built from it, and checking pages one at a time won't show the pattern. Here you see the types per page side by side, so a page that's missing its Product or Article block stands out, and the same missing field across many pages points straight at the template to fix.",
+      "Errors fall into three kinds: JSON that doesn't parse at all (often a stray comma or an unescaped quote), a required field that's missing, such as a Product with no offers, review or rating, and recommended fields that are left out. Fix the first two first. After a fix, run the check again here, then use Google's Rich Results Test on one page to confirm Google reads it the same way.",
     ],
     faq: [
       ["What's the difference between required and recommended?", "Without a required field Google won't show the rich result at all. Recommended fields make it more complete and more likely to be shown."],
       ["Does it check microdata?", "We count microdata (itemtype attributes) so you know it's there, but only validate JSON-LD, the format Google recommends."],
-      ["How many pages can I check?", "Up to 100 URLs at a time, free."],
+      ["How many pages can I check?", "Up to 50 URLs at a time, free."],
+      ["Is this a bulk schema validator?", "Yes. It validates each JSON-LD block on every URL you give it, checks that the JSON parses, and lists missing required and recommended fields for the types Google supports."],
+      ["Why does one bad field affect so many pages?", "Most structured data is generated by a page template, so one template bug repeats on every page that uses it. Fix the template once and every page is fixed."],
     ],
   },
   {

@@ -82,7 +82,7 @@ export function BulkSchemaChecker({ ctx }: { ctx: Ctx }) {
     }
     const all = lines(text);
     const urls = all.slice(0, plan.schema);
-    if (all.length > urls.length) setNote(`Checked the first ${urls.length} of ${all.length} addresses. ${plan.paid ? "" : `Paid plans check up to ${BULK_SCHEMA.paid} at a time.`}`);
+    if (all.length > urls.length) setNote(`Checked the first ${urls.length} of ${all.length} addresses. ${plan.paid || BULK_SCHEMA.paid <= BULK_SCHEMA.free ? "" : `Paid plans check up to ${BULK_SCHEMA.paid} at a time.`}`);
     setRows([]);
     setTotal(urls.length);
     const done: SchemaPage[] = [];

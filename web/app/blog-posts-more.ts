@@ -119,15 +119,16 @@ export const MORE_POSTS: Post[] = [
   {
     slug: "how-to-get-cited-in-google-ai-overviews",
     tag: "GEO",
-    title: "How to Appear in Google AI Overviews and AI Mode",
+    title: "How to Get Cited in Google AI Overviews and AI Mode",
     description:
-      "How to appear in Google AI Overviews and AI Mode: what cited pages have in common, how to write answers AI can quote and the role of structured data.",
-    h1: "How to get your website cited in Google AI Overviews.",
+      "How to get cited in Google AI Overviews and AI Mode: what cited pages have in common, how AI Mode picks sources, and how to write answers AI can quote.",
+    h1: "How to get your website cited in Google AI Overviews and AI Mode.",
     lead: "AI Overviews and AI Mode answer the question at the top of Google and link to a handful of sources. Here's what decides which pages earn those links.",
     keywords: [
       "how to appear in Google AI Overviews",
       "Google AI Overviews SEO",
       "AI Mode SEO",
+      "how to get cited by Google AI Mode",
       "get cited in AI Overviews",
       "AI Overview ranking factors",
       "does schema help AI Overviews",
@@ -167,6 +168,24 @@ export const MORE_POSTS: Post[] = [
           "**Clear authorship** and signs that the writer knows the subject, which Google calls E-E-A-T (experience, expertise, authoritativeness and trust).",
           "**Up-to-date content** for topics that change, with old figures and screenshots refreshed.",
         ],
+      },
+      { h2: "How to get cited in Google AI Mode" },
+      {
+        p: "AI Mode follows the same rules as AI Overviews: a page must be indexed and allowed to show a snippet, and there is no separate AI Mode markup. What differs is how it searches. Google describes a \"query fan-out\" technique: AI Mode splits a question into related sub-questions, searches for each, and builds its answer from the pages that cover them best.",
+      },
+      {
+        p: "That rewards pages that answer the follow-up questions too, not just the headline one:",
+      },
+      {
+        ul: [
+          "**Cover the next question.** After 'what is X', answer 'how much does X cost', 'X vs Y' and 'how to fix X' on the same page or on linked pages.",
+          "**Make each section stand alone.** A sub-question may only pull one passage, so each heading's first two sentences should answer it without the rest of the page.",
+          "**Use comparison tables and clear lists.** AI Mode often answers comparisons and step-by-step questions, and both are easy to quote from structured content.",
+          "**Link related pages together.** A cluster of pages on one topic gives AI Mode more passages from your site to choose from.",
+        ],
+      },
+      {
+        p: "AI Mode traffic is counted with regular web search in the Search Console Performance report, so there's no separate AI Mode report to check yet.",
       },
       { h2: "How to structure content for AI Overviews" },
       {
@@ -229,13 +248,15 @@ export const MORE_POSTS: Post[] = [
   {
     slug: "robots-txt-for-ai-crawlers",
     tag: "GEO",
-    title: "Robots.txt for AI Crawlers: Allow or Block GPTBot and More",
+    title: "Robots.txt for AI Crawlers: GPTBot & OAI-SearchBot Examples",
     description:
-      "Which AI crawlers visit your site and what they do, from GPTBot and ClaudeBot to PerplexityBot, plus robots.txt rules to allow or block each one.",
+      "Copy-paste robots.txt examples to allow or block GPTBot and OAI-SearchBot, plus what ClaudeBot, PerplexityBot and Google-Extended do and which to keep.",
     h1: "Robots.txt for AI crawlers: what to allow and what to block.",
     lead: "AI companies send different bots to train models and to answer questions. Block the wrong one and you can disappear from AI search without meaning to.",
     keywords: [
       "robots.txt AI crawlers",
+      "GPTBot robots.txt",
+      "OAI-SearchBot robots.txt",
       "block GPTBot",
       "allow GPTBot",
       "ClaudeBot robots.txt",
@@ -250,6 +271,27 @@ export const MORE_POSTS: Post[] = [
       },
       {
         p: "It's a polite request, not a lock. Reputable crawlers follow it. Badly behaved scrapers ignore it, so anything truly private belongs behind a login.",
+      },
+      { h2: "GPTBot robots.txt examples" },
+      {
+        p: "GPTBot is OpenAI's training crawler. Its user-agent token in robots.txt is **GPTBot**. Add one of these groups anywhere in your robots.txt. Order doesn't matter: a crawler follows the group that names it, and ignores the general rules for every other bot.",
+      },
+      { h3: "Block GPTBot (stop training on your site)" },
+      { code: "User-agent: GPTBot\nDisallow: /" },
+      { h3: "Allow GPTBot" },
+      { code: "User-agent: GPTBot\nAllow: /" },
+      { h3: "Block GPTBot from one folder only" },
+      { code: "User-agent: GPTBot\nDisallow: /members/\nAllow: /" },
+      {
+        tip: "Blocking GPTBot does not remove you from ChatGPT search. That's a different bot, OAI-SearchBot, below.",
+      },
+      { h2: "OAI-SearchBot robots.txt example" },
+      {
+        p: "OAI-SearchBot is the crawler OpenAI uses to find pages for ChatGPT search answers and their citations. If you want ChatGPT to link to you, allow it, even if you block GPTBot:",
+      },
+      { code: "# Cited in ChatGPT search, not used for training\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: GPTBot\nDisallow: /" },
+      {
+        p: "Changes to robots.txt can take about a day to reach OpenAI's systems. Check what each bot can reach with the free [AI bot checker](/tools/ai-bot-checker).",
       },
       { h2: "The main AI crawlers and what they do" },
       {
@@ -720,7 +762,7 @@ export const MORE_POSTS: Post[] = [
         ],
       },
       {
-        tip: "Jumping straight to p=reject can block your own invoices and newsletters. Always start with p=none and work up.",
+        tip: "Jumping straight to p=reject can block your own invoices and newsletters. Always start with p=none and work up. When your reports look clean, follow [how to move DMARC beyond p=none](/fix/dmarc-none).",
       },
       { h2: "Do I need these if I don't send email from my domain?" },
       {
@@ -885,6 +927,8 @@ export const MORE_POSTS: Post[] = [
       "why Google changes my title",
       "meta title best practices",
       "meta description character limit",
+      "meta description examples",
+      "contact us meta description",
     ],
     body: [
       { h2: "What are title tags and meta descriptions?" },
@@ -942,6 +986,34 @@ export const MORE_POSTS: Post[] = [
       },
       {
         tip: "Don't copy the same description onto every page. A missing description is better than a duplicated one, because Google will at least pick relevant text from the page.",
+      },
+      { h2: "Meta description examples by page type" },
+      {
+        p: "Each type of page answers a different question, so its description should too. Swap in your own business, place and offer; each example is about 140–155 characters.",
+      },
+      { h3: "Homepage" },
+      {
+        p: "Say what you do, who for and where, plus one reason to choose you: \"Family-run plumbers in Leeds fixing leaks, boilers and blocked drains since 2009. Same-day callouts, fixed prices and a 12-month guarantee.\"",
+      },
+      { h3: "About page" },
+      {
+        p: "Lead with the people and the proof: \"Meet the team behind Brightside Dental: six dentists, 20 years in Bristol and over 4,000 patients. Read our story and how we care for nervous patients.\"",
+      },
+      { h3: "Contact page" },
+      {
+        p: "Contact pages are searched by people ready to act, so give them the ways to reach you and when: \"Contact Greenway Accountants by phone, email or the form below. Offices in Leeds and York, open Mon–Fri 9am–5:30pm. We reply within one working day.\"",
+      },
+      { h3: "Product page" },
+      {
+        p: "Name the product, the key spec and the buying reasons: \"Oak 6-seater dining table, 180 cm, solid FSC oak with a matt oil finish. Free UK delivery in 5 days and a 10-year frame guarantee.\"",
+      },
+      { h3: "Service page" },
+      {
+        p: "State the service, the result and the next step: \"Boiler servicing in Manchester from £75. Gas Safe engineers check safety, efficiency and warranty compliance in under an hour. Book online today.\"",
+      },
+      { h3: "Blog post" },
+      {
+        p: "Promise the answer the reader searched for: \"Why is your website slow? The 10 most common causes, from heavy images to slow hosting, and how to fix each one, with free tools to test it.\"",
       },
       { h2: "Check your titles and descriptions" },
       {
