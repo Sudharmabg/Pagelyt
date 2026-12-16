@@ -171,6 +171,15 @@ export default async function FeaturePage({ params }: { params: Promise<{ slug: 
                 </details>
               ))}
             </div>
+            {f.listedOn?.map(([name, url, what]) => (
+              <p className="flisted" key={url}>
+                Also listed on{" "}
+                <a href={url} target="_blank" rel="noopener">
+                  {name}
+                </a>
+                , {what}.
+              </p>
+            ))}
             <h2 className="frel-h">Related features</h2>
             <ul className="frel">
               {related.map((r, i) => (

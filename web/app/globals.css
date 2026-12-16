@@ -7190,6 +7190,9 @@ html:not(.js) .pv-fix li { opacity: 1; transform: none; }
 @media (hover: hover) { .fgain-list.armed.in .fgain-card:hover { transform: translateY(-4px); transition-delay: 0s; } }
 
 /* Related features */
+.flisted { margin: 24px 0 0; font-size: 15px; color: var(--n600); }
+.flisted a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.flisted a:hover { color: var(--n900); }
 .frel-h { margin: clamp(56px, 6vw, 88px) 0 20px; font-family: var(--fd); font-size: clamp(28px, 3vw, 38px); color: var(--n900); }
 .frel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
 .frel > li { display: grid; }

@@ -20,6 +20,8 @@ export type Feature = {
   area?: string;
   /** Product cards shown under the hero (the Google hub). */
   products?: { key: "gsc" | "ga4" | "ads"; name: string; tag: string; text: string; points: string[]; guide: string; open: string }[];
+  /** Outside directories listing this feature, shown as one plain line under the FAQ: [name, url, what it is]. */
+  listedOn?: [string, string, string][];
 };
 
 export const FEATURES: Feature[] = [
@@ -707,6 +709,7 @@ export const FEATURES: Feature[] = [
       ],
     ],
     related: ["ai-recommendations", "monitoring-reports"],
+    listedOn: [["Glama", "https://glama.ai/mcp/connectors/dev.pagelyt/pagelyt-mcp-server", "the MCP server directory"]],
   },
   {
     slug: "google-rankings",
