@@ -24,18 +24,18 @@ const body = Inter({
   subsets: ["latin"],
 });
 
-const TITLE = "Free SEO, GEO, Speed & Accessibility Audit";
+const TITLE = "Free SEO, GEO & WCAG Audit + Google Ranking & Data";
 const DESCRIPTION =
-  "Free AI website audit: SEO, GEO for AI search, speed, accessibility and security, with Search Console, GA4 and Google Ads data on every fix.";
+  "Free AI website audit: SEO, GEO, speed and WCAG accessibility, Google ranking checks, plus Search Console, GA4 and Ads data on every fix.";
 
 /* Home share image: a plain file in public/ (sent with Content-Length from the CDN), because X showed an empty card for
    the generated /opengraph-image route. Rename the file when the picture changes, so apps fetch the new one. */
 const SHARE_IMAGE = {
-  url: "/og-home.png",
+  url: "/og-home-v2.png",
   width: 1200,
   height: 630,
   type: "image/png",
-  alt: "Pagelyt: free AI website audit for SEO, GEO, speed, accessibility and security",
+  alt: "Pagelyt: free SEO, GEO and WCAG audit with Google ranking checks and Google data on every fix",
 };
 
 export const metadata: Metadata = {
