@@ -143,6 +143,33 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
       },
     ],
   },
+  "schema-recommended": {
+    searchTitle: "Structured Data Incomplete? How to Add Recommended Schema Fields",
+    whatIs:
+      "Structured data, usually JSON-LD, describes a page to search engines using the schema.org vocabulary. Each type has required fields, without which it can't earn a rich result, and recommended fields such as image, dates, address, phone, price and author. Missing recommended fields show as warnings in Google's Rich Results Test. Adding them makes rich results more likely and gives AI assistants accurate facts to quote.",
+    seenAs: ["Structured data could be more complete", "Missing field \"image\" (optional)", "Non-critical issues detected", "Missing field \"priceValidUntil\" (optional)"],
+    platforms: [
+      {
+        name: "LocalBusiness",
+        where: "The fields Google uses for local results:",
+        code: '{\n  "@context": "https://schema.org",\n  "@type": "LocalBusiness",\n  "name": "Your Business",\n  "image": "https://yourdomain.com/shopfront.jpg",\n  "telephone": "+44 20 7946 0000",\n  "address": {\n    "@type": "PostalAddress",\n    "streetAddress": "1 High Street",\n    "addressLocality": "London",\n    "postalCode": "N1 1AA",\n    "addressCountry": "GB"\n  },\n  "openingHours": "Mo-Fr 09:00-17:30"\n}',
+      },
+      {
+        name: "Article",
+        where: "For blog posts and guides:",
+        code: '{\n  "@context": "https://schema.org",\n  "@type": "Article",\n  "headline": "Post title",\n  "image": "https://yourdomain.com/post.jpg",\n  "datePublished": "2026-12-01",\n  "dateModified": "2026-12-17",\n  "author": { "@type": "Person", "name": "Author Name" }\n}',
+      },
+      {
+        name: "WordPress",
+        where: "SEO plugins such as Yoast SEO, Rank Math and All in One SEO output schema for you. Fill in their settings fully: organisation logo and social profiles, author profiles, and for a local business the address, phone and hours.",
+        note: "Most recommended-field warnings on WordPress come from those settings being left blank.",
+      },
+      {
+        name: "Shopify",
+        where: "Most themes output Product schema from each product's own fields. Fill in the description, images, price and SKU on every product, and your logo and social links in the theme settings.",
+      },
+    ],
+  },
   "no-faq": {
     searchTitle: "How to Add FAQs to Your Website That Google and AI Assistants Quote",
     whatIs:
@@ -267,6 +294,28 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
       { name: "HTML", where: "In the <head>, with the page's own full address:", code: '<link rel="canonical" href="https://yoursite.com/page">' },
     ],
   },
+  "crawl-thin-content": {
+    searchTitle: "Thin Content? How to Fix Pages With Too Little Text for SEO",
+    whatIs:
+      "Thin content means pages with little useful, original text: service pages with two sentences, empty category or tag pages, placeholder pages and near-duplicate location pages. Search engines have little to match to a search, so these pages rarely rank, and Google often leaves them crawled but not indexed. The fix is to expand the pages that matter, merge near-duplicates, and noindex or remove the rest.",
+    seenAs: ["Pages have very little text", "Low word count", "Thin content with little or no added value", "Crawled – currently not indexed"],
+    platforms: [
+      {
+        name: "Any site",
+        where: "Keep a page for visitors but out of search results:",
+        code: '<meta name="robots" content="noindex, follow">',
+        note: "Don't also block the page in robots.txt, or Google can't see the noindex.",
+      },
+      {
+        name: "WordPress",
+        where: "Tag, author and date archives are the usual thin pages. In your SEO plugin's settings, set the archive types you don't need to not appear in search results, and add a description to each category you keep.",
+      },
+      {
+        name: "Shopify",
+        where: "Empty collections and blog tag pages are the usual thin pages. Add a description to every collection, and remove or merge collections with only one or two products.",
+      },
+    ],
+  },
   "no-og": {
     searchTitle: "No Preview When You Share a Link? How to Add Open Graph Tags",
     whatIs:
@@ -315,6 +364,57 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
       "Every form field needs a label: text that says what to type, connected to the field so screen readers announce it. Use a <label> element whose for attribute matches the input's id, or wrap the input inside the label. Placeholder text isn't a label; it disappears as soon as someone types and some screen readers skip it. Connected labels also make the tap target bigger on phones.",
     seenAs: ["Form elements do not have associated labels", "Missing form label", "WCAG 3.3.2 Labels or Instructions", "Form field has no accessible name"],
   },
+  "lh-color-contrast": {
+    searchTitle: "Low Colour Contrast? How to Meet WCAG Contrast Ratios (4.5:1)",
+    whatIs:
+      "Colour contrast is how different the text colour is from its background, measured as a ratio from 1:1 (identical) to 21:1 (black on white). WCAG level AA asks for at least 4.5:1 for normal text and 3:1 for large text. Light grey text, pale brand colours and text over photos are the usual failures, and they make pages hard to read for people with low vision or in bright light.",
+    seenAs: ["Background and foreground colors do not have a sufficient contrast ratio", "Low contrast text", "WCAG 1.4.3 Contrast (Minimum)", "Elements must meet minimum color contrast ratio thresholds"],
+    platforms: [
+      {
+        name: "Chrome DevTools",
+        where: "Right-click the text → Inspect. In the Styles panel, click the colour swatch next to color. The picker shows the contrast ratio with AA and AAA ticks, and lines on the colour area showing where it would pass.",
+      },
+      {
+        name: "CSS",
+        where: "Fix the colour once, in your variables or theme styles:",
+        code: ":root {\n  --text: #1f1f1f;        /* 16:1 on white */\n  --text-muted: #595959;  /* 7.0:1, was #999999 at 2.8:1 */\n  --link: #0b5cad;        /* 6.7:1 */\n}",
+      },
+      {
+        name: "WordPress",
+        where: "Block themes: Appearance → Editor → Styles → Colors, and change the text, link and button colours. Classic themes: Appearance → Customize → Colors. The block editor warns when a block's text and background colours are hard to read.",
+      },
+      {
+        name: "Shopify",
+        where: "Online Store → Themes → Customize → Theme settings → Colors. Change the text colour for each colour scheme, and check the button label colours too.",
+      },
+    ],
+  },
+  "no-skip-link": {
+    searchTitle: "No Skip to Content Link? How to Add One (HTML + CSS Example)",
+    whatIs:
+      "A skip to content link is a link placed first inside the page body that jumps to the main content. It stays hidden until a keyboard user presses Tab, then appears, so they can skip a long menu instead of tabbing through every item on every page. It meets WCAG 2.4.1, Bypass Blocks, and takes a few lines of HTML and CSS.",
+    seenAs: ["No skip to content link", "The page does not contain a heading, skip link, or landmark region", "WCAG 2.4.1 Bypass Blocks", "Missing skip navigation link"],
+    platforms: [
+      {
+        name: "HTML",
+        where: "First thing inside <body>, and an id on the main content:",
+        code: '<body>\n  <a class="skip-link" href="#main-content">Skip to content</a>\n  <header>…menu…</header>\n  <main id="main-content" tabindex="-1">…</main>\n</body>',
+      },
+      {
+        name: "CSS",
+        where: "Hidden off screen until it has keyboard focus:",
+        code: ".skip-link {\n  position: absolute;\n  left: -9999px;\n}\n.skip-link:focus {\n  left: 1rem;\n  top: 1rem;\n  z-index: 100;\n  padding: .5rem 1rem;\n  background: #fff;\n  color: #000;\n}",
+      },
+      {
+        name: "WordPress",
+        where: "Block themes get a skip link from WordPress automatically when the template uses a main element (Group block → Advanced → HTML element: <main>). Classic themes add their own in header.php; if it's missing, add the link right after wp_body_open().",
+      },
+      {
+        name: "Shopify",
+        where: "Most current themes, including Dawn, already include one. If yours doesn't, edit theme.liquid and add the link straight after the opening <body> tag, pointing at the id of the main content element.",
+      },
+    ],
+  },
 
   /* ---------------- Privacy & compliance ---------------- */
   "no-privacy-policy": {
@@ -326,6 +426,27 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
       { name: "WordPress", where: "Settings → Privacy: create a privacy policy page or pick an existing one. WordPress starts you with a template and guidance; edit it to match what your site really collects." },
       { name: "Shopify", where: "Settings → Policies → Privacy policy. Shopify can create and keep one up to date for you, and links it at checkout; also add it to your footer menu (Online Store → Navigation)." },
       { name: "Any site", where: "Publish the policy at /privacy and link it in the footer of every page and next to any form:", code: '<a href="/privacy">Privacy policy</a>' },
+    ],
+  },
+  "no-terms": {
+    searchTitle: "No Terms of Use Page? How to Add Terms and Conditions to a Website",
+    whatIs:
+      "Terms of use, also called terms and conditions or terms of service, are the rules for using a website: who runs it, what visitors may do, who owns the content, how payments and refunds work, and the limits of liability. Most general sites aren't legally required to have them, but shops and services with accounts rely on them, and payment providers often ask for a link.",
+    seenAs: ["No terms of use link found", "Missing terms and conditions", "No terms of service page"],
+    platforms: [
+      {
+        name: "Any site",
+        where: "Link the terms from the footer of every page, next to the privacy policy:",
+        code: '<footer>\n  <a href="/privacy">Privacy policy</a>\n  <a href="/terms">Terms of use</a>\n</footer>',
+      },
+      {
+        name: "WordPress",
+        where: "Pages → Add New, title it Terms of Use and publish. Then add it to the footer: Appearance → Menus in classic themes, or the Footer template part in Appearance → Editor for block themes.",
+      },
+      {
+        name: "Shopify",
+        where: "Settings → Policies → Terms of service. Shopify offers a template to edit and links the policy at checkout. Add it to the footer too: Online Store → Navigation → Footer menu.",
+      },
     ],
   },
   "no-cookie-consent": {
@@ -475,6 +596,96 @@ export const GUIDE_SEARCH_MORE: Record<string, GuideSearch> = {
         name: "Next.js",
         where: "next/image serves WebP automatically. To serve AVIF first, add this to next.config:",
         code: "images: {\n  formats: ['image/avif', 'image/webp'],\n},",
+      },
+    ],
+  },
+  "lcp": {
+    searchTitle: "Slow LCP? How to Fix Largest Contentful Paint (Under 2.5s)",
+    whatIs:
+      "Largest Contentful Paint (LCP) is the time from when a page starts loading until its largest image or text block in the first screen is visible. It is one of Google's three Core Web Vitals: under 2.5 seconds is good, over 4 seconds is poor. Slow LCP usually comes from a slow server, render-blocking CSS or JavaScript, or a large, late-loading hero image.",
+    seenAs: ["Largest Contentful Paint element", "LCP issue: longer than 2.5s (mobile)", "Largest Contentful Paint too slow", "Main content takes too long to appear (LCP)"],
+    platforms: [
+      {
+        name: "HTML",
+        where: "Load the LCP image first and never lazily. If it is a CSS background, preload it:",
+        code: '<img src="/hero.webp" alt="…" width="1200" height="600" fetchpriority="high">\n\n<!-- for a CSS background image -->\n<link rel="preload" as="image" href="/hero.webp" fetchpriority="high">',
+      },
+      {
+        name: "WordPress",
+        where: "Use a caching plugin or your host's page cache, compress the hero image before uploading, and make sure it is not lazy-loaded. WordPress 6.3 and later add fetchpriority=\"high\" to the image it judges to be the LCP.",
+        note: "Page builders often add the hero as a CSS background, which the browser finds late. Use an image block instead, or preload it.",
+      },
+      {
+        name: "Shopify",
+        where: "In the theme's first section, load the hero image eagerly with high priority, and remove apps that add scripts to every page:",
+        code: "{{ section.settings.image | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', widths: '600, 1000, 1600' }}",
+      },
+      {
+        name: "Next.js",
+        where: "Give the hero image high fetch priority:",
+        code: '<Image src={hero} alt="…" fetchPriority="high" />',
+        note: "Never set loading=\"lazy\" on the LCP image.",
+      },
+    ],
+  },
+  "img-oversized": {
+    searchTitle: "Images Too Large? How to Resize and Compress Images for Web",
+    whatIs:
+      "An oversized image is one whose file is much bigger than it needs to be for the size it is shown at, typically a multi-megabyte camera or stock photo shown in a small box. Browsers download the whole file, so pages load slowly on phones and use up mobile data. Resizing to about twice the displayed width and compressing usually cuts the file by 80% or more.",
+    seenAs: ["Properly size images", "Images are over 300 KB", "Avoid enormous network payloads", "Efficiently encode images"],
+    platforms: [
+      {
+        name: "HTML",
+        where: "Offer several sizes and let the browser pick:",
+        code: '<img src="photo-800.webp"\n     srcset="photo-400.webp 400w, photo-800.webp 800w, photo-1600.webp 1600w"\n     sizes="(max-width: 600px) 100vw, 800px"\n     alt="…" width="800" height="533">',
+      },
+      {
+        name: "Command line",
+        where: "Resize and compress a whole folder with ImageMagick:",
+        code: "magick mogrify -resize '1600x1600>' -quality 80 -format webp *.jpg",
+        note: "The > only shrinks images larger than 1,600 pixels, never enlarges. For a few images, the free Squoosh web app does the same in the browser.",
+      },
+      {
+        name: "WordPress",
+        where: "WordPress creates smaller copies of every upload and adds srcset automatically, but only for images inserted through the editor. Resize originals before uploading, or use an image optimisation plugin to compress your existing library.",
+        note: "Images added as CSS backgrounds or in page builder sliders often skip srcset. Check those first.",
+      },
+      {
+        name: "Shopify",
+        where: "Use image_url with a width and image_tag with widths, so Shopify's CDN serves a resized copy:",
+        code: "{{ image | image_url: width: 1200 | image_tag: widths: '400, 800, 1200', sizes: '(max-width: 750px) 100vw, 50vw' }}",
+      },
+      {
+        name: "Next.js",
+        where: "next/image resizes automatically. Set sizes so phones get a small copy:",
+        code: '<Image src={photo} alt="…" sizes="(max-width: 600px) 100vw, 800px" />',
+      },
+    ],
+  },
+  "img-dimensions": {
+    searchTitle: "Images Missing Width and Height? How to Fix Layout Shift (CLS)",
+    whatIs:
+      "Image width and height attributes tell the browser an image's size before it downloads, so it can reserve the right space in the layout. Without them, text appears first and then jumps down as each image loads. That movement is Cumulative Layout Shift (CLS), a Core Web Vital where under 0.1 is good. Add the real pixel size as attributes and keep images responsive with height: auto in CSS.",
+    seenAs: ["Image elements do not have explicit width and height", "Images lack width and height", "Avoid large layout shifts", "Cumulative Layout Shift"],
+    platforms: [
+      {
+        name: "HTML",
+        where: "Real size as attributes, responsive in CSS:",
+        code: '<img src="team.webp" alt="…" width="1200" height="800">\n\nimg { max-width: 100%; height: auto; }',
+      },
+      {
+        name: "WordPress",
+        where: "Images inserted with the block editor get width and height automatically. Missing sizes usually come from theme templates, page builders, or images pasted in as HTML. Check those first.",
+      },
+      {
+        name: "Shopify",
+        where: "image_tag adds width and height for you. Replace hand-written <img> tags in theme files with:",
+        code: "{{ image | image_url: width: 1200 | image_tag }}",
+      },
+      {
+        name: "Next.js",
+        where: "next/image reads the size of imported images automatically. For remote images, pass width and height, or use fill inside a container with a set size:",
+        code: '<Image src="https://cdn.example.com/team.webp" alt="…" width={1200} height={800} />',
       },
     ],
   },

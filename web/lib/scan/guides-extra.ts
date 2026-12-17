@@ -148,6 +148,22 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     ],
     related: ["no-faq", "no-og", "no-description"],
   },
+  "schema-recommended": {
+    time: "15 to 30 minutes",
+    mistakes: [
+      "Adding values that don't appear on the page, such as a rating nobody can see. Google treats that as misleading markup.",
+      "Using a relative logo or image path. Use the full https:// address.",
+      "Updating dateModified without changing the content, or never updating it at all.",
+    ],
+    faq: [
+      ["What's the difference between required and recommended schema fields?", "Required fields make an item eligible for a rich result at all. Recommended fields add details Google can show, such as price, rating or date, and make a rich result more likely. Missing them gives a warning, not an error."],
+      ["Do I need every recommended field?", "No. Add the ones that are true and visible for your page. A missing optional field is far better than an invented one."],
+      ["Does structured data improve rankings?", "Not directly. It helps Google understand the page and can earn rich results, which often get more clicks than a plain listing."],
+      ["Which sameAs links should an Organization have?", "The official profiles of your business, such as LinkedIn, X, Facebook, Instagram, YouTube or GitHub. They help search engines and AI assistants connect your site with the same business elsewhere."],
+      ["How do I test my structured data?", "Google's Rich Results Test shows which rich results a page qualifies for, with errors and warnings. The Schema Markup Validator at validator.schema.org checks the markup against schema.org itself."],
+    ],
+    related: ["no-structured-data", "no-faq", "no-og"],
+  },
   "no-faq": {
     time: "About 1 hour",
     mistakes: [
@@ -227,6 +243,22 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     ],
     related: ["no-sitemap", "no-title", "broken-links"],
   },
+  "crawl-thin-content": {
+    time: "30 to 60 minutes per page you expand",
+    mistakes: [
+      "Padding pages with generic text to reach a word count. Length without new information doesn't help.",
+      "Creating dozens of near-identical location or service pages that differ only by the town name.",
+      "Deleting thin pages that have backlinks without redirecting them.",
+    ],
+    faq: [
+      ["What counts as thin content?", "A page with too little useful, original text for its purpose. The scan flags pages under about 150 words, but a short page that fully answers a simple question is fine. Thin means not enough to be useful, not a word count."],
+      ["How many words should a page have?", "Google has no minimum. Service and product pages usually need 300 to 800 words to explain what you offer, for whom, the price and the next step. Guides to complex questions are often longer."],
+      ["Can thin content hurt my whole site?", "Many low-value pages can pull down how Google judges the site overall. Merging or noindexing them often helps the pages that matter."],
+      ["Should I noindex or delete thin pages?", "Noindex pages visitors still need but searchers don't, such as thank-you pages. Delete or merge pages nobody needs, and redirect any that have links or traffic."],
+      ["Is thin content why my page is \"Crawled – currently not indexed\"?", "It's one of the most common reasons: Google crawled the page and decided it wasn't worth indexing yet. Making it substantially more useful, and linking to it from related pages, is the fix."],
+    ],
+    related: ["no-description", "no-title", "no-canonical"],
+  },
   "no-og": {
     time: "About 20 minutes",
     mistakes: [
@@ -274,6 +306,38 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
     ],
     related: ["a11y-alt", "code-form-http", "no-cookie-consent"],
   },
+  "lh-color-contrast": {
+    time: "15 to 30 minutes if your colours are set in one place",
+    mistakes: [
+      "Fixing each element by hand instead of changing the theme colour or CSS variable, so the next page fails again.",
+      "Checking only the default state and forgetting hover, placeholder text and text over images.",
+      "Assuming a colour passes because it looks fine on your own high-quality screen.",
+    ],
+    faq: [
+      ["What contrast ratio does WCAG require?", "Level AA needs 4.5:1 for normal text and 3:1 for large text (about 24px, or 19px bold) and for icons and form borders. Level AAA raises text to 7:1."],
+      ["How do I check colour contrast?", "In Chrome DevTools, inspect the text and click the colour swatch next to color: it shows the ratio and a pass or fail. Free contrast checkers online do the same from two hex codes."],
+      ["Does colour contrast apply to placeholder text?", "Yes. Placeholder text is still text people need to read, so it needs 4.5:1. Light grey placeholders are one of the most common failures."],
+      ["What if my brand colour fails contrast?", "Keep it for large headings, buttons with dark text, or decoration, and use a darker shade of it for body text and links. Many brand guides already include an accessible dark variant."],
+      ["Is low contrast a legal problem?", "Contrast is one of the WCAG checks that accessibility laws and lawsuits most often cite, including the European Accessibility Act and ADA cases in the US. Fixing it is usually cheap compared with other issues."],
+    ],
+    related: ["no-skip-link", "a11y-alt", "form-labels"],
+  },
+  "no-skip-link": {
+    time: "About 10 minutes",
+    mistakes: [
+      "Hiding the link with display: none or visibility: hidden, which hides it from keyboard users as well.",
+      "Pointing it at an id that doesn't exist, so pressing it does nothing.",
+      "Putting it after the logo or menu instead of first inside the body.",
+    ],
+    faq: [
+      ["What is a skip to content link?", "A link at the very top of the page, usually invisible until you press Tab, that jumps straight to the main content so keyboard users don't have to tab through the whole menu."],
+      ["Is a skip link required by WCAG?", "WCAG 2.4.1 (Level A) requires a way to bypass blocks repeated on every page. A skip link is the most common way to meet it; correct landmark elements such as <main> and <nav> help too."],
+      ["Should the skip link be visible?", "It can stay hidden until it receives keyboard focus, but it must then appear clearly on screen. Never hide it permanently."],
+      ["Does WordPress add a skip link automatically?", "Block themes get one from WordPress when the template has a main element, and most classic themes include their own. If the scan flags your site, check the header template."],
+      ["Why doesn't my skip link move focus?", "Usually the target id is missing or misspelled. Adding tabindex=\"-1\" to the target also helps some browsers move keyboard focus, not just scroll."],
+    ],
+    related: ["lh-color-contrast", "form-labels", "a11y-alt"],
+  },
   "no-privacy-policy": {
     time: "1 to 2 hours, less with a generator",
     mistakes: [
@@ -289,6 +353,22 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
       ["How often should I update it?", "Whenever you add a tool that collects data, such as new analytics, chat or advertising, and review it at least once a year. Show the date it was last updated."],
     ],
     related: ["no-cookie-consent", "form-labels", "code-form-http"],
+  },
+  "no-terms": {
+    time: "1 to 2 hours, plus legal review if you sell",
+    mistakes: [
+      "Copying another company's terms, which may not fit your business or country and can breach their copyright.",
+      "Hiding the link, or never asking people to agree at sign-up, which makes the terms harder to rely on.",
+      "Combining terms and privacy policy on one page. Keep them separate: they do different jobs.",
+    ],
+    faq: [
+      ["Are terms of use legally required?", "In most countries a general website doesn't need them, unlike a privacy policy. Online shops often must show certain information, such as cancellation and refund rights, and the terms are the usual place for it."],
+      ["What's the difference between terms of use and a privacy policy?", "Terms set the rules for using your site and services. A privacy policy explains what personal data you collect and what you do with it. Most sites need both, on separate pages."],
+      ["Terms of use, terms of service or terms and conditions?", "They mean the same thing. Use whichever fits; the scan looks for a link containing \"terms\" or \"conditions\"."],
+      ["Can I use a free terms template?", "Yes, as a starting point. Read every clause and change it to match what you actually do, and get legal advice if you take payments or host other people's content."],
+      ["Does a terms page help SEO?", "Not directly. It's a trust signal for visitors, and part of the who-runs-this-site information that Google's quality guidelines look for."],
+    ],
+    related: ["no-privacy-policy", "no-cookie-consent", "no-security-txt"],
   },
   "no-cookie-consent": {
     time: "About 1 hour",
@@ -495,6 +575,54 @@ export const GUIDE_EXTRA: Record<string, GuideExtra> = {
       ["How do I convert images to WebP for free?", "Use Squoosh in the browser for a few images, Google's cwebp command-line tool for a folder, or turn on automatic conversion in your image plugin, CDN or framework so new uploads are converted too."],
     ],
     related: ["no-lazy", "no-compression", "slow-response"],
+  },
+  "lcp": {
+    time: "30 minutes to find the cause; fixes take from minutes to a day",
+    mistakes: [
+      "Adding loading=\"lazy\" to the hero image, which delays exactly the element LCP measures.",
+      "Testing only on a fast desktop connection. Google and the scan measure mobile on a slower network and CPU.",
+      "Swapping the hero image for a carousel or autoplay video, which usually makes LCP worse.",
+    ],
+    faq: [
+      ["What is a good LCP score?", "2.5 seconds or less is good, 2.5 to 4 seconds needs improvement, and over 4 seconds is poor. Google judges it at the 75th percentile of real visits, separately for mobile and desktop."],
+      ["Why is my LCP slow on mobile but fine on desktop?", "Mobile tests use a slower CPU and network, so large images and heavy JavaScript cost far more. Phones are also often sent the same full-size hero image as desktop."],
+      ["Does LCP affect SEO?", "It is part of Core Web Vitals, which Google uses as a ranking signal, but a light one compared with relevance and content. The bigger effect is on visitors: slow pages lose people before they read anything."],
+      ["Why is my LCP element text, not an image?", "If no large image sits in the first screen, the biggest heading or paragraph becomes the LCP element. Then slow web fonts, render-blocking CSS or a slow server are the usual cause."],
+      ["How long until Search Console shows the improvement?", "The Core Web Vitals report uses 28 days of real-visitor data, so expect about four weeks after the fix ships. PageSpeed Insights' lab test shows the change straight away."],
+    ],
+    related: ["img-oversized", "img-legacy-format", "slow-response"],
+  },
+  "img-oversized": {
+    time: "A few minutes per image, or 15 minutes to turn on automatic resizing",
+    mistakes: [
+      "Shrinking the image with CSS or a width attribute only. The browser still downloads the full file.",
+      "Uploading the camera original and relying on the theme to resize it, when the theme links the original.",
+      "Compressing at quality 100, which keeps most of the weight.",
+    ],
+    faq: [
+      ["What size should images be for a website?", "Wide enough for the space they fill on a high-resolution screen, usually about twice the displayed width: around 1,600 pixels for a full-width banner and 800 to 1,200 for content images. Most should end up under 200 KB."],
+      ["How do I reduce image size without losing quality?", "Resize to the size the image is shown at, then compress at quality 75 to 82 and save as WebP. At normal viewing size the difference can't be seen."],
+      ["Why does the scan say my image is over 300 KB when it looks small?", "How big an image looks on screen says nothing about its file size. A 4,000-pixel photo shown in an 800-pixel box still downloads the full file."],
+      ["Do large images hurt SEO?", "Indirectly. They slow the page and its Largest Contentful Paint, a Core Web Vital, and Google Images prefers fast, well-sized images."],
+      ["What is a free tool to compress images?", "Squoosh in the browser for a few images, or ImageMagick or cwebp for a whole folder. Most platforms and image plugins can also resize and compress new uploads automatically."],
+    ],
+    related: ["img-legacy-format", "lcp", "no-lazy"],
+  },
+  "img-dimensions": {
+    time: "A few minutes per template",
+    mistakes: [
+      "Setting width and height without height: auto in CSS, which stretches images on phones.",
+      "Giving a width and height in a different ratio from the real image, which squashes it.",
+      "Fixing images in the content but not the logo and icons in the header.",
+    ],
+    faq: [
+      ["Do width and height stop images being responsive?", "No. With max-width: 100% and height: auto in CSS, the image still scales. Browsers only use the two numbers to work out the aspect ratio and reserve space."],
+      ["What values should I use?", "The image's real size in pixels, such as 1200 and 800. Any pair with the same ratio works, but the real size is simplest."],
+      ["What is a good CLS score?", "0.1 or less is good, 0.1 to 0.25 needs improvement and over 0.25 is poor, measured over real visits."],
+      ["Do lazy-loaded images need width and height?", "Yes, especially. They load as people scroll, so without reserved space they push the content around while the visitor is reading."],
+      ["What about CSS background images?", "Background images don't cause layout shift by themselves, because the element's size comes from CSS. Give the element a height or an aspect-ratio."],
+    ],
+    related: ["no-lazy", "lcp", "img-oversized"],
   },
   "code-vuln-lib": {
     time: "1 to 4 hours, depending on testing",

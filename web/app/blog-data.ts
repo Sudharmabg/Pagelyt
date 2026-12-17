@@ -63,6 +63,9 @@ export const POSTS: Post[] = [
           "SEO success is measured in rankings and traffic. GEO success is measured in citations, brand mentions and referral visits from AI tools.",
         ],
       },
+      {
+        p: "For a side-by-side comparison, and what to do first, see [SEO vs GEO](/blog/seo-vs-geo).",
+      },
       { h2: "How do AI search engines choose which websites to cite?" },
       {
         p: "No AI company publishes its exact ranking rules, but the pattern is consistent. AI search tools favour pages that are crawlable, clearly structured, factually specific and trustworthy. In practice that means:",
@@ -198,6 +201,9 @@ export const POSTS: Post[] = [
           "Remove render-blocking CSS and JavaScript from the top of the page.",
         ],
       },
+      {
+        p: "Step-by-step fixes for WordPress, Shopify and Next.js are in the guide to [fixing a slow LCP](/fix/lcp), and [shrinking large images](/fix/img-oversized) is often the biggest single win.",
+      },
       { h2: "What is INP in Core Web Vitals?" },
       {
         p: "INP (Interaction to Next Paint) is the Core Web Vital for responsiveness. It measures the slowest typical delay between a visitor's click, tap or key press and the next frame the browser paints. Good is 200 milliseconds or less.",
@@ -229,6 +235,9 @@ export const POSTS: Post[] = [
           "Use font-display: swap with a closely matched fallback font.",
           "Don't insert content above existing content unless the user asked for it.",
         ],
+      },
+      {
+        p: "The most common cause is images without a size: see [how to set image width and height](/fix/img-dimensions).",
       },
       { h2: "Do Core Web Vitals affect SEO rankings?" },
       {
@@ -307,6 +316,9 @@ export const POSTS: Post[] = [
       { h2: "1. Images that are too large" },
       {
         p: "This is the number one cause. A photo straight from a camera or stock site can be 3–8 MB, when the same image at display size in WebP is often under 150 KB. Resize images to the largest size they're actually shown at, compress them, and use modern formats like WebP or AVIF.",
+      },
+      {
+        p: "See [how to shrink large images](/fix/img-oversized) for the exact steps on WordPress, Shopify and Next.js.",
       },
       { h2: "2. Images that load all at once" },
       {
@@ -517,6 +529,9 @@ export const POSTS: Post[] = [
       {
         tip: "Start CSP in report-only mode. A strict policy added in one go can break analytics, embeds or payment widgets.",
       },
+      {
+        p: "For what each header does, which ones you can drop and a safe starting set, see [what are HTTP security headers?](/blog/http-security-headers-explained)",
+      },
       { h2: "3. Don't advertise your software versions" },
       {
         p: "Headers like Server or X-Powered-By, and generator meta tags, can reveal exact CMS and server versions. That makes it easy for automated attacks to target known vulnerabilities. Hide version numbers and, more importantly, keep the software updated.",
@@ -535,7 +550,7 @@ export const POSTS: Post[] = [
           "Never put secret API keys in front-end JavaScript, where anyone can read them. See [how to remove a secret key from your JavaScript](/fix/code-secret).",
           "Use strong, unique admin passwords and two-factor authentication.",
           "Keep regular off-site backups and test that you can restore them.",
-          "Publish a clear privacy policy, and a cookie consent banner where the law requires one. See [adding a privacy policy](/fix/no-privacy-policy) and [adding cookie consent](/fix/no-cookie-consent).",
+          "Publish a clear privacy policy, and a cookie consent banner where the law requires one. If you sell online or offer accounts, add [terms of use](/fix/no-terms) as well. See [adding a privacy policy](/fix/no-privacy-policy) and [adding cookie consent](/fix/no-cookie-consent).",
         ],
       },
       { h2: "6. Check the JavaScript you ship" },
@@ -618,7 +633,7 @@ export const POSTS: Post[] = [
       { h3: "Colour and text" },
       {
         ul: [
-          "Body text has a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1.",
+          "Body text has a contrast ratio of at least 4.5:1 against its background, and large text at least 3:1. See [WCAG colour contrast explained](/blog/wcag-colour-contrast-explained) and [how to fix low contrast](/fix/lh-color-contrast).",
           "Colour isn't the only way information is shown. For example, error fields have a message, not just a red border.",
           "Text can be zoomed to 200% without breaking the layout.",
         ],
@@ -635,7 +650,7 @@ export const POSTS: Post[] = [
       {
         ul: [
           "Every form field has a visible label linked to it. Placeholder text isn't a label. See [fixing form labels](/fix/form-labels).",
-          "Everything can be reached and used with the keyboard alone, using Tab, Enter and Space.",
+          "Everything can be reached and used with the keyboard alone, using Tab, Enter and Space, and a [skip to content link](/fix/no-skip-link) lets keyboard users jump past the menu.",
           "A visible focus outline shows where you are on the page.",
           "Buttons and icons have accessible names.",
           "Error messages explain what went wrong and how to fix it.",
@@ -691,7 +706,7 @@ export const POSTS: Post[] = [
     tag: "Website audits",
     title: "Free Website Audit Checklist: What to Check and Fix First",
     description:
-      "A free website audit checklist: 39 checks across SEO, speed, AI search, security, accessibility and email, each with a fix guide, plus what to fix first.",
+      "A free website audit checklist: 47 checks across SEO, speed, AI search, security, accessibility and email, each with a fix guide, plus what to fix first.",
     h1: "How to audit your website for free, and what to fix first.",
     lead: "A website audit is a health check-up for your site. Here's what a complete one covers, how long it takes and how to turn a long list of findings into a short plan.",
     keywords: [
@@ -748,7 +763,8 @@ export const POSTS: Post[] = [
           "Each page has a [canonical URL](/fix/no-canonical) pointing at itself, or at the main version of a duplicate.",
           "A [sitemap](/fix/no-sitemap) is published and submitted in Search Console.",
           "Key pages have [Open Graph tags](/fix/no-og), so shared links show a title and image.",
-          "Pages describe themselves with [structured data](/fix/no-structured-data).",
+          "Pages describe themselves with [structured data](/fix/no-structured-data), including the [recommended fields](/fix/schema-recommended).",
+          "No important page is [thin](/fix/crawl-thin-content): each one has enough useful text to answer a search.",
           "There are no [broken links](/fix/broken-links) inside the site.",
         ],
       },
@@ -767,6 +783,8 @@ export const POSTS: Post[] = [
           "Text files are sent with [compression](/fix/no-compression) such as Brotli or gzip.",
           "Images below the first screen are [lazy-loaded](/fix/no-lazy).",
           "Photos are served as [WebP or AVIF](/fix/img-legacy-format) rather than JPEG or PNG.",
+          "No image is [over 300 KB](/fix/img-oversized), and every image has a [width and height](/fix/img-dimensions).",
+          "The main content appears quickly: [Largest Contentful Paint](/fix/lcp) under 2.5 seconds on mobile.",
         ],
       },
       { h3: "Security" },
@@ -794,6 +812,8 @@ export const POSTS: Post[] = [
         ul: [
           "Every meaningful image has [good alt text](/fix/a11y-alt).",
           "Every form field has a [visible label](/fix/form-labels).",
+          "Text has enough [colour contrast](/fix/lh-color-contrast) against its background.",
+          "A [skip to content link](/fix/no-skip-link) lets keyboard users jump past the menu.",
         ],
       },
       { h3: "Domain and email" },
@@ -808,7 +828,7 @@ export const POSTS: Post[] = [
       { h3: "Privacy" },
       {
         ul: [
-          "A [privacy policy](/fix/no-privacy-policy) is linked from every page.",
+          "A [privacy policy](/fix/no-privacy-policy) and [terms of use](/fix/no-terms) are linked from every page.",
           "Trackers wait for [cookie consent](/fix/no-cookie-consent) where the law requires it.",
         ],
       },
@@ -866,7 +886,7 @@ export const POSTS: Post[] = [
       ],
       [
         "Is there a website audit checklist I can use as a template?",
-        "Yes. The checklist on this page covers 39 checks across SEO, AI search, performance, security, code, accessibility, email and privacy, and each item links to a guide for fixing it.",
+        "Yes. The checklist on this page covers 47 checks across SEO, AI search, performance, security, code, accessibility, email and privacy, and each item links to a guide for fixing it.",
       ],
       [
         "Can I audit a competitor's website?",
@@ -884,6 +904,7 @@ export const POSTS: Post[] = [
 export const BLOG_TOPICS: { tag: string; id: string; area: string; intro: string }[] = [
   { tag: "Website audits", id: "website-audits", area: "health", intro: "Where to begin: what a free website audit checks, and how to decide which problems to fix first." },
   { tag: "SEO", id: "seo", area: "seo", intro: "Technical SEO guides: get your pages crawled, indexed and shown well in Google, from title tags and meta descriptions to schema markup." },
+  { tag: "Google rankings", id: "google-rankings", area: "seo", intro: "Where your site ranks on Google and how to climb: why rankings differ and drop, how to choose keywords, and how to move pages from page two to page one." },
   { tag: "GEO", id: "geo", area: "geo", intro: "Generative engine optimisation (GEO): how to get read, cited and recommended by ChatGPT, Claude, Perplexity and Google AI Overviews, including robots.txt for AI crawlers and llms.txt." },
   { tag: "Performance", id: "performance", area: "performance", intro: "Website speed and Core Web Vitals in plain English: what your PageSpeed Insights score means, why a site is slow, and how to fix images and scripts." },
   { tag: "Security", id: "security", area: "security", intro: "Website and email security: SSL and HTTPS, security headers such as HSTS and CSP, and SPF, DKIM and DMARC to stop people faking your email." },
